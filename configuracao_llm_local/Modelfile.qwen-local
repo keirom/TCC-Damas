@@ -1,0 +1,27 @@
+# Modelo local do TCC: Qwen2.5 7B Instruct com o contexto ajustado ao
+# tamanho real do prompt do simulador.
+#
+# Por que um modelo proprio em vez de usar "qwen2.5:7b-instruct" direto:
+# o padrao do Ollama e num_ctx=4096, e o prompt de uma partida adiantada
+# passa disso (o agente reenvia ate 60 mensagens de historico por lance,
+# ver LIMITE_HISTORICO em codigos/ai/llm_ai.py). Com 4096 o inicio da
+# conversa seria truncado em silencio -- a LLM perderia justamente a
+# memoria da partida, que e variavel do experimento.
+FROM qwen2.5:7b-instruct
+
+# 15/09: com o modo turno_unico o prompt parou de crescer com a partida.
+# Pior caso medido: 2.485 tokens (memoria entre partidas cheia + resumo).
+# 8192 da mais de 2x de folga, inclusive para a trilha de retentativas, e
+# libera metade do cache KV para o modelo caber melhor na GPU (RULER:
+# dimensionar o contexto pelo uso real, nao pelo maximo anunciado).
+# Com o modo conversa, volte para 16384 (pior caso medido: 15.655 tokens).
+PARAMETER num_ctx 8192
+
+# Determinismo relativo: o experimento ja tem variabilidade suficiente.
+# Mesmos valores de ordem do que o projeto usa nos provedores de nuvem.
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+
+# Sem penalidade de repeticao agressiva: o formato de tool call e repetitivo
+# por natureza e penaliza-lo atrapalha a chamada da ferramenta.
+PARAMETER repeat_penalty 1.05
