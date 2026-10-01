@@ -381,9 +381,8 @@ def _escolher_ia_classica():
     elif escolha == 5:
         nome_oponente = "5_Approx_Q_Learning"
         agente_oponente = ApproximateQLearningAgent()
-        print(f"-> Nota: este agente agora aprende de fato (TD/Q-Learning) e carrega/salva")
-        print(f"   pesos em dados_processados/pesos_q_learning.json entre execuções.")
-        print(f"   Episódios já treinados até agora: {agente_oponente.episodios_treinados}")
+        if agente_oponente.aprender:
+            print("-> Nota: Q_LEARNING_APRENDE ligado: este agente aprende e salva os pesos.")
     elif escolha == 6:
         iterac = int(input("Digite o número de iterações para o MCTS (ex: 40, 60): "))
         nome_oponente = f"6_MCTS_MonteCarlo_I{iterac}"
