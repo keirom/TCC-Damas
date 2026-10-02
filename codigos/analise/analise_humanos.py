@@ -12,7 +12,7 @@ from matplotlib.patches import Patch
 
 from codigos import caminhos
 from codigos.ai import llm_providers, posturas
-from codigos.analise import estatistica as est
+from codigos.analise import alluvial, estatistica as est
 from codigos.humano import niveis, questionarios
 
 OPONENTE = "0_Humano"
@@ -107,18 +107,32 @@ def grafico_percepcao(pares, llm, rel):
     p = est.binomial(acertos, n, 1 / 3)
     linha_pct = tab.div(tab.sum(axis=1), axis=0) * 100
     anot = tab.astype(str) + "\n(" + linha_pct.map(lambda v: est.num(v, 0)) + "%)"
-    fig, ax = plt.subplots(figsize=(8, 0.9 * len(tab) + 2.2))
+
+    # Painel esquerdo (visão rápida, em fluxo) + direito (detalhe, com os
+    # números): o fluxo mostra de cara se a postura real "vaza" para outro
+    # estilo percebido; o mapa de calor ao lado dá o número exato de quem
+    # quiser conferir. Pedido do orientador (01/10): alluvial para clarear
+    # esta pergunta, que já existia só como mapa de calor.
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 0.9 * len(tab) + 2.6),
+                                   gridspec_kw={"width_ratios": [1.1, 1.3]})
+    cores_postura = {p: COR_POSTURA[p] for p in POSTURAS}
+    alluvial.desenhar(ax1, tab.rename(columns=ROTULO_ESTILO, index=ROTULO_ESTILO),
+                      {ROTULO_ESTILO[p]: cores_postura[p] for p in tab.index},
+                      ordem_esq=[ROTULO_ESTILO[p] for p in tab.index],
+                      ordem_dir=[ROTULO_ESTILO[c] for c in colunas],
+                      rotulo_esq="Postura REAL", rotulo_dir="O que a pessoa achou")
     sns.heatmap(linha_pct, annot=anot.values, fmt="", cmap="Purples", vmin=0, vmax=100, linewidths=0.5,
-                cbar_kws={"label": "% da linha"}, ax=ax)
+                cbar_kws={"label": "% da linha"}, ax=ax2)
     for i, real in enumerate(tab.index):
-        ax.add_patch(plt.Rectangle((colunas.index(real), i), 1, 1, fill=False, edgecolor="#2e7d32", lw=2.2))
-    ax.set_xticklabels([ROTULO_ESTILO[c] for c in colunas], rotation=0)
-    ax.set_yticklabels([ROTULO_ESTILO[i] for i in tab.index], rotation=0)
-    ax.set_xlabel("estilo que a pessoa PERCEBEU")
-    ax.set_ylabel("postura REAL da LLM")
-    ax.set_title(f"{llm}: a pessoa percebeu a postura?  (contorno verde = acerto)\n"
+        ax2.add_patch(plt.Rectangle((colunas.index(real), i), 1, 1, fill=False, edgecolor="#2e7d32", lw=2.2))
+    ax2.set_xticklabels([ROTULO_ESTILO[c] for c in colunas], rotation=0)
+    ax2.set_yticklabels([ROTULO_ESTILO[i] for i in tab.index], rotation=0)
+    ax2.set_xlabel("estilo que a pessoa PERCEBEU")
+    ax2.set_ylabel("postura REAL da LLM")
+    fig.suptitle(f"{llm}: a pessoa percebeu a postura?  (contorno verde = acerto)\n"
                  f"acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] de {n} jogos; "
                  f"acaso = 33,3% ({est.fmt_p(p)}, binomial)", fontsize=10.5)
+    fig.tight_layout()
     _salvar(fig, "grafico_humanos_percepcao.png", llm)
     _csv(pares, "humanos_percepcao.csv", llm)
     rel.add(llm, f"  Percepção da postura: acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] "

@@ -41,6 +41,7 @@ GRAFICOS_POR_TIPO = {
     "justificativa": GRAFICOS / "justificativa",     # o que ela disse x o que fez
     "material": GRAFICOS / "material",               # saldo de material ao longo da partida
     "humanos": GRAFICOS / "humanos",                 # séries contra pessoas
+    "quem_comeca": GRAFICOS / "quem_comeca",         # quem começou x quem venceu (alluvial)
 }
 
 # Pesos aprendidos pelo Approximate Q-Learning. Ficam em dados_processados/
@@ -96,6 +97,7 @@ _PREFIXO_PARA_TIPO_DE_GRAFICO = (
     ("grafico_justificativa", "justificativa"),
     ("grafico_material", "material"),
     ("grafico_humanos", "humanos"),
+    ("grafico_comeco", "quem_comeca"),
     ("boxplot_", "boxplot"),
     ("densidade_", "densidade"),
     ("heatmap_", "heatmap"),

@@ -25,6 +25,7 @@ from codigos.analise import dados_partidas as dp  # noqa: E402
 from codigos.analise import estatistica as est  # noqa: E402
 from codigos.analise import jogadores as jog  # noqa: E402
 from codigos.analise import radar_tipos_jogada as rtj  # noqa: E402
+from codigos.analise import alluvial  # noqa: E402
 from codigos.analise.categorias_jogadas import (  # noqa: E402
     CATEGORIAS_DE_ALUCINACAO, CATEGORIAS_DETALHADAS, ORDEM_CATEGORIAS_DETALHADAS,
 )
@@ -168,7 +169,7 @@ def grafico_desfecho(tab, llm):
     if t.empty:
         return
     oponentes = ordenar_oponentes(t["oponente"])
-    fig_h = 0.34 * (len(t) + 1.6 * len(oponentes)) + 1.6
+    fig_h = 0.34 * (len(oponentes) * len(POSTURAS) + 1.6 * len(oponentes)) + 1.6
     fig, ax = plt.subplots(figsize=(10, fig_h))
     y, yticks, ylabels = 0.0, [], []
     for op in oponentes:
@@ -177,7 +178,18 @@ def grafico_desfecho(tab, llm):
         ax.text(0, y - 0.15, f"{nome_op(op)}   (postura × vitória: {p_postura(p_teste)})",
                 fontsize=9.5, fontweight="bold", va="bottom")
         y += 0.75
-        for postura in [p for p in POSTURAS if p in bloco.index]:
+        for postura in POSTURAS:
+            if postura not in bloco.index:
+                # Postura ainda sem nenhuma partida: linha cinza avisando,
+                # em vez de a postura simplesmente sumir da figura (ela
+                # continua existindo no confronto -- só falta jogar).
+                ax.barh(y, 100, color="#e8e8e8", height=0.72, edgecolor="white", lw=0.5)
+                ax.text(50, y, "ainda não jogado", va="center", ha="center", fontsize=8.5,
+                        color="#777777", style="italic")
+                yticks.append(y)
+                ylabels.append(ROTULO_POSTURA[postura])
+                y += 1
+                continue
             r = bloco.loc[postura]
             pequena = bool(r["amostra_pequena"])
             esquerda = 0.0
@@ -256,6 +268,44 @@ def relatar_desfecho(tab, llm, rel):
                      f"[IC {est.num(r['ic95_inf'], 0)}-{est.num(r['ic95_sup'], 0)}%]  n={int(r['partidas'])}"
                      f"  | postura muda a vitória? {p_postura(r['p_postura_x_vitoria'])}"
                      + ("  (amostra pequena)" if r["amostra_pequena"] else ""))
+    rel.add(llm)
+
+
+# ==========================================================================
+# 9) Quem começa a partida x quem vence (diagrama de fluxo)
+# ==========================================================================
+def quem_comeca(partidas) -> "pd.Series":
+    """'LLM' ou 'Algoritmo' -- o literal 'Quem_Comecou' é às vezes o nome
+    completo do algoritmo (ver simulador.py), nunca 'Algoritmo'."""
+    return partidas["Quem_Comecou"].map(lambda v: "LLM" if v == "LLM" else "Algoritmo")
+
+
+def grafico_quem_comeca(partidas, llm, rel):
+    """Pergunta nova (nenhum gráfico das Etapas 1-8 cruzava isso): começar
+    jogando muda quem vence? Agregado em todos os oponentes/posturas --
+    por confronto o n ficaria pequeno demais na maioria dos casos."""
+    p = partidas[partidas["llm"] == llm].copy()
+    p["comecou"] = quem_comeca(p)
+    tab = pd.crosstab(p["comecou"], p["resultado"])
+    teste = est.teste_independencia(tab)
+    cor_esq = {"LLM": "#922b21", "Algoritmo": jog.cor(jog.ALGORITMO)}
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.5))
+    alluvial.desenhar(ax, tab, cor_esq, ordem_esq=["LLM", "Algoritmo"],
+                      ordem_dir=[r for r in dp.ORDEM_RESULTADOS if r in tab.columns],
+                      rotulo_esq="Quem começou a partida", rotulo_dir="Quem venceu")
+    pct_llm = 100 * p.loc[p["comecou"] == "LLM", "vitoria"].mean()
+    pct_alg = 100 * p.loc[p["comecou"] == "Algoritmo", "vitoria"].mean()
+    ax.set_title(f"{llm}: começar jogando muda quem vence?\n"
+                 f"vitória da LLM quando ELA começa: {est.num(pct_llm, 1)}%  |  "
+                 f"quando o ALGORITMO começa: {est.num(pct_alg, 1)}%   "
+                 f"({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 3)} "
+                 f"[{est.interpretar_v(teste['v_cramer'])}])", fontsize=10.5)
+    salvar_fig(fig, "grafico_comeco_quem_vence.png", llm=llm)
+
+    rel.add(llm, "9) QUEM COMEÇA A PARTIDA x QUEM VENCE")
+    rel.add(llm, f"  Vitória da LLM começando ela: {est.num(pct_llm, 1)}%; começando o algoritmo: "
+                 f"{est.num(pct_alg, 1)}%  ({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 3)})")
     rel.add(llm)
 
 
@@ -931,6 +981,7 @@ def main():
         salvar_csv(tab_desf[tab_desf["llm"] == llm], "desfecho_por_confronto.csv", llm=llm)
         grafico_desfecho(tab_desf, llm)
         relatar_desfecho(tab_desf, llm, rel)
+        grafico_quem_comeca(partidas, llm, rel)
 
     print("\n[2] Aprendizado ao longo das partidas")
     for llm in llms:

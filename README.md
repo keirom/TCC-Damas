@@ -525,6 +525,29 @@ comparar as LLMs.
 | 6 | `material/<llm>/` | saldo de material lance a lance, por postura e por resultado; em que lance a partida se perde |
 | 7 | `dispersao/<llm>/grafico_correlacao_tempo_qualidade.png` | pensar mais (tempo por lance) leva a lances melhores? |
 | 8 | `humanos/<llm>/0_Humano/` | postura real × percebida, desempenho por domínio, avaliação 1-5, tempo pessoa × LLM |
+| 9 | `quem_comeca/<llm>/grafico_comeco_quem_vence.png` | começar jogando muda quem vence? (pergunta nova, nenhuma etapa anterior cruzava isso) |
+
+### Diagramas de fluxo (alluvial)
+
+Pedido do orientador (01/10): usar diagramas de fluxo ("alluvial"/Sankey de
+2 estágios) para deixar mais claro como uma categoria à esquerda se reparte
+em categorias à direita. Implementado em `codigos/analise/alluvial.py` --
+matplotlib puro (sem lib nova), faixas em bézier, cor da faixa = categoria de
+origem, rótulo direto no nó (sem legenda, no espírito do *Storytelling with
+Data*, de Cole Nussbaumer Knaflic: menos para decodificar, a resposta já
+escrita no gráfico). Usado em dois lugares:
+
+* **Pergunta nova:** item 9 acima -- `Quem_Comecou` (LLM ou Algoritmo) nunca
+  tinha sido cruzado com o resultado da partida;
+* **Pergunta antiga, mais clara:** o painel esquerdo de
+  `humanos/<llm>/0_Humano/grafico_humanos_percepcao.png` -- o mapa de calor
+  "postura real × estilo percebido" continua ao lado (com os números e o
+  teste), mas o fluxo mostra de relance se uma postura "vaza" para outro
+  estilo percebido.
+
+Nó sem nenhum fluxo some do diagrama (em vez de desenhar uma caixa de altura
+zero com o rótulo colado no vizinho) -- importa no começo da coleta, com
+poucos participantes.
 
 Os números-chave saem também em texto:
 `relatorios/<llm>/_todos_os_oponentes/insights_complementares.txt` e

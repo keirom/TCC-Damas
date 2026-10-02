@@ -24,6 +24,7 @@ O roteamento é feito por `codigos/caminhos.py`, a partir do nome do arquivo:
 | `justificativa/` | o que a LLM disse × o que o lance fez | 8 |
 | `material/` | saldo de material ao longo da partida | 8 |
 | `humanos/` | séries contra pessoas: percepção da postura, desempenho, avaliação, tempo | 8 |
+| `quem_comeca/` | quem começou a partida x quem venceu (diagrama de fluxo) | 8 |
 
 ## Dois níveis de leitura
 
