@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do pesquisador</title>
+  <link rel="stylesheet" href="/estatico/estilo.css">
+  <style>
+    table.painel-adm { border-collapse: collapse; width: 100%; font-size: 14px; }
+    table.painel-adm th, table.painel-adm td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee8df; }
+    table.painel-adm th { color: #5b6168; font-weight: 600; }
+    .ok { color: #2e7d32; font-weight: 700; } .ruim { color: #b00020; font-weight: 700; }
+    .resumo { font-size: 18px; margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <header class="topo"><span class="marca">Painel do pesquisador</span><span id="hora" class="participante"></span></header>
+  <main class="tela">
+    <div class="cartao"><p class="resumo" id="resumo">Carregando...</p>
+      <p id="alertas"></p>
+      <h3>Servidores da LLM</h3><table class="painel-adm" id="servidores"></table>
+      <h3>Participantes conectados</h3><table class="painel-adm" id="sessoes"></table>
+      <p class="erro" id="erro"></p>
+    </div>
+  </main>
+  <script src="/estatico/admin.js"></script>
+</body>
+</html>

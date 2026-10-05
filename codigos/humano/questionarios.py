@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import threading
 from datetime import datetime
 
 from codigos import caminhos
@@ -10,6 +11,10 @@ from codigos.ai import posturas
 from codigos.humano import niveis
 
 PASTA = caminhos.PARTICIPANTES
+# Várias séries ao mesmo tempo (jogo pela web): uma trava para os arquivos
+# compartilhados e os códigos já entregues que ainda não têm nada em disco.
+_TRAVA = threading.RLock()
+_RESERVADOS = set()
 
 # ANTES DO JOGO
 _NIVEIS_COMPUTACAO = [
@@ -102,7 +107,28 @@ def _agora():
 
 def proximo_id_participante() -> str:
     """`P001`, `P002`... -- o primeiro livre, contando o que já existe em
-    disco (CSV das respostas ou resumo de série)."""
+    disco (CSV das respostas ou resumo de série) e os já reservados."""
+    with _TRAVA:
+        return _primeiro_livre()
+
+
+def reservar_id_participante() -> str:
+    """Como `proximo_id_participante`, mas o código fica reservado: duas
+    pessoas aceitando o termo no mesmo instante nunca recebem o mesmo."""
+    with _TRAVA:
+        codigo = _primeiro_livre()
+        _RESERVADOS.add(codigo)
+        return codigo
+
+
+def liberar_id_participante(codigo) -> None:
+    """Devolve um código reservado que não chegou a gravar nada (a pessoa
+    recusou o termo), para não deixar buraco na numeração."""
+    with _TRAVA:
+        _RESERVADOS.discard(codigo)
+
+
+def _primeiro_livre() -> str:
     PASTA.mkdir(parents=True, exist_ok=True)
     ocupados = set()
     csv_antes = PASTA / "questionario_antes.csv"
@@ -112,6 +138,7 @@ def proximo_id_participante() -> str:
     pasta_series = PASTA / "series"
     if pasta_series.exists():
         ocupados.update(p.stem for p in pasta_series.glob("*.json"))
+    ocupados |= _RESERVADOS
     n = 1
     while f"P{n:03d}" in ocupados:
         n += 1
@@ -119,22 +146,24 @@ def proximo_id_participante() -> str:
 
 
 def _anexar_csv(caminho, campos, linha):
-    PASTA.mkdir(parents=True, exist_ok=True)
-    novo = not os.path.exists(caminho)
-    with open(caminho, "a", newline="", encoding="utf-8") as f:
-        escritor = csv.DictWriter(f, fieldnames=campos)
-        if novo:
-            escritor.writeheader()
-        escritor.writerow({c: linha.get(c, "") for c in campos})
+    with _TRAVA:
+        PASTA.mkdir(parents=True, exist_ok=True)
+        novo = not os.path.exists(caminho)
+        with open(caminho, "a", newline="", encoding="utf-8") as f:
+            escritor = csv.DictWriter(f, fieldnames=campos)
+            if novo:
+                escritor.writeheader()
+            escritor.writerow({c: linha.get(c, "") for c in campos})
 
 
 def niveis_ja_aplicados() -> list:
     """(domínio em damas, nível de histórico) de cada participante já gravado."""
     caminho = PASTA / "questionario_antes.csv"
-    if not caminho.exists():
-        return []
-    with open(caminho, newline="", encoding="utf-8") as f:
-        return [(r.get("dominio_damas"), r.get("nivel_historico_aplicado")) for r in csv.DictReader(f)]
+    with _TRAVA:
+        if not caminho.exists():
+            return []
+        with open(caminho, newline="", encoding="utf-8") as f:
+            return [(r.get("dominio_damas"), r.get("nivel_historico_aplicado")) for r in csv.DictReader(f)]
 
 
 def salvar_antes(id_participante, respostas: dict, nivel_historico: str):
@@ -143,6 +172,16 @@ def salvar_antes(id_participante, respostas: dict, nivel_historico: str):
              "modo_nivel_historico": niveis.MODO_NIVEL_HISTORICO}
     _anexar_csv(PASTA / "questionario_antes.csv", CAMPOS_ANTES, linha)
     return linha
+
+
+def registrar_antes(id_participante, respostas: dict) -> str:
+    """Sorteia o nível de histórico e grava as respostas numa operação só --
+    com duas pessoas ao mesmo tempo, o sorteio balanceado não pode ler a
+    mesma contagem duas vezes. Devolve o nível aplicado."""
+    with _TRAVA:
+        nivel = niveis.escolher_nivel_historico(respostas["dominio_damas"], niveis_ja_aplicados())
+        salvar_antes(id_participante, respostas, nivel)
+        return nivel
 
 
 def salvar_depois(id_participante, respostas: dict, posturas_reais: list):

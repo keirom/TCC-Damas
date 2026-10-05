@@ -110,13 +110,13 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
     `grupo_da_postura`), para nunca misturar posturas diferentes na mesma
     pasta."""
     resultados = []
-    print(f"=== Inicializando Matriz de Benchmark Científico TCC ===")
+    print("=== Inicializando Matriz de Benchmark Científico TCC ===")
     logger = TCCLogger(nome_bateria=nome_confronto, grupo=grupo, niveis=niveis)
     print(f"Resultados consolidados em: {logger.session_dir}\n")
 
-    print(f"\n========================================================")
+    print("\n========================================================")
     print(f"INICIANDO BATERIA: {nome_pretas} (Pretas) VS {nome_brancas} (Brancas)")
-    print(f"========================================================")
+    print("========================================================")
 
     for partida_id in range(1, partidas_por_confronto + 1):
         print(f"-> Rodando Partida {partida_id}/{partidas_por_confronto}...")
@@ -182,6 +182,8 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
                     "lance": lance_num, "jogada": lance_str, "motivo": motivo,
                     "veio_de_fallback": veio_de_fallback,
                 }
+                if veio_de_fallback and getattr(agente_atual, "ultimo_fallback_por_infra", False):
+                    registro_just["fallback_por_infra"] = True
                 if jogando_pretas:
                     tempos_pretas.append(dt)
                     if isinstance(agente_atual, LLMAdversarialAgent):

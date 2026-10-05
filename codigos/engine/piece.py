@@ -1,4 +1,4 @@
-from codigos.engine.constants import BRANCO, PRETO
+from codigos.engine.constants import BRANCO
 
 class Piece:
     def __init__(self, linha, coluna, cor):

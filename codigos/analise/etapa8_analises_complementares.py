@@ -50,6 +50,14 @@ def nome_op(oponente) -> str:
     return rtj.nome_limpo_oponente(oponente)
 
 
+# Rótulo do grupo nos títulos: "Humanos" vira "<LLM> × pessoas" (preenchido no main).
+ROTULO_GRUPO = {}
+
+
+def rot(grupo) -> str:
+    return ROTULO_GRUPO.get(grupo, grupo)
+
+
 def ordenar_oponentes(oponentes):
     """Algoritmos pelo número do nome; pessoas por último."""
     return sorted(set(oponentes), key=lambda o: (o == dp.OPONENTE_HUMANO, str(o)))
@@ -221,7 +229,7 @@ def grafico_desfecho(tab, llm):
     ]
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, 0.0),
                ncol=5, fontsize=8.5, frameon=False)
-    ax.set_title(f"{llm}: resultado das partidas por confronto e postura", fontsize=12)
+    ax.set_title(f"{rot(llm)}: resultado das partidas por confronto e postura", fontsize=12)
     ax.grid(axis="y", visible=False)
     salvar_fig(fig, "grafico_desfecho.png", llm=llm)
 
@@ -274,10 +282,10 @@ def relatar_desfecho(tab, llm, rel):
 # ==========================================================================
 # 9) Quem começa a partida x quem vence (diagrama de fluxo)
 # ==========================================================================
-def quem_comeca(partidas) -> "pd.Series":
-    """'LLM' ou 'Algoritmo' -- o literal 'Quem_Comecou' é às vezes o nome
+def quem_comeca(partidas, adversario="Algoritmo") -> "pd.Series":
+    """'LLM' ou o adversário -- o literal 'Quem_Comecou' é às vezes o nome
     completo do algoritmo (ver simulador.py), nunca 'Algoritmo'."""
-    return partidas["Quem_Comecou"].map(lambda v: "LLM" if v == "LLM" else "Algoritmo")
+    return partidas["Quem_Comecou"].map(lambda v: "LLM" if v == "LLM" else adversario)
 
 
 def grafico_quem_comeca(partidas, llm, rel):
@@ -285,26 +293,29 @@ def grafico_quem_comeca(partidas, llm, rel):
     jogando muda quem vence? Agregado em todos os oponentes/posturas --
     por confronto o n ficaria pequeno demais na maioria dos casos."""
     p = partidas[partidas["llm"] == llm].copy()
-    p["comecou"] = quem_comeca(p)
+    if p.empty:
+        return
+    adv = "Pessoa" if llm == jog.GRUPO_HUMANOS else "Algoritmo"
+    p["comecou"] = quem_comeca(p, adv)
     tab = pd.crosstab(p["comecou"], p["resultado"])
     teste = est.teste_independencia(tab)
-    cor_esq = {"LLM": "#922b21", "Algoritmo": jog.cor(jog.ALGORITMO)}
+    cor_esq = {"LLM": "#922b21", adv: jog.cor(jog.HUMANO if adv == "Pessoa" else jog.ALGORITMO)}
 
     fig, ax = plt.subplots(figsize=(8.5, 5.5))
-    alluvial.desenhar(ax, tab, cor_esq, ordem_esq=["LLM", "Algoritmo"],
+    alluvial.desenhar(ax, tab, cor_esq, ordem_esq=["LLM", adv],
                       ordem_dir=[r for r in dp.ORDEM_RESULTADOS if r in tab.columns],
                       rotulo_esq="Quem começou a partida", rotulo_dir="Quem venceu")
     pct_llm = 100 * p.loc[p["comecou"] == "LLM", "vitoria"].mean()
-    pct_alg = 100 * p.loc[p["comecou"] == "Algoritmo", "vitoria"].mean()
-    ax.set_title(f"{llm}: começar jogando muda quem vence?\n"
+    pct_alg = 100 * p.loc[p["comecou"] == adv, "vitoria"].mean()
+    ax.set_title(f"{rot(llm)}: começar jogando muda quem vence?\n"
                  f"vitória da LLM quando ELA começa: {est.num(pct_llm, 1)}%  |  "
-                 f"quando o ALGORITMO começa: {est.num(pct_alg, 1)}%   "
+                 f"quando {'a PESSOA' if adv == 'Pessoa' else 'o ALGORITMO'} começa: {est.num(pct_alg, 1)}%   "
                  f"({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 3)} "
                  f"[{est.interpretar_v(teste['v_cramer'])}])", fontsize=10.5)
     salvar_fig(fig, "grafico_comeco_quem_vence.png", llm=llm)
 
     rel.add(llm, "9) QUEM COMEÇA A PARTIDA x QUEM VENCE")
-    rel.add(llm, f"  Vitória da LLM começando ela: {est.num(pct_llm, 1)}%; começando o algoritmo: "
+    rel.add(llm, f"  Vitória da LLM começando ela: {est.num(pct_llm, 1)}%; começando {'a pessoa' if adv == 'Pessoa' else 'o algoritmo'}: "
                  f"{est.num(pct_alg, 1)}%  ({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 3)})")
     rel.add(llm)
 
@@ -581,7 +592,7 @@ def estilo_postura(tax, tab_desf, llm, rel):
     ax2.set_xlabel("V de Cramér (tamanho do efeito da postura)")
     ax2.legend(fontsize=8, loc="lower right")
     ax2.set_title("Quanto a postura muda, por oponente", fontsize=10)
-    fig.suptitle(f"{llm}: a postura muda o estilo de jogo?  Tipo: {est.fmt_p(teste['p'])}, "
+    fig.suptitle(f"{rot(llm)}: a postura muda o estilo de jogo?  Tipo: {est.fmt_p(teste['p'])}, "
                  f"V = {est.num(teste['v_cramer'], 3)} ({est.interpretar_v(teste['v_cramer'])})  |  "
                  f"Impacto: V = {est.num(teste_imp['v_cramer'], 3)} ({est.interpretar_v(teste_imp['v_cramer'])})"
                  f"  |  {len(d)} lances", fontsize=11.5, y=1.02)
@@ -755,7 +766,7 @@ def justificativa(tax, llm, rel):
     ax2.set_xlim(0, 105)
     ax2.set_xlabel(f"% das alegações confirmadas pelo tabuleiro (IC 95%; hachura: < {PEQUENA} alegações)")
     ax2.set_title("Quantas vezes o lance faz mesmo o que ela disse", fontsize=10.5)
-    fig.suptitle(f"{llm}: justificativa declarada × lance real  ({len(d)} lances com justificativa)\n"
+    fig.suptitle(f"{rot(llm)}: justificativa declarada × lance real  ({len(d)} lances com justificativa)\n"
                  "intenções futuras (\"preparar uma captura\") não são cobradas; detecção por palavras-chave",
                  fontsize=11)
     fig.tight_layout()
@@ -865,7 +876,7 @@ def material(curvas, llm, rel):
         for ax in axes[-1, :]:
             ax.set_xlabel("lance da partida", fontsize=8.5)
         sep = "por postura" if modo == "postura" else "por resultado final"
-        fig.suptitle(f"{llm}: saldo de material ao longo da partida, {sep}\n"
+        fig.suptitle(f"{rot(llm)}: saldo de material ao longo da partida, {sep}\n"
                      f"média das partidas ainda em andamento em cada lance (mín. {MIN_PARTIDAS_NO_LANCE}); "
                      "faixa = IC 95%; dama = 2,5 peões", fontsize=11)
         fig.tight_layout()
@@ -946,7 +957,7 @@ def tempo_qualidade(j, llm, rel):
     axes[2].set_title(f"tempo por resultado ({ordem[0]} × {ordem[-1]}: {est.fmt_p(p_res)})", fontsize=10)
     axes[2].set_xlabel("")
     axes[2].set_ylabel("tempo médio por lance (s)")
-    fig.suptitle(f"{llm}: pensar mais leva a lances melhores?  (1 ponto = 1 partida, n={len(d)}; "
+    fig.suptitle(f"{rot(llm)}: pensar mais leva a lances melhores?  (1 ponto = 1 partida, n={len(d)}; "
                  "eixo x cortado no percentil 99)", fontsize=11)
     fig.tight_layout()
     salvar_fig(fig, "grafico_correlacao_tempo_qualidade.png", llm=llm)
@@ -968,8 +979,15 @@ def main():
         print("[AVISO] Nenhuma partida concluída em bateria_de_testes/.")
         return
     partidas = todas[todas["oponente"] != dp.OPONENTE_HUMANO]
-    j = dp.juntar_qualidade(partidas, tax)
+    humanas = todas[todas["oponente"] == dp.OPONENTE_HUMANO]
+    j_todas = dp.juntar_qualidade(todas, tax)
+    j = j_todas[j_todas["oponente"] != dp.OPONENTE_HUMANO]
     llms = sorted(partidas["llm"].unique())
+    # Grupos com análise própria: cada LLM e, se já houver, as pessoas.
+    grupos = llms + ([jog.GRUPO_HUMANOS] if len(humanas) else [])
+    if len(humanas):
+        quem = sorted({jog.llm_do_nome_agente(n) for n in humanas["Jogador_Pretas"]})
+        ROTULO_GRUPO[jog.GRUPO_HUMANOS] = f"{' / '.join(quem)} × pessoas"
     rel = Relatorio()
 
     print("\n[0] Cobertura das baterias")
@@ -981,28 +999,28 @@ def main():
         salvar_csv(tab_desf[tab_desf["llm"] == llm], "desfecho_por_confronto.csv", llm=llm)
         grafico_desfecho(tab_desf, llm)
         relatar_desfecho(tab_desf, llm, rel)
-        grafico_quem_comeca(partidas, llm, rel)
+        grafico_quem_comeca(todas, llm, rel)
 
     print("\n[2] Aprendizado ao longo das partidas")
     for llm in llms:
         aprendizado(j, llm, rel)
 
     print("\n[4] Postura x estilo")
-    for llm in llms:
+    for llm in grupos:
         estilo_postura(tax, tab_desf, llm, rel)
 
     print("\n[5] Justificativa x lance")
-    for llm in llms:
-        justificativa(tax[tax["oponente"] != dp.OPONENTE_HUMANO], llm, rel)
+    for llm in grupos:
+        justificativa(tax, llm, rel)
 
     print("\n[6] Material ao longo da partida (lendo os tabuleiros)")
-    curvas = dp.curvas_de_material(partidas)
-    for llm in llms:
+    curvas = dp.curvas_de_material(todas)
+    for llm in grupos:
         material(curvas, llm, rel)
 
     print("\n[7] Tempo x qualidade")
-    for llm in llms:
-        tempo_qualidade(j, llm, rel)
+    for llm in grupos:
+        tempo_qualidade(j_todas, llm, rel)
 
     print("\n[3] Comparação entre LLMs")
     if len(llms) >= 2:
@@ -1023,7 +1041,7 @@ def main():
 
     print("\n[8] Séries contra pessoas")
     from codigos.analise import analise_humanos
-    analise_humanos.gerar(todas[todas["oponente"] == dp.OPONENTE_HUMANO], rel)
+    analise_humanos.gerar(humanas, j_todas, tax, rel, rotulo=rot(jog.GRUPO_HUMANOS))
 
     print("\n[relatórios]")
     rel.gravar()

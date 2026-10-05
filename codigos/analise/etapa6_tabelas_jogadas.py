@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -25,7 +24,7 @@ def saida(nome, **kwargs):
     return caminhos.arquivo(nome, llm=LLM_ALVO, **kwargs)
 
 from codigos.analise.categorias_jogadas import (  # noqa: E402
-    categoria_da_tag, slug_categoria, ORDEM_CATEGORIAS, CATEGORIA_PADRAO,
+    categoria_da_tag, slug_categoria, ORDEM_CATEGORIAS,
 )
 from codigos.analise import impacto_jogadas as imp  # noqa: E402
 from codigos.analise import graficos_impacto as gimp  # noqa: E402

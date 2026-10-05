@@ -30,7 +30,6 @@
 #      tipos de jogada de cada um, e os confrontos onde Algoritmo e LLM
 #      mais divergem no padrão de jogadas), para levar pronto pra reunião.
 
-import os
 import sys
 from pathlib import Path
 import math
@@ -270,7 +269,7 @@ for jogador_llm in jog.variantes_llm_presentes(df):
         linhas_relatorio.append(f'  - vs {nome_limpo_oponente(oponente):<25s}: {tags_str}')
 
     linhas_relatorio.append('')
-    linhas_relatorio.append(f'Confrontos ranqueados por o quanto o padrão de jogadas do Algoritmo')
+    linhas_relatorio.append('Confrontos ranqueados por o quanto o padrão de jogadas do Algoritmo')
     linhas_relatorio.append(f'diverge do padrão de jogadas -- {jog.rotulo(jogador_llm)} (Divergência de')
     linhas_relatorio.append('Jensen-Shannon, 0 = distribuições idênticas; maior = padrões mais diferentes):')
     divergencias = []

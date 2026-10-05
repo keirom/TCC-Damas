@@ -1,0 +1,87 @@
+:root {
+  --fundo: #f4f1ec;
+  --cartao: #ffffff;
+  --texto: #1f2328;
+  --suave: #5b6168;
+  --borda: #d9d4cc;
+  --destaque: #b00020;
+  --destaque-fundo: #fff1f1;
+  --acao: #2f6fd6;
+  --acao-escura: #2459ad;
+  --ok: #2e7d32;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+.topo {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 20px; background: #1f2a33; color: #f3e3c3;
+}
+.marca { font-weight: 600; letter-spacing: .02em; }
+.participante { font-size: 14px; opacity: .85; }
+.aviso-conexao {
+  background: #fff4d6; color: #7a5200; text-align: center; padding: 6px; font-weight: 600;
+}
+.tela { max-width: 1060px; margin: 18px auto; padding: 0 16px; }
+.cartao {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px;
+  padding: 22px 26px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+h1 { font-size: 24px; margin: 0 0 12px; }
+h3 { font-size: 18px; margin: 14px 0 4px; }
+.texto-rico { white-space: pre-wrap; }
+.texto-rico .destaque {
+  display: block; color: var(--destaque); background: var(--destaque-fundo);
+  font-weight: 700; padding: 4px 8px; border-radius: 4px; margin-top: 6px;
+}
+.linha-botoes { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+.linha-botoes.direita { justify-content: flex-end; }
+button {
+  font: inherit; padding: 9px 18px; border-radius: 7px; border: 1px solid var(--borda);
+  background: #fff; color: var(--texto); cursor: pointer;
+}
+button.primario { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 600; }
+button.primario:hover:not(:disabled) { background: var(--acao-escura); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.erro { color: var(--destaque); font-weight: 600; min-height: 1.5em; margin-top: 10px; }
+fieldset { border: 1px solid var(--borda); border-radius: 8px; margin: 12px 0; padding: 10px 16px 12px; }
+legend { font-weight: 600; padding: 0 6px; }
+label.opcao { display: block; padding: 3px 0; cursor: pointer; }
+label.opcao input { margin-right: 8px; }
+.concordo { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-weight: 600; }
+input[type="text"], input[type="password"] {
+  font: inherit; padding: 9px 12px; border: 1px solid var(--borda); border-radius: 7px; width: 220px;
+}
+
+/* jogo */
+.jogo { display: flex; gap: 18px; align-items: flex-start; }
+.jogo canvas { max-width: 100%; height: auto; border-radius: 10px; cursor: pointer; flex: 0 1 640px; }
+.painel {
+  flex: 1 1 320px; min-width: 280px; background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: 10px; padding: 16px 18px;
+}
+.painel .jogo-n { font-size: 20px; font-weight: 700; }
+.painel .placar { font-size: 17px; margin-bottom: 10px; }
+.painel .status { font-size: 17px; font-weight: 700; min-height: 1.5em; }
+.painel .alerta { color: var(--destaque); font-weight: 700; min-height: 1.4em; margin: 4px 0 10px; }
+.painel .rotulo { font-weight: 600; font-size: 14px; color: var(--suave); }
+.caixa-llm {
+  white-space: pre-wrap; border: 1px solid var(--borda); border-radius: 6px; padding: 8px 10px;
+  min-height: 190px; max-height: 260px; overflow-y: auto; font-size: 14px; background: #fbfaf8; margin: 4px 0 14px;
+}
+.painel button { display: block; width: 100%; margin-top: 6px; }
+
+/* avaliação */
+table.likert { border-collapse: collapse; width: 100%; margin: 8px 0 4px; }
+table.likert th { font-size: 12px; font-weight: 600; color: var(--suave); padding: 4px; text-align: center; width: 10%; white-space: pre-line; }
+table.likert th:first-child, table.likert td:first-child { width: 50%; text-align: left; }
+table.likert td { padding: 8px 4px; border-top: 1px solid #eee8df; }
+table.likert td.radio { text-align: center; }
+table.likert input { transform: scale(1.2); cursor: pointer; }
+.estilos { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+@media (max-width: 960px) { .jogo { flex-direction: column; } .painel { width: 100%; } }

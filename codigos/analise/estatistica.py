@@ -153,6 +153,16 @@ def mann_whitney(a, b, minimo=3):
     return float(stats.mannwhitneyu(a, b, alternative="two-sided").pvalue)
 
 
+def kruskal(grupos, minimo=2):
+    """p do teste de Kruskal-Wallis entre 2+ grupos (os com menos de `minimo`
+    valores ficam de fora), ou NaN se sobrar menos de 2 grupos."""
+    grupos = [pd.Series(g).dropna() for g in grupos]
+    grupos = [g for g in grupos if len(g) >= minimo]
+    if len(grupos) < 2 or pd.concat(grupos).nunique() < 2:
+        return math.nan
+    return float(stats.kruskal(*grupos).pvalue)
+
+
 def binomial(sucessos, n, p0):
     """p bicaudal do teste binomial exato contra a proporção `p0`."""
     if not n:

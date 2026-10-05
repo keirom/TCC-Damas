@@ -146,6 +146,14 @@ class LLMAdversarialAgent:
     # uma tem cota própria.)
     MAX_TENTATIVAS_INFRA = 8
 
+    # Jogo pela web: o servidor da LLM é uma das GPUs do laboratório. Se ele
+    # falhar, o agente pede outro (`trocar_servidor`) em vez de esgotar as
+    # retentativas e cair no lance aleatório -- que contaria como falha do
+    # modelo sem ser.
+    TIMEOUT_SERVIDOR_REMOTO_S = 60.0
+    FALHAS_ANTES_DE_TROCAR_SERVIDOR = 2
+    MAX_TROCAS_DE_SERVIDOR_POR_TURNO = 2
+
     # Trechos que identificam um erro TRANSITÓRIO do provedor (vale esperar
     # e tentar de novo). Erros fora desta lista (chave inválida, modelo
     # inexistente, payload malformado) não melhoram com espera, então
@@ -167,12 +175,20 @@ class LLMAdversarialAgent:
     )
 
     def __init__(self, provider_key, cor, api_key=None, model_name=None,
-                 postura=posturas.MODERADO, nome_oponente=None):
+                 postura=posturas.MODERADO, nome_oponente=None, base_url=None):
         if cor not in (PRETO, BRANCO):
             raise ValueError("cor precisa ser codigos.engine.constants.PRETO ou BRANCO")
 
         self.provider_key = provider_key
         self.provider_cfg = llm_providers.obter_config(provider_key)
+        if base_url:
+            # Mesmo provedor em outra máquina (jogo pela web: cada série vai
+            # para uma das GPUs do laboratório).
+            self.provider_cfg = {**self.provider_cfg, "base_url": base_url,
+                                 "timeout_s": self.TIMEOUT_SERVIDOR_REMOTO_S}
+        # callable(erro) -> base_url de outro servidor, ou None (sem troca).
+        self.trocar_servidor = None
+        self.ultimo_fallback_por_infra = False
         self.provider_label = self.provider_cfg["label"]
         self.cor = cor
         self.model_name = model_name or llm_providers.resolver_modelo(provider_key)
@@ -331,10 +347,35 @@ class LLMAdversarialAgent:
         }
 
     def _novo_client(self):
+        extras = {}
+        if self.provider_cfg.get("timeout_s"):
+            # Sem as retentativas internas do SDK (2 a mais por chamada): quem
+            # decide esperar, insistir ou trocar de servidor é o laço do turno.
+            extras["timeout"] = self.provider_cfg["timeout_s"]
+            extras["max_retries"] = 0
         return OpenAI(
             api_key=self.api_keys[self.indice_chave_atual],
             base_url=self.provider_cfg["base_url"],
+            **extras,
         )
+
+    def _tentar_trocar_servidor(self, erro):
+        """True se passou a falar com outro servidor da LLM."""
+        if self.trocar_servidor is None:
+            return False
+        try:
+            nova = self.trocar_servidor(erro)
+        except Exception as e:
+            print(f"   [SERVIDOR] troca de servidor falhou: {e}")
+            return False
+        if not nova or nova == self.provider_cfg["base_url"]:
+            return False
+        print(f"   [SERVIDOR] {self.provider_cfg['base_url']} falhou ({erro}); seguindo em {nova}.")
+        self.provider_cfg = {**self.provider_cfg, "base_url": nova}
+        self.client = self._novo_client()
+        self.registro_falhas_infra["trocas_de_servidor"] = (
+            self.registro_falhas_infra.get("trocas_de_servidor", 0) + 1)
+        return True
 
     def rotacionar_chave_api(self, silencioso=False):
         """Alterna de forma circular para a próxima chave de API disponível."""
@@ -667,6 +708,7 @@ class LLMAdversarialAgent:
         mcp_server = CheckersMCPServer(game_controller)
         self._turno_atual += 1
         self.ultimo_motivo = self.MOTIVO_AUSENTE
+        self.ultimo_fallback_por_infra = False
 
         tabuleiro_str, movs_formatados = self._obter_tabuleiro_e_legais_via_mcp(mcp_server, game_controller)
         # A validação semântica precisa da estrutura "rica" (peças
@@ -717,6 +759,7 @@ class LLMAdversarialAgent:
         )
         tempo_total_turno = 0.0
         self.ultimo_tempo_sem_retry = None
+        trocas_de_servidor = 0
 
         while tentativas < max_retries and tentativas_infra < max_infra_erro:
             inicio = time.perf_counter()
@@ -918,6 +961,13 @@ class LLMAdversarialAgent:
                     continue  # chave nova, sem espera: tenta de novo já
 
                 tentativas_infra += 1
+                travou = "timed out" in str(e).lower() or "timeout" in type(e).__name__.lower()
+                if ((tentativas_infra >= self.FALHAS_ANTES_DE_TROCAR_SERVIDOR or travou)
+                        and trocas_de_servidor < self.MAX_TROCAS_DE_SERVIDOR_POR_TURNO
+                        and self._tentar_trocar_servidor(e)):
+                    trocas_de_servidor += 1
+                    tentativas_infra = 0
+                    continue
                 espera = self._espera_apos_falha_infra(e, tentativas_infra)
                 print(f"   [FALHA DE INFRA] {self.provider_label} "
                       f"(chave índice {self.indice_chave_atual}) falhou: {e}")
@@ -933,6 +983,12 @@ class LLMAdversarialAgent:
         # de `MAX_FALLBACKS_SEGUIDOS`, a partida já não mede mais a LLM.
         # Aborta sem sequer executar o lance -- assim o tabuleiro não avança,
         # nada é contabilizado e a partida é descartada limpa pelo simulador.
+        # O laço só sai com `tentativas_infra` no teto quando o servidor
+        # (não o modelo) falhou: esse lance aleatório é marcado à parte.
+        self.ultimo_fallback_por_infra = tentativas_infra >= max_infra_erro
+        if self.ultimo_fallback_por_infra:
+            self.registro_falhas_infra["fallbacks_por_infra"] = (
+                self.registro_falhas_infra.get("fallbacks_por_infra", 0) + 1)
         self._fallbacks_seguidos += 1
         if (self.limite_fallbacks_seguidos is not None
                 and self._fallbacks_seguidos >= self.limite_fallbacks_seguidos):
@@ -972,10 +1028,13 @@ class LLMAdversarialAgent:
         tempo_total_turno += (fim_f - inicio_f)
         self.ultimo_motivo = self.MOTIVO_FALLBACK
         self._registrar_meu_lance(foto_antes, game_controller, None, fallback=True)
-        self._marcar_desfecho_do_turno("TERMINOU_EM_FALLBACK")
+        self._marcar_desfecho_do_turno(
+            "TERMINOU_EM_FALLBACK_INFRA" if self.ultimo_fallback_por_infra else "TERMINOU_EM_FALLBACK")
         self._registrar_justificativa(
             (ri, ci, rf, cf), self.MOTIVO_FALLBACK, aceita=False,
-            erro="Fallback aleatório do sistema após esgotar as tentativas.",
+            erro=("Fallback aleatório do sistema: o servidor da LLM não respondeu."
+                  if self.ultimo_fallback_por_infra
+                  else "Fallback aleatório do sistema após esgotar as tentativas."),
         )
         return (ri, ci, rf, cf), tempo_total_turno, True, self.ultimo_motivo
 

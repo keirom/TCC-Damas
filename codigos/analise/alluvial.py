@@ -16,7 +16,6 @@ curvas, largura proporcional ao fluxo) sai igual com `matplotlib.path`.
 
 from __future__ import annotations
 
-import numpy as np
 from matplotlib.patches import FancyBboxPatch, PathPatch
 from matplotlib.path import Path
 

@@ -25,6 +25,8 @@ foi a **organização das pastas** e o **roteamento das saídas**.
 TCC2_Damas_LLM/
 ├── executar_bateria.py      ← roda as partidas (menu interativo)
 ├── jogar_humano.py          ← uma PESSOA contra a LLM local (melhor de 5)
+├── servidor_testes.py       ← o mesmo jogo pelo navegador, para vários PCs (GPUs do laboratório)
+├── completar_bateria.py     ← completa uma bateria até N partidas por postura
 ├── executar_analises.py     ← roda as 8 etapas de análise em ordem
 │
 ├── codigos/                 ← TODO o código-fonte
@@ -262,7 +264,7 @@ python executar_analises.py --listar   # mostra o que cada etapa faz
 | 5 | `etapa5_matriz_transicao.py` | taxonomia por lance → `graficos/heatmap/`, `tabelas/csv/` |
 | 6 | `etapa6_tabelas_jogadas.py` | resumo global → `tabelas/csv/`, `graficos/barras/`, `graficos/radar/` |
 | 7 | `etapa7_tabelas_latex.py` | `benchmark_global.csv` → `tabelas/latex/` |
-| 8 | `etapa8_analises_complementares.py` | benchmark + taxonomia + tabuleiros + `participantes/` → `graficos/{desfecho,aprendizado,comparacao_llms,estilo_postura,justificativa,material,dispersao,humanos}/`, `tabelas/csv/`, `relatorios/` (roda **uma vez**, não por LLM) |
+| 8 | `etapa8_analises_complementares.py` | benchmark + taxonomia + tabuleiros + `participantes/` → `graficos/{desfecho,aprendizado,comparacao_llms,estilo_postura,justificativa,material,dispersao,perfil,serie,questionario,tempo}/`, `tabelas/csv/`, `relatorios/` (roda **uma vez**, não por LLM) |
 
 ### Uma hierarquia só: `<llm>/<algoritmo>/<postura>/`
 
@@ -278,7 +280,10 @@ tabelas/latex/gemini/1_Guloso_Material/postura_agressivo/tabela_desfecho.tex
 
 Com a LLM no primeiro nível, cada modelo tem a sua árvore inteira: dá para
 olhar `gemini/` ou `qwen_local/` e ver tudo daquele modelo junto, sem risco
-de comparar sem querer o Gemini com o Qwen.
+de comparar sem querer o Gemini com o Qwen. Os jogos contra **pessoas** são um
+terceiro grupo, `humanos/` (`bateria_de_testes/humanos/0_Humano/<postura>/`,
+`graficos/<tipo>/humanos/`), mesmo sendo o Qwen Local quem joga: o Qwen contra
+algoritmos e o Qwen contra pessoas nunca se misturam.
 
 Na análise o terceiro nível é `postura_agressivo/` (e não `agressivo/`)
 porque ali ele convive com `algoritmo/`, que guarda os lances do lado
@@ -334,16 +339,6 @@ que mudou foi a organização em disco:
 antes: dados_processados/memoria_gemini__agressivo__vs__1_Guloso_Material.json
 agora: dados_processados/memoria/gemini/1_Guloso_Material/agressivo.json
 ```
-
-### Migrando dados já coletados
-
-```bash
-python codigos/migrar_para_pastas_por_llm.py --simular   # mostra o plano
-python codigos/migrar_para_pastas_por_llm.py             # move
-```
-
-Move as sessões, os dossiês de alucinação e as memórias para o formato novo.
-Só move arquivos: nada é reescrito nem apagado.
 
 ### Separação por confronto: `<oponente>/<postura>/`
 
@@ -524,7 +519,7 @@ comparar as LLMs.
 | 5 | `justificativa/<llm>/` | o que a LLM **disse** que fazia (captura, promoção, ameaça, defesa, centro) × o que o lance fez |
 | 6 | `material/<llm>/` | saldo de material lance a lance, por postura e por resultado; em que lance a partida se perde |
 | 7 | `dispersao/<llm>/grafico_correlacao_tempo_qualidade.png` | pensar mais (tempo por lance) leva a lances melhores? |
-| 8 | `humanos/<llm>/0_Humano/` | postura real × percebida, desempenho por domínio, avaliação 1-5, tempo pessoa × LLM |
+| 8 | `<perfil,serie,questionario,tempo,desfecho,comparacao_llms>/humanos/` | séries contra pessoas: perfil, placar, quem ganha por domínio/histórico/postura, evolução na série, avaliação 1-5 (por grupo e correlações), postura real × percebida, tempo por lance e duração, a mesma LLM contra algoritmos × pessoas (ver `graficos/LEIA-ME.md`) |
 | 9 | `quem_comeca/<llm>/grafico_comeco_quem_vence.png` | começar jogando muda quem vence? (pergunta nova, nenhuma etapa anterior cruzava isso) |
 
 ### Diagramas de fluxo (alluvial)
@@ -540,7 +535,7 @@ escrita no gráfico). Usado em dois lugares:
 * **Pergunta nova:** item 9 acima -- `Quem_Comecou` (LLM ou Algoritmo) nunca
   tinha sido cruzado com o resultado da partida;
 * **Pergunta antiga, mais clara:** o painel esquerdo de
-  `humanos/<llm>/0_Humano/grafico_humanos_percepcao.png` -- o mapa de calor
+  `questionario/humanos/grafico_questionario_percepcao.png` -- o mapa de calor
   "postura real × estilo percebido" continua ao lado (com os números e o
   teste), mas o fluxo mostra de relance se uma postura "vaza" para outro
   estilo percebido.
@@ -582,6 +577,21 @@ tempo × qualidade só se compara dentro da mesma LLM.
 ---
 
 ## Jogar contra a LLM (pessoa x LLM local)
+
+**Duas formas de rodar o mesmo experimento** (mesmas telas, regras, questionários
+e arquivos gravados):
+
+| | Comando | Quando usar |
+|---|---|---|
+| Desktop | `python jogar_humano.py` | uma pessoa por vez, no notebook |
+| **Web** | `python servidor_testes.py --tuneis` | vários PCs do laboratório ao mesmo tempo; a LLM roda nas GPUs do laboratório via SSH |
+
+O passo a passo da versão web (chaves SSH, instalação nas GPUs, conferência de
+que o modelo é idêntico ao das baterias, teste de carga e o roteiro do dia) está
+em [`configuracao_llm_local/servidores_gpu/LEIA-ME.md`](configuracao_llm_local/servidores_gpu/LEIA-ME.md).
+O código fica em `codigos/humano/web/`: o servidor reaproveita o mesmo
+`ControladorDaSerie` da versão desktop, então as duas gravam exatamente o mesmo
+formato. A postura de cada jogo nunca é enviada ao navegador.
 
 ```bash
 python jogar_humano.py
@@ -690,7 +700,7 @@ O texto do prompt diz explicitamente que essa experiência prévia foi contra
 algoritmos, "não contra pessoas". O texto exato que a LLM recebeu em cada
 jogo fica gravado em `participantes/series/P###.json`
 (`historico_no_prompt`). A memória é da **série** de cada
-participante (`dados_processados/memoria/<llm>/0_Humano/P001.json`), com a
+participante (`dados_processados/memoria/humanos/0_Humano/P001.json`), com a
 postura de cada jogo gravada — não da tripla (LLM, postura, oponente) das
 baterias, porque numa série a postura muda de jogo para jogo e a LLM nunca
 aprenderia. O que ela aprende com uma pessoa não vaza para a série de outra.
@@ -704,19 +714,19 @@ aprenderia. O que ela aprende com uma pessoa não vaza para a série de outra.
 ### O que é gravado, e como entra na análise
 
 ```
-bateria_de_testes/qwen_local/0_Humano/<postura>/Sessao_*/   ← igual às baterias
+bateria_de_testes/humanos/0_Humano/<postura>/Sessao_*/     ← grupo próprio, fora do git
 participantes/                                              ← questionários e série
 ```
 
-Cada jogo é uma sessão comum; o `0_Humano` é um oponente como os
-algoritmos, e os lances da pessoa aparecem como o jogador **Humano** (roxo) —
+Cada jogo é uma sessão comum, no grupo `humanos` (tratado pela análise como
+uma terceira "LLM"), e os lances da pessoa aparecem como o jogador **Humano** (roxo) —
 `codigos/analise/jogadores.py` — separado de "Algoritmo" e das posturas da
 LLM. `python executar_analises.py` cobre tudo, inclusive impacto, lances
 ruins e alucinações. As respostas dos questionários ficam em `participantes/`
 (ver o `LEIA-ME.md` de lá) e se ligam às partidas pelo código `P001`. As
 etapas 1-7 analisam **lances**; o cruzamento com o questionário (postura
 percebida, domínio em damas, avaliação 1-5) é feito pela Etapa 8
-(`codigos/analise/analise_humanos.py`) → `graficos/humanos/`.
+(`codigos/analise/analise_humanos.py`) → `graficos/<tipo>/humanos/`.
 
 **Jogo que para no meio não é salvo nem computado** — nem no placar, nem na
 série, nem na memória da LLM, nem na análise. Fechar a janela descarta o jogo

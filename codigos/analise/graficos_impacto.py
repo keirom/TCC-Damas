@@ -7,40 +7,6 @@ import pandas as pd
 from codigos.analise import impacto_jogadas as imp
 
 
-def percentuais_por_grupo(df_lances: pd.DataFrame, coluna_grupo: str,
-                          coluna_impacto: str = "impacto") -> pd.DataFrame:
-    """% de cada impacto dentro de cada grupo (linhas somam 100)."""
-    if df_lances.empty:
-        return pd.DataFrame(columns=imp.ORDEM_IMPACTOS)
-    tabela = (
-        df_lances.groupby(coluna_grupo)[coluna_impacto]
-        .value_counts(normalize=True)
-        .mul(100)
-        .unstack(fill_value=0.0)
-    )
-    for rotulo in imp.ORDEM_IMPACTOS:
-        if rotulo not in tabela.columns:
-            tabela[rotulo] = 0.0
-    return tabela[imp.ORDEM_IMPACTOS].round(2)
-
-
-def contagens_por_grupo(df_lances: pd.DataFrame, coluna_grupo: str,
-                        coluna_impacto: str = "impacto") -> pd.DataFrame:
-    """Contagens absolutas, no mesmo formato -- é o que alimenta um teste
-    qui-quadrado depois (a % sozinha não serve para isso)."""
-    if df_lances.empty:
-        return pd.DataFrame(columns=imp.ORDEM_IMPACTOS)
-    tabela = (
-        df_lances.groupby(coluna_grupo)[coluna_impacto]
-        .value_counts()
-        .unstack(fill_value=0)
-    )
-    for rotulo in imp.ORDEM_IMPACTOS:
-        if rotulo not in tabela.columns:
-            tabela[rotulo] = 0
-    return tabela[imp.ORDEM_IMPACTOS]
-
-
 def grafico_barras(tabela_pct: pd.DataFrame, titulo: str, caminho: str,
                    xlabel: str = "", anotar_n: pd.Series = None) -> bool:
     """Barras agrupadas: um grupo por linha da tabela, três barras por grupo."""

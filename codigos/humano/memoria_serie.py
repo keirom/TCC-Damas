@@ -74,8 +74,7 @@ class MemoriaDaSerie(MemoriaConfronto):
 
     @property
     def caminho(self):
-        destino = caminhos.DADOS_PROCESSADOS / "memoria"
-        destino = destino / caminhos.pasta_do_llm(self.provider_key)
+        destino = caminhos.MEMORIA_HUMANOS / caminhos.PASTA_HUMANOS
         destino = destino / caminhos.pasta_do_oponente(NOME_OPONENTE_HUMANO)
         destino.mkdir(parents=True, exist_ok=True)
         return str(destino / f"{self.id_participante}.json")
@@ -125,7 +124,7 @@ class MemoriaDaSerie(MemoriaConfronto):
         automáticas. As da série de qualquer pessoa ficam de fora."""
         if self.pre_carga == "nenhuma" or not self.postura:
             return []
-        raiz = caminhos.DADOS_PROCESSADOS / "memoria" / caminhos.pasta_do_llm(self.provider_key)
+        raiz = caminhos.MEMORIA_BATERIAS / caminhos.pasta_do_llm(self.provider_key)
         partidas = []
         for arquivo in sorted(glob.glob(str(raiz / "*" / f"{self.postura}.json"))):
             pasta = os.path.basename(os.path.dirname(arquivo))

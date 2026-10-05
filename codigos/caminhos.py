@@ -23,6 +23,42 @@ ALUCINACOES = RAIZ / "alucinacoes"
 # separado de `bateria_de_testes/` porque NÃO é saída de partida: é dado de
 # pessoa, e a análise dos lances nunca deve tropeçar nele.
 PARTICIPANTES = RAIZ / "participantes"
+# Memória da LLM nas baterias (por confronto) e em cada série contra uma
+# pessoa. A das baterias é só LIDA pelas séries, no pré-carregamento.
+MEMORIA_BATERIAS = DADOS_PROCESSADOS / "memoria"
+MEMORIA_HUMANOS = DADOS_PROCESSADOS / "memoria"
+
+# Pesos aprendidos pelo Approximate Q-Learning. Ficam em dados_processados/
+# porque são ESTADO DE EXECUÇÃO (aprendidos nas partidas), não código-fonte.
+# Apagar este arquivo = recomeçar o treinamento do zero.
+PESOS_Q_LEARNING = DADOS_PROCESSADOS / "pesos_q_learning.json"
+# Retrato FIXO dos pesos usado quando o Q-Learning está congelado (padrão desde
+# 30/09 -- ver `Q_LEARNING_APRENDE` em codigos/ai/classical_ai.py). Nunca é
+# reescrito pelo agente: todas as LLMs enfrentam exatamente o mesmo adversário.
+PESOS_Q_LEARNING_CONGELADO = DADOS_PROCESSADOS / "pesos_q_learning_congelado.json"
+
+# Partidas contra PESSOAS são um grupo de análise à parte (o terceiro, ao lado
+# de cada LLM): `bateria_de_testes/humanos/0_Humano/<postura>/`, e
+# `<tipo>/humanos/` nas saídas, mesmo sendo o Qwen Local quem joga.
+PASTA_HUMANOS = "humanos"
+
+# Modo de teste: com TCC_DADOS_TESTE=<pasta>, tudo o que é GRAVADO (partidas,
+# questionários, memória das séries e as saídas da análise) vai para essa
+# pasta, e os dados reais ficam intocados. Memória das baterias e pesos do
+# Q-Learning continuam sendo lidos do lugar de sempre.
+DADOS_TESTE = os.environ.get("TCC_DADOS_TESTE")
+if DADOS_TESTE:
+    _teste = Path(DADOS_TESTE).resolve()
+    BATERIA_DE_TESTES = _teste / "bateria_de_testes"
+    ALUCINACOES = _teste / "alucinacoes"
+    PARTICIPANTES = _teste / "participantes"
+    MEMORIA_HUMANOS = _teste / "memoria"
+    DADOS_PROCESSADOS = _teste / "dados_processados"
+    GRAFICOS = _teste / "graficos"
+    TABELAS = _teste / "tabelas"
+    TABELAS_CSV = TABELAS / "csv"
+    TABELAS_LATEX = TABELAS / "latex"
+    RELATORIOS = _teste / "relatorios"
 
 # Subpastas de gráficos, uma por TIPO de gráfico.
 GRAFICOS_POR_TIPO = {
@@ -40,18 +76,13 @@ GRAFICOS_POR_TIPO = {
     "estilo_postura": GRAFICOS / "estilo_postura",   # a postura muda o estilo?
     "justificativa": GRAFICOS / "justificativa",     # o que ela disse x o que fez
     "material": GRAFICOS / "material",               # saldo de material ao longo da partida
-    "humanos": GRAFICOS / "humanos",                 # séries contra pessoas
     "quem_comeca": GRAFICOS / "quem_comeca",         # quem começou x quem venceu (alluvial)
+    # Só do grupo humanos (questionários e o que só existe nas séries)
+    "perfil": GRAFICOS / "perfil",                   # quem participou
+    "questionario": GRAFICOS / "questionario",       # avaliação, dificuldade, percepção da postura
+    "tempo": GRAFICOS / "tempo",                     # tempo de pensamento e duração
+    "serie": GRAFICOS / "serie",                     # placar, evolução dentro da série, desistências
 }
-
-# Pesos aprendidos pelo Approximate Q-Learning. Ficam em dados_processados/
-# porque são ESTADO DE EXECUÇÃO (aprendidos nas partidas), não código-fonte.
-# Apagar este arquivo = recomeçar o treinamento do zero.
-PESOS_Q_LEARNING = DADOS_PROCESSADOS / "pesos_q_learning.json"
-# Retrato FIXO dos pesos usado quando o Q-Learning está congelado (padrão desde
-# 30/09 -- ver `Q_LEARNING_APRENDE` em codigos/ai/classical_ai.py). Nunca é
-# reescrito pelo agente: todas as LLMs enfrentam exatamente o mesmo adversário.
-PESOS_Q_LEARNING_CONGELADO = DADOS_PROCESSADOS / "pesos_q_learning_congelado.json"
 
 TODAS_AS_PASTAS = [
     BATERIA_DE_TESTES,
@@ -96,7 +127,10 @@ _PREFIXO_PARA_TIPO_DE_GRAFICO = (
     ("grafico_postura_", "estilo_postura"),
     ("grafico_justificativa", "justificativa"),
     ("grafico_material", "material"),
-    ("grafico_humanos", "humanos"),
+    ("grafico_perfil", "perfil"),
+    ("grafico_questionario", "questionario"),
+    ("grafico_tempo", "tempo"),
+    ("grafico_serie", "serie"),
     ("grafico_comeco", "quem_comeca"),
     ("boxplot_", "boxplot"),
     ("densidade_", "densidade"),
@@ -193,7 +227,10 @@ def arquivo(nome: str, llm=None, oponente=None, jogador=None, geral=False) -> st
         # Sem oponente, a saída cruza vários confrontos daquela LLM: vai
         # para `_todos_os_oponentes/`. Isso garante que nada fique solto na
         # pasta da LLM -- era ali que se empilhavam dezenas de gráficos.
-        if oponente is not None:
+        # No grupo humanos só há um "oponente" (as pessoas): sem esse nível.
+        if llm is not None and pasta_do_llm(llm) == PASTA_HUMANOS:
+            pass
+        elif oponente is not None:
             destino = destino / pasta_do_oponente(oponente)
         else:
             destino = destino / PASTA_TODOS_OS_OPONENTES

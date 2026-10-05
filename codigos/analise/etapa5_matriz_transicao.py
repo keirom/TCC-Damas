@@ -24,7 +24,6 @@
 #   tabelas/csv/transicoes_normalizada_<grupo>.csv -> normalizada por linha
 #   graficos/heatmap/heatmap_transicoes_<grupo>.png -> heatmap da normalizada
 
-import os
 import sys
 from pathlib import Path
 import re

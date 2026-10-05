@@ -2,6 +2,7 @@ import json
 import os
 import csv
 import statistics
+import threading
 from datetime import datetime
 
 from codigos import caminhos
@@ -23,16 +24,27 @@ class TCCLogger:
         self.grupo = grupo
         self.nome_bateria = nome_bateria
 
-        self.session_id = f"Sessao_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        self.session_dir = os.path.join(base, self.session_id)
-
-        if not os.path.exists(self.session_dir):
-            os.makedirs(self.session_dir)
+        self.session_id, self.session_dir = self._nova_pasta_de_sessao(base)
 
         self.csv_path = os.path.join(self.session_dir, "benchmark_global.csv")
         self._inicializar_csv()
 
         self._partidas_registradas = []
+
+    _TRAVA_SESSAO = threading.Lock()
+
+    @classmethod
+    def _nova_pasta_de_sessao(cls, base):
+        """Pasta única mesmo com várias séries (jogo pela web) começando no
+        mesmo segundo: a segunda ganha o sufixo _2, a terceira _3..."""
+        with cls._TRAVA_SESSAO:
+            carimbo = f"Sessao_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+            nome, n = carimbo, 2
+            while os.path.exists(os.path.join(base, nome)):
+                nome, n = f"{carimbo}_{n}", n + 1
+            pasta = os.path.join(base, nome)
+            os.makedirs(pasta)
+            return nome, pasta
 
     CAMPOS_CSV = [
         "ID_Partida", "Algoritmo_Oponente", "Jogador_Pretas", "Jogador_Brancas",
@@ -65,12 +77,12 @@ class TCCLogger:
         txt_path = os.path.join(self.session_dir, f"partida_{nome_confronto}_{id_partida}_lances.txt")
         mode = 'a' if lance_num > 1 else 'w'
         with open(txt_path, mode=mode, encoding='utf-8') as f:
-            f.write(f"=========================================================\n")
+            f.write("=========================================================\n")
             f.write(f"LANCE N° {lance_num} | Autor: {jogador} | Movimento: {lance_str}\n")
             if motivo:
                 motivo_uma_linha = " ".join(str(motivo).split())
                 f.write(f"Motivo: {motivo_uma_linha}\n")
-            f.write(f"=========================================================\n")
+            f.write("=========================================================\n")
             f.write(tabuleiro_ascii)
             f.write("\n\n")
 
@@ -303,6 +315,10 @@ class TCCLogger:
                 "lances_com_justificativa": lances_com_justificativa_brancas,
                 "justificativas_ausentes_ou_vazias": justificativas_ausentes_brancas,
             },
+            "tempos_por_lance_segundos": {
+                "pretas": [round(t, 3) for t in tempos_pretas],
+                "brancas": [round(t, 3) for t in tempos_brancas],
+            },
             "justificativas_pretas": justificativas_pretas,
             "justificativas_brancas": justificativas_brancas,
             "tentativas_justificativa_pretas": tentativas_justificativa_pretas,
@@ -325,7 +341,8 @@ class TCCLogger:
                 f.write(f"JUSTIFICATIVAS -- {rotulo} -- partida {id_partida} ({nome_confronto})\n")
                 f.write("=" * 70 + "\n")
                 for j in lista:
-                    marca = " [FALLBACK]" if j.get("veio_de_fallback") else ""
+                    marca = (" [FALLBACK - servidor da LLM fora do ar]" if j.get("fallback_por_infra")
+                             else " [FALLBACK]" if j.get("veio_de_fallback") else "")
                     f.write(f"Lance {j['lance']:>3} | {j['jogada']}{marca}\n")
                     f.write(f"   Motivo: {j.get('motivo') or '(sem justificativa fornecida)'}\n\n")
 

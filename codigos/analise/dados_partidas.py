@@ -11,7 +11,7 @@ from codigos.ai import llm_providers
 from codigos.analise import jogadores as jog
 from codigos.analise.lances_ruins import VALOR_DAMA
 
-OPONENTE_HUMANO = "0_Humano"
+OPONENTE_HUMANO = jog.OPONENTE_HUMANO
 VITORIA, EMPATE, DERROTA = "Vitória da LLM", "Empate", "Derrota da LLM"
 ORDEM_RESULTADOS = [VITORIA, EMPATE, DERROTA]
 
@@ -24,6 +24,8 @@ def normalizar_sessao(sessao) -> str:
 
 def rotulo_llm(pasta_llm: str) -> str:
     """"qwen_local" -> "Qwen Local" (o mesmo rótulo da coluna `llm` da Etapa 1)."""
+    if pasta_llm == caminhos.PASTA_HUMANOS:
+        return jog.GRUPO_HUMANOS
     for chave, cfg in llm_providers.PROVEDORES_LLM.items():
         if pasta_llm in (chave, caminhos.pasta_do_llm(cfg["label"])):
             return cfg["label"]
@@ -37,6 +39,24 @@ def _resultado(vencedor) -> str:
     if texto.startswith("EMPATE"):
         return EMPATE
     return DERROTA
+
+
+def descontar_fallbacks_do_servidor(d, pasta_sessao):
+    """Nos jogos com pessoas, o lance aleatório causado por uma GPU fora do ar
+    não é falha do modelo: sai de `Fallbacks_Aleatorios_LLM`."""
+    import json
+    por_partida = {}
+    for arq in pasta_sessao.glob("*_dados.json"):
+        try:
+            dados = json.loads(arq.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        n = (dados.get("falhas_infraestrutura_api_pretas") or {}).get("fallbacks_por_infra", 0)
+        if n:
+            por_partida[dados.get("id_partida")] = n
+    d["Fallbacks_Por_Servidor"] = d["ID_Partida"].map(por_partida).fillna(0).astype(int)
+    if "Fallbacks_Aleatorios_LLM" in d.columns:
+        d["Fallbacks_Aleatorios_LLM"] = d["Fallbacks_Aleatorios_LLM"] - d["Fallbacks_Por_Servidor"]
 
 
 def carregar_partidas(incluir_humano=False) -> pd.DataFrame:
@@ -59,6 +79,8 @@ def carregar_partidas(incluir_humano=False) -> pd.DataFrame:
             continue
         if d.empty:
             continue
+        if oponente == OPONENTE_HUMANO:
+            descontar_fallbacks_do_servidor(d, csv.parent)
         d["llm"] = rotulo_llm(pasta_llm)
         d["oponente"] = oponente
         d["postura"] = postura

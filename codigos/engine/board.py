@@ -1,5 +1,4 @@
 import json
-from copy import deepcopy
 from codigos.engine.constants import LINHAS, COLUNAS, BRANCO, PRETO, REPRESENTACAO_PECAS
 from codigos.engine.piece import Piece
 

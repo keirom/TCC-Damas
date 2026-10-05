@@ -207,13 +207,3 @@ def avaliar(board_antes, origem, destino, cor_jogador: int, limiar: float = LIMI
 
 def texto_jogada(origem, destino) -> str:
     return f"[{origem[0]},{origem[1]}] -> [{destino[0]},{destino[1]}]"
-
-
-def resumo_de_um_lance(evento) -> str:
-    """Uma linha explicando o evento, para log de terminal."""
-    return (
-        f"{evento['tipo']} ({evento['gravidade']}): dano de {evento['dano']} peão(ões) "
-        f"-- jogou {texto_jogada(*evento['jogada'])} valendo {evento['saldo_escolhido']}, "
-        f"havia {texto_jogada(*evento['melhor_alternativa'])} valendo "
-        f"{evento['saldo_melhor_alternativa']}"
-    )

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 import math
-from pathlib import Path
+from datetime import datetime
+from pathlib import Path, PurePath
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,20 +12,34 @@ import seaborn as sns
 from matplotlib.patches import Patch
 
 from codigos import caminhos
-from codigos.ai import llm_providers, posturas
-from codigos.analise import alluvial, estatistica as est
+from codigos.ai import posturas
+from codigos.analise import alluvial, estatistica as est, jogadores as jog
 from codigos.humano import niveis, questionarios
 
-OPONENTE = "0_Humano"
+GRUPO = jog.GRUPO_HUMANOS
 POSTURAS = list(posturas.ORDEM_POSTURAS)
+NIVEIS = list(niveis.ORDEM_NIVEIS)
 NAO_PERCEBI = "nao_percebi"
 ROTULO_ESTILO = {posturas.AGRESSIVO: "Agressivo", posturas.MODERADO: "Moderado",
                  posturas.DEFENSIVO: "Defensivo", NAO_PERCEBI: "Não percebi"}
 ROTULO_RESULTADO = {"LLM": "Vitória da LLM", "HUMANO": "Vitória da pessoa", "EMPATE": "Empate"}
 COR_RESULTADO = {"LLM": "#2e7d32", "EMPATE": "#9e9e9e", "HUMANO": "#6c3483"}
 COR_POSTURA = {posturas.AGRESSIVO: "#c0392b", posturas.MODERADO: "#d68910", posturas.DEFENSIVO: "#27ae60"}
+COR_NIVEL = {niveis.BAIXO: "#a6bddb", niveis.MEDIO: "#3690c0", niveis.AVANCADO: "#034e7b"}
+COR_PESSOA, COR_LLM = jog.cor(jog.HUMANO), "#138d90"
+ORDEM_IDADE = [k for k, _ in questionarios.PERGUNTAS_ANTES[2]["opcoes"]]
+ORDEM_DIFICULDADE = [k for k, _ in questionarios.DIFICULDADE]
+ROTULO_CURTO = {"jogadas_faziam_sentido": "jogadas faziam sentido", "jogadas_fortes": "jogadas fortes",
+                "evitou_erros_grosseiros": "evitou erros grosseiros", "aproveitou_minhas_falhas": "aproveitou meus erros",
+                "adaptou_ao_longo_dos_jogos": "se adaptou ao longo", "parecia_humano": "parecia humano",
+                "justificativas_uteis": "justificativas úteis"}
+IMPACTOS = ["Ganha vantagem", "Não altera", "Perde vantagem"]
+COR_IMPACTO = {"Ganha vantagem": "#2e7d32", "Não altera": "#bdbdbd", "Perde vantagem": "#c62828"}
 
 
+# ---------------------------------------------------------------------------
+# Leitura
+# ---------------------------------------------------------------------------
 def _ler_csv(caminho):
     try:
         return pd.read_csv(caminho, dtype=str) if Path(caminho).exists() else pd.DataFrame()
@@ -33,21 +48,41 @@ def _ler_csv(caminho):
         return pd.DataFrame()
 
 
-def _rotulo_llm(provider_key):
+def chave_sessao(sessao) -> str:
+    """'.../humanos/0_Humano/agressivo/Sessao_x' -> 'agressivo/Sessao_x' (junta
+    série, benchmark, taxonomia e dados.json sem depender de onde a pasta está)."""
+    partes = PurePath(str(sessao).replace("\\", "/")).parts
+    return "/".join(partes[-2:])
+
+
+def _dados_json(sessao):
+    pasta = Path(caminhos.BATERIA_DE_TESTES) / caminhos.PASTA_HUMANOS / "0_Humano" / chave_sessao(sessao)
+    achados = sorted(pasta.glob("*_dados.json"))
+    if not achados:
+        return None
     try:
-        return llm_providers.obter_config(provider_key)["label"]
-    except Exception:
-        return str(provider_key or "LLM")
+        return json.loads(achados[0].read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _hora(texto):
+    try:
+        return datetime.fromisoformat(str(texto))
+    except (TypeError, ValueError):
+        return None
 
 
 def carregar(pasta=None):
-    """(antes, depois, jogos): os dois CSVs e uma linha por jogo das séries."""
+    """(antes, depois, series, jogos, lances): os questionários, uma linha por
+    participante, uma por jogo e uma por lance (tempo de cada lado)."""
     pasta = Path(pasta or caminhos.PARTICIPANTES)
     antes = _ler_csv(pasta / "questionario_antes.csv")
     depois = _ler_csv(pasta / "avaliacao_depois.csv")
-    dominio_por_id = dict(zip(antes.get("id_participante", []), antes.get("dominio_damas", [])))
-    historico_por_id = dict(zip(antes.get("id_participante", []), antes.get("nivel_historico_aplicado", [])))
-    linhas = []
+    por_id = antes.set_index("id_participante").to_dict("index") if not antes.empty else {}
+    fim_por_id = dict(zip(depois.get("id_participante", []), depois.get("quando", [])))
+
+    series, jogos, lances = [], [], []
     for arq in sorted((pasta / "series").glob("*.json")):
         try:
             s = json.loads(arq.read_text(encoding="utf-8"))
@@ -55,34 +90,310 @@ def carregar(pasta=None):
             print(f"   [AVISO] Série ilegível {arq.name}: {e}")
             continue
         pid = s.get("id_participante", arq.stem)
-        for jg in s.get("jogos", []):
-            linhas.append({
-                "id_participante": pid,
-                "llm": _rotulo_llm(s.get("provider_key")),
-                "dominio": dominio_por_id.get(pid),
-                "historico": historico_por_id.get(pid) or s.get("nivel_historico"),
-                "vencedor_da_serie": s.get("vencedor_da_serie"),
-                "serie_abandonada": bool(s.get("abandonada")),
-                **{k: jg.get(k) for k in ("jogo_n", "repeticao", "postura", "resultado", "pct_ganha",
-                                          "pct_perde", "total_jogadas", "desistencia",
-                                          "tempo_medio_humano_s", "tempo_medio_llm_s")},
+        a = por_id.get(pid, {})
+        dominio, historico = a.get("dominio_damas"), a.get("nivel_historico_aplicado") or s.get("nivel_historico")
+        inicio, fim = _hora(a.get("quando")), _hora(fim_por_id.get(pid))
+        registros = s.get("jogos", [])
+        series.append({
+            "id_participante": pid, "dominio": dominio, "historico": historico,
+            "computacao": a.get("dominio_computacao"), "faixa_etaria": a.get("faixa_etaria"),
+            "jogos": len(registros), "vitorias_humano": s.get("vitorias_humano", 0),
+            "vitorias_llm": s.get("vitorias_llm", 0), "vencedor_da_serie": s.get("vencedor_da_serie"),
+            "abandonada": bool(s.get("abandonada")), "interrompida": bool(s.get("interrompida")),
+            "anulacoes": s.get("anulacoes", 0), "trocas_de_servidor": len(s.get("trocas_de_servidor") or []),
+            "avaliou": pid in fim_por_id,
+            "duracao_total_min": (fim - inicio).total_seconds() / 60 if inicio and fim else math.nan,
+        })
+        for jg in registros:
+            dados = _dados_json(jg.get("sessao", ""))
+            tempos = (dados or {}).get("tempos_por_lance_segundos") or {}
+            t_pessoa, t_llm = tempos.get("brancas") or [], tempos.get("pretas") or []
+            jogos.append({
+                "id_participante": pid, "dominio": dominio, "historico": historico,
+                "chave": chave_sessao(jg.get("sessao", "")),
+                "duracao_jogo_min": (sum(t_pessoa) + sum(t_llm)) / 60 if dados else math.nan,
+                **{k: jg.get(k) for k in ("jogo_n", "repeticao", "postura", "resultado", "pct_ganha", "pct_perde",
+                                          "total_jogadas", "desistencia", "tempo_medio_humano_s", "tempo_medio_llm_s")},
             })
-    return antes, depois, pd.DataFrame(linhas)
+            for quem, lista in (("Pessoa", t_pessoa), ("LLM", t_llm)):
+                for k, seg in enumerate(lista, start=1):
+                    lances.append({"id_participante": pid, "dominio": dominio, "historico": historico,
+                                   "jogo_n": jg.get("jogo_n"), "postura": jg.get("postura"),
+                                   "chave": chave_sessao(jg.get("sessao", "")), "quem": quem,
+                                   "lance_do_lado": k, "segundos": seg})
+    series, jogos, lances = pd.DataFrame(series), pd.DataFrame(jogos), pd.DataFrame(lances)
+    for df, cols in ((jogos, ["pct_ganha", "pct_perde", "total_jogadas", "tempo_medio_humano_s",
+                              "tempo_medio_llm_s", "jogo_n"]),):
+        for c in cols:
+            if c in df:
+                df[c] = pd.to_numeric(df[c], errors="coerce")
+    return antes, depois, series, jogos, lances
 
 
-def _salvar(fig, nome, llm):
-    caminho = caminhos.arquivo(nome, llm=llm, oponente=OPONENTE)
+# ---------------------------------------------------------------------------
+# Saída
+# ---------------------------------------------------------------------------
+def _salvar(fig, nome):
+    caminho = caminhos.arquivo(nome, llm=GRUPO)
     fig.savefig(caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"   [OK] {caminhos.relativo(caminho)}")
 
 
-def _csv(df, nome, llm):
-    caminho = caminhos.arquivo(nome, llm=llm, oponente=OPONENTE)
+def _csv(df, nome):
+    caminho = caminhos.arquivo(nome, llm=GRUPO)
     df.to_csv(caminho, index=False, encoding="utf-8")
     print(f"   [OK] {caminhos.relativo(caminho)}")
 
 
+def _rot_nivel(nv):
+    return niveis.label(nv) if nv in niveis.NIVEIS else str(nv)
+
+
+def _niveis_presentes(serie):
+    return [nv for nv in NIVEIS if nv in set(serie.dropna())]
+
+
+def _sem_dados(ax, texto="sem dados ainda"):
+    ax.text(0.5, 0.5, texto, ha="center", va="center", color="#777777", style="italic", transform=ax.transAxes)
+    ax.set_xticks([])
+    ax.set_yticks([])
+
+
+# ---------------------------------------------------------------------------
+# Perfil
+# ---------------------------------------------------------------------------
+def grafico_perfil(antes, series, rel, rotulo):
+    fig, axes = plt.subplots(2, 3, figsize=(17, 9))
+    contagens = [
+        ("dominio_damas", "Domínio em damas", NIVEIS, _rot_nivel),
+        ("dominio_computacao", "Domínio em computação", NIVEIS, _rot_nivel),
+        ("faixa_etaria", "Faixa etária", ORDEM_IDADE, lambda k: k.replace("_mais", "+").replace("_", "–")),
+    ]
+    for ax, (col, titulo, ordem, rot) in zip(axes[0], contagens):
+        c = antes[col].value_counts().reindex(ordem, fill_value=0) if col in antes else pd.Series(0, index=ordem)
+        ax.bar(range(len(ordem)), c.values, color=COR_PESSOA)
+        for i, v in enumerate(c.values):
+            ax.text(i, v, str(v), ha="center", va="bottom", fontsize=9)
+        ax.set_xticks(range(len(ordem)))
+        ax.set_xticklabels([rot(k) for k in ordem], fontsize=9)
+        ax.set_ylabel("pessoas")
+        ax.set_title(titulo, fontsize=10.5)
+
+    ax = axes[1, 0]
+    if not antes.empty and "nivel_historico_aplicado" in antes:
+        grade = pd.crosstab(antes["dominio_damas"], antes["nivel_historico_aplicado"]).reindex(
+            index=NIVEIS, columns=NIVEIS, fill_value=0)
+        sns.heatmap(grade, annot=True, fmt="d", cmap="Purples", cbar=False, linewidths=0.5, ax=ax)
+        ax.set_xticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
+        ax.set_yticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
+        ax.set_xlabel("histórico que a LLM recebeu (sorteado)")
+        ax.set_ylabel("domínio em damas")
+        ax.set_title("Balanceamento: domínio × histórico", fontsize=10.5)
+    else:
+        _sem_dados(ax)
+
+    ax = axes[1, 1]
+    etapas = [("Responderam o\nquestionário", len(antes)),
+              ("Começaram\na série", len(series)),
+              ("Concluíram\na série", int((~series["abandonada"] & ~series["interrompida"]).sum()) if len(series) else 0),
+              ("Responderam a\navaliação", int(series["avaliou"].sum()) if len(series) else 0)]
+    ax.barh(range(len(etapas)), [v for _, v in etapas], color=["#c39bd3", "#a569bd", "#7d3c98", "#4a235a"])
+    for i, (_, v) in enumerate(etapas):
+        ax.text(v, i, f" {v}", va="center", fontsize=9)
+    ax.set_yticks(range(len(etapas)))
+    ax.set_yticklabels([r for r, _ in etapas], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("pessoas")
+    ax.set_title("Funil da participação", fontsize=10.5)
+
+    ax = axes[1, 2]
+    if len(series):
+        c = series["jogos"].value_counts().sort_index()
+        ax.bar(c.index.astype(str), c.values, color="#5d6d7e")
+        ax.set_xlabel("jogos concluídos na série")
+        ax.set_ylabel("pessoas")
+        ax.set_title("Tamanho das séries (melhor de 5)", fontsize=10.5)
+    else:
+        _sem_dados(ax)
+    fig.suptitle(f"{rotulo}: quem participou ({len(antes)} pessoas)", fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_perfil_participantes.png")
+
+    rel.add(GRUPO, f"PERFIL: {len(antes)} pessoas responderam o questionário; {len(series)} começaram a série, "
+                   f"{etapas[2][1]} concluíram e {etapas[3][1]} responderam a avaliação.")
+    for col, titulo, ordem, rot in contagens:
+        if col in antes:
+            c = antes[col].value_counts()
+            rel.add(GRUPO, f"  {titulo}: " + ", ".join(f"{rot(k)} {int(c.get(k, 0))}" for k in ordem))
+    abandonos = series[series["abandonada"]] if len(series) else series
+    if len(abandonos):
+        rel.add(GRUPO, f"  Séries abandonadas: {len(abandonos)} ({', '.join(abandonos['id_participante'])})")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+# Desfecho
+# ---------------------------------------------------------------------------
+def _barras_resultado(ax, jogos, coluna, ordem, rotulos, titulo, rel, nome_rel):
+    for i, nv in enumerate(ordem):
+        g = jogos[jogos[coluna] == nv]
+        esquerda = 0.0
+        for res in ("LLM", "EMPATE", "HUMANO"):
+            largura = 100 * (g["resultado"] == res).mean() if len(g) else 0
+            ax.barh(i, largura, left=esquerda, color=COR_RESULTADO[res], height=0.6,
+                    hatch="///" if len(g) < est.AMOSTRA_PEQUENA else None, edgecolor="white")
+            esquerda += largura
+        v, lo, hi = est.wilson(int((g["resultado"] == "LLM").sum()), len(g))
+        ax.errorbar(v, i, xerr=est.barra_erro(v, lo, hi), fmt="none", ecolor="black", capsize=3)
+        pessoas = g["id_participante"].nunique()
+        ax.text(101.5, i, f"{est.num(v, 0)}%\n({len(g)} jogos, {pessoas} pess.)", va="center", fontsize=8)
+        rel.add(GRUPO, f"  {nome_rel} {rotulos[i]}: LLM venceu {est.num(v, 1)}% [IC {est.num(lo, 0)}-"
+                       f"{est.num(hi, 0)}%] de {len(g)} jogos ({pessoas} pessoas).")
+    teste = est.teste_independencia(pd.crosstab(jogos[coluna], jogos["resultado"]))
+    ax.set_yticks(range(len(ordem)))
+    ax.set_yticklabels(rotulos)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 140)
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_xlabel("% dos jogos (IC 95%; hachura: < 30 jogos)", fontsize=9)
+    ax.set_title(f"{titulo}\n({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 2)})", fontsize=10)
+    rel.add(GRUPO, f"  {nome_rel} x resultado: {est.fmt_p(teste['p'])}, V de Cramér = {est.num(teste['v_cramer'], 3)}"
+                   f" ({est.interpretar_v(teste['v_cramer'])}; {teste['metodo']})")
+
+
+def grafico_desfecho(jogos, rel, rotulo):
+    if jogos.empty:
+        return
+    rel.add(GRUPO, "QUEM GANHA (cada jogo da série conta uma vez)")
+    fig, axes = plt.subplots(2, 2, figsize=(17, 9.5))
+    nd, nh = _niveis_presentes(jogos["dominio"]), _niveis_presentes(jogos["historico"])
+    _barras_resultado(axes[0, 0], jogos, "dominio", nd, [_rot_nivel(n) for n in nd],
+                      "por domínio em damas da PESSOA", rel, "Domínio")
+    _barras_resultado(axes[0, 1], jogos, "historico", nh, [_rot_nivel(n) for n in nh],
+                      "por nível de HISTÓRICO da LLM", rel, "Histórico")
+    pp = [p for p in POSTURAS if (jogos["postura"] == p).any()]
+    _barras_resultado(axes[1, 0], jogos, "postura", pp, [p.capitalize() for p in pp],
+                      "por POSTURA da LLM", rel, "Postura")
+    for rot_tick, p in zip(axes[1, 0].get_yticklabels(), pp):
+        rot_tick.set_color(COR_POSTURA[p])
+
+    ax = axes[1, 1]
+    vit = jogos.assign(llm_venceu=(jogos["resultado"] == "LLM").astype(int))
+    tab = vit.pivot_table(index="dominio", columns="historico", values="llm_venceu", aggfunc="mean") * 100
+    n = vit.pivot_table(index="dominio", columns="historico", values="llm_venceu", aggfunc="size")
+    tab, n = tab.reindex(index=nd, columns=nh), n.reindex(index=nd, columns=nh).fillna(0).astype(int)
+    anot = tab.map(lambda v: est.num(v, 0) + "%" if pd.notna(v) else "-") + "\n(n=" + n.astype(str) + ")"
+    sns.heatmap(tab, annot=anot.values, fmt="", cmap="RdYlGn", vmin=0, vmax=100, linewidths=0.5,
+                cbar_kws={"label": "% de vitórias da LLM"}, ax=ax)
+    ax.set_xticklabels([_rot_nivel(n_) for n_ in nh], rotation=0)
+    ax.set_yticklabels([_rot_nivel(n_) for n_ in nd], rotation=0)
+    ax.set_xlabel("histórico que a LLM recebeu")
+    ax.set_ylabel("domínio da pessoa")
+    ax.set_title("Vitórias da LLM: domínio × histórico", fontsize=10)
+    axes[0, 1].legend(handles=[Patch(color=COR_RESULTADO[r], label=ROTULO_RESULTADO[r]) for r in ("LLM", "EMPATE", "HUMANO")],
+                      fontsize=8, loc="lower right")
+    fig.suptitle(f"{rotulo}: quem ganha cada jogo ({len(jogos)} jogos, {jogos['id_participante'].nunique()} pessoas)",
+                 fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_desfecho_humanos_niveis.png")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+# Série
+# ---------------------------------------------------------------------------
+def grafico_placar(series, rel, rotulo):
+    s = series[(~series["abandonada"]) & (~series["interrompida"]) & (series["jogos"] > 0)].copy()
+    if s.empty:
+        return
+    s["placar"] = s["vitorias_humano"].astype(int).astype(str) + " × " + s["vitorias_llm"].astype(int).astype(str)
+    s["vencedor"] = s["vencedor_da_serie"].map({"LLM": "LLM", "HUMANO": "Pessoa"}).fillna("Empate")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.2), gridspec_kw={"width_ratios": [1, 1.2]})
+    ordem = sorted(s["placar"].unique(), key=lambda t: (int(t.split(" × ")[0]) - int(t.split(" × ")[1]), t))
+    c = s["placar"].value_counts().reindex(ordem)
+    cores = [COR_RESULTADO["HUMANO"] if int(p.split(" × ")[0]) > int(p.split(" × ")[1]) else COR_RESULTADO["LLM"]
+             for p in ordem]
+    ax1.bar(ordem, c.values, color=cores)
+    for i, v in enumerate(c.values):
+        ax1.text(i, v, str(v), ha="center", va="bottom", fontsize=9)
+    ax1.set_xlabel("placar final (pessoa × LLM)")
+    ax1.set_ylabel("séries")
+    ax1.set_title("Placar das séries concluídas", fontsize=10.5)
+
+    tab = pd.crosstab(s["dominio"].map(_rot_nivel), s["vencedor"])
+    ordem_esq = [_rot_nivel(n) for n in NIVEIS if _rot_nivel(n) in tab.index]
+    teste = est.teste_independencia(tab)
+    alluvial.desenhar(ax2, tab, {_rot_nivel(n): COR_NIVEL[n] for n in NIVEIS}, ordem_esq=ordem_esq,
+                      ordem_dir=[r for r in ("LLM", "Empate", "Pessoa") if r in tab.columns],
+                      rotulo_esq="Domínio da pessoa", rotulo_dir="Quem venceu a série")
+    ax2.set_title(f"Domínio × vencedor da série ({est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 2)})",
+                  fontsize=10.5)
+    pct, lo, hi = est.wilson(int((s["vencedor"] == "LLM").sum()), len(s))
+    fig.suptitle(f"{rotulo}: a LLM venceu {est.num(pct, 0)}% das {len(s)} séries [IC {est.num(lo, 0)}-{est.num(hi, 0)}%]",
+                 fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_serie_placar.png")
+    rel.add(GRUPO, "SÉRIES (melhor de 5)")
+    rel.add(GRUPO, f"  A LLM venceu {est.num(pct, 1)}% das {len(s)} séries concluídas [IC {est.num(lo, 0)}-{est.num(hi, 0)}%]; "
+                   f"placares: " + ", ".join(f"{p} ({int(v)})" for p, v in c.items()))
+    rel.add(GRUPO, f"  Domínio x vencedor da série: {est.fmt_p(teste['p'])}, V = {est.num(teste['v_cramer'], 3)}")
+
+
+METRICAS_SERIE = [
+    ("llm_venceu", "jogos vencidos pela LLM (%)", "prop"),
+    ("pct_perde", "lances da LLM que perdem vantagem (%)", "media"),
+    ("tempo_medio_humano_s", "tempo médio da pessoa por lance (s)", "media"),
+    ("total_jogadas", "lances no jogo", "media"),
+]
+
+
+def grafico_evolucao_serie(jogos, rel, rotulo):
+    """Dentro da série: a LLM melhora com a memória dos jogos anteriores? A
+    pessoa se adapta (joga mais rápido, ganha mais)?"""
+    if jogos.empty or jogos["jogo_n"].nunique() < 2:
+        return
+    j = jogos.assign(llm_venceu=(jogos["resultado"] == "LLM").astype(int))
+    fig, axes = plt.subplots(1, len(METRICAS_SERIE), figsize=(19, 4.6))
+    rel.add(GRUPO, "  Ao longo da série (Spearman com o número do jogo):")
+    for ax, (col, rot, tipo) in zip(axes, METRICAS_SERIE):
+        def ponto(g, tipo=tipo):
+            if tipo == "prop":
+                return est.wilson(int(g.sum()), len(g))
+            return est.media_ic_normal(g)
+        for nv in _niveis_presentes(j["historico"]):
+            pts = j[j["historico"] == nv].groupby("jogo_n")[col].apply(lambda g: ponto(g)[0])
+            ax.plot(pts.index, pts.values, color=COR_NIVEL[nv], lw=1, alpha=0.7, marker="o", ms=3,
+                    label=f"histórico {_rot_nivel(nv)}")
+        geral = pd.DataFrame([(x, *ponto(g[col]), len(g)) for x, g in j.groupby("jogo_n")],
+                             columns=["x", "m", "lo", "hi", "n"])
+        ax.errorbar(geral["x"], geral["m"], yerr=est.barra_erro(geral["m"], geral["lo"], geral["hi"]),
+                    color="black", lw=2, marker="o", capsize=3, label="todos")
+        for r in geral.itertuples():
+            ax.annotate(f"n={r.n}", (r.x, 0), xycoords=("data", "axes fraction"), ha="center", va="bottom",
+                        fontsize=7, color="#555555")
+        rho, p = est.spearman(j["jogo_n"], j[col])
+        ax.set_title(f"{rot}\nρ = {est.num(rho, 2)} ({est.fmt_p(p)})", fontsize=9.5)
+        ax.set_xlabel("jogo da série")
+        ax.set_xticks(range(1, int(j["jogo_n"].max()) + 1))
+        rel.add(GRUPO, f"    {rot}: ρ = {est.num(rho, 2)} ({est.fmt_p(p)})")
+    axes[0].legend(fontsize=7.5)
+    fig.suptitle(f"{rotulo}: o que muda do 1º ao 5º jogo da série  (preto = todos, com IC 95%; cores = histórico da LLM)",
+                 fontsize=11)
+    fig.tight_layout()
+    _salvar(fig, "grafico_serie_evolucao.png")
+
+    d = j.groupby(["dominio"]).agg(jogos=("jogo_n", "size"), desistencias=("desistencia", "sum"),
+                                   lances_medios=("total_jogadas", "mean")).reindex(_niveis_presentes(j["dominio"]))
+    for nv, r in d.iterrows():
+        rel.add(GRUPO, f"  Domínio {_rot_nivel(nv)}: {int(r['desistencias'])} desistência(s) em {int(r['jogos'])} jogos; "
+                       f"{est.num(r['lances_medios'], 0)} lances por jogo em média")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+# Questionário
+# ---------------------------------------------------------------------------
 def pares_percepcao(depois, ids) -> pd.DataFrame:
     """Uma linha por jogo avaliado: postura real e estilo percebido."""
     linhas = []
@@ -95,7 +406,7 @@ def pares_percepcao(depois, ids) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
-def grafico_percepcao(pares, llm, rel):
+def grafico_percepcao(pares, series, rel, rotulo):
     if pares.empty:
         return
     colunas = POSTURAS + [NAO_PERCEBI]
@@ -108,16 +419,10 @@ def grafico_percepcao(pares, llm, rel):
     linha_pct = tab.div(tab.sum(axis=1), axis=0) * 100
     anot = tab.astype(str) + "\n(" + linha_pct.map(lambda v: est.num(v, 0)) + "%)"
 
-    # Painel esquerdo (visão rápida, em fluxo) + direito (detalhe, com os
-    # números): o fluxo mostra de cara se a postura real "vaza" para outro
-    # estilo percebido; o mapa de calor ao lado dá o número exato de quem
-    # quiser conferir. Pedido do orientador (01/10): alluvial para clarear
-    # esta pergunta, que já existia só como mapa de calor.
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 0.9 * len(tab) + 2.6),
                                    gridspec_kw={"width_ratios": [1.1, 1.3]})
-    cores_postura = {p: COR_POSTURA[p] for p in POSTURAS}
     alluvial.desenhar(ax1, tab.rename(columns=ROTULO_ESTILO, index=ROTULO_ESTILO),
-                      {ROTULO_ESTILO[p]: cores_postura[p] for p in tab.index},
+                      {ROTULO_ESTILO[p]: COR_POSTURA[p] for p in tab.index},
                       ordem_esq=[ROTULO_ESTILO[p] for p in tab.index],
                       ordem_dir=[ROTULO_ESTILO[c] for c in colunas],
                       rotulo_esq="Postura REAL", rotulo_dir="O que a pessoa achou")
@@ -129,94 +434,57 @@ def grafico_percepcao(pares, llm, rel):
     ax2.set_yticklabels([ROTULO_ESTILO[i] for i in tab.index], rotation=0)
     ax2.set_xlabel("estilo que a pessoa PERCEBEU")
     ax2.set_ylabel("postura REAL da LLM")
-    fig.suptitle(f"{llm}: a pessoa percebeu a postura?  (contorno verde = acerto)\n"
+    fig.suptitle(f"{rotulo}: a pessoa percebeu a postura?  (contorno verde = acerto)\n"
                  f"acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] de {n} jogos; "
                  f"acaso = 33,3% ({est.fmt_p(p)}, binomial)", fontsize=10.5)
     fig.tight_layout()
-    _salvar(fig, "grafico_humanos_percepcao.png", llm)
-    _csv(pares, "humanos_percepcao.csv", llm)
-    rel.add(llm, f"  Percepção da postura: acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] "
-                 f"em {n} jogos; contra o acaso de 33,3%: {est.fmt_p(p)}.")
+    _salvar(fig, "grafico_questionario_percepcao.png")
+    _csv(pares, "humanos_percepcao.csv")
+    rel.add(GRUPO, "PERCEPÇÃO DA POSTURA")
+    rel.add(GRUPO, f"  Acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] em {n} jogos; "
+                   f"contra o acaso de 33,3%: {est.fmt_p(p)}. 'Não percebi': "
+                   f"{est.num(100 * (pares['estilo_percebido'] == NAO_PERCEBI).mean(), 1)}% dos jogos.")
+    dom = pares.merge(series[["id_participante", "dominio"]], on="id_participante", how="left")
+    for nv in _niveis_presentes(dom["dominio"]):
+        g = dom[dom["dominio"] == nv]
+        v, a, b = est.wilson(int((g["postura_real"] == g["estilo_percebido"]).sum()), len(g))
+        rel.add(GRUPO, f"    domínio {_rot_nivel(nv)}: acerto {est.num(v, 0)}% [IC {est.num(a, 0)}-{est.num(b, 0)}%] em {len(g)} jogos")
+    rel.add(GRUPO)
 
 
-def _barras_resultado(ax, jogos, coluna, rotulo_eixo, llm, rel, nome_rel):
-    ordem = [nv for nv in niveis.ORDEM_NIVEIS if nv in set(jogos[coluna].dropna())]
-    for i, nv in enumerate(ordem):
-        g = jogos[jogos[coluna] == nv]
-        esquerda = 0.0
-        for res in ("LLM", "EMPATE", "HUMANO"):
-            largura = 100 * (g["resultado"] == res).mean()
-            ax.barh(i, largura, left=esquerda, color=COR_RESULTADO[res], height=0.6,
-                    hatch="///" if len(g) < est.AMOSTRA_PEQUENA else None, edgecolor="white")
-            esquerda += largura
-        v, lo, hi = est.wilson(int((g["resultado"] == "LLM").sum()), len(g))
-        ax.errorbar(v, i, xerr=est.barra_erro(v, lo, hi), fmt="none", ecolor="black", capsize=3)
-        pessoas = g["id_participante"].nunique()
-        ax.text(101.5, i, f"{est.num(v, 0)}%\n({len(g)} jogos, {pessoas} pess.)", va="center", fontsize=8)
-        rel.add(llm, f"  {nome_rel} {niveis.label(nv)}: LLM venceu {est.num(v, 1)}% [IC {est.num(lo, 0)}-"
-                     f"{est.num(hi, 0)}%] de {len(g)} jogos ({pessoas} pessoas).")
-    ax.set_yticks(range(len(ordem)))
-    ax.set_yticklabels([niveis.label(nv) for nv in ordem])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 140)
-    ax.set_xticks(range(0, 101, 20))
-    ax.set_xlabel("% dos jogos (IC 95%; hachura: < 30 jogos)", fontsize=9)
-    ax.set_ylabel(rotulo_eixo)
+def _notas(depois):
+    d = depois.copy()
+    for k, _ in questionarios.AFIRMACOES:
+        if k in d:
+            d[k] = pd.to_numeric(d[k], errors="coerce")
+    if "dificuldade_percebida" in d:
+        d["dificuldade_1a5"] = d["dificuldade_percebida"].map({k: i + 1 for i, k in enumerate(ORDEM_DIFICULDADE)})
+    return d
 
 
-def grafico_desempenho(jogos, llm, rel):
-    """Domínio (habilidade declarada da pessoa) e histórico (quanto a LLM sabe,
-    sorteado -- ver `niveis.MODO_NIVEL_HISTORICO`) em painéis separados: com o
-    sorteio, os dois efeitos deixam de andar juntos."""
-    if jogos["dominio"].dropna().empty and jogos["historico"].dropna().empty:
-        return
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(18, 4.8))
-    _barras_resultado(ax1, jogos, "dominio", "domínio em damas declarado", llm, rel, "Domínio")
-    ax1.set_title("Quem ganha, por domínio da PESSOA", fontsize=10.5)
-    _barras_resultado(ax2, jogos, "historico", "histórico que a LLM recebeu", llm, rel, "Histórico")
-    ax2.set_title("Quem ganha, por nível de HISTÓRICO da LLM", fontsize=10.5)
-    ax2.legend(handles=[Patch(color=COR_RESULTADO[r], label=ROTULO_RESULTADO[r]) for r in ("LLM", "EMPATE", "HUMANO")],
-               fontsize=8, loc="upper center", bbox_to_anchor=(0.45, -0.14), ncol=3, frameon=False)
-
-    ordem = [nv for nv in niveis.ORDEM_NIVEIS if nv in set(jogos["historico"].dropna())]
-    largura = 0.8 / len(POSTURAS)
-    for k, postura in enumerate(POSTURAS):
-        medias = [jogos[(jogos["historico"] == nv) & (jogos["postura"] == postura)]["pct_perde"].astype(float).mean()
-                  for nv in ordem]
-        ax3.bar(np.arange(len(ordem)) + (k - 1) * largura, medias, width=largura * 0.92,
-                color=COR_POSTURA[postura], label=postura.capitalize())
-    ax3.set_xticks(range(len(ordem)))
-    ax3.set_xticklabels([niveis.label(nv) for nv in ordem])
-    ax3.set_xlabel("histórico que a LLM recebeu")
-    ax3.set_ylabel("lances da LLM que perdem vantagem (%)")
-    ax3.legend(fontsize=8)
-    ax3.set_title("Qualidade dos lances da LLM, por histórico e postura", fontsize=10.5)
-    fig.suptitle(f"{llm} contra pessoas", fontsize=11)
-    fig.tight_layout()
-    _salvar(fig, "grafico_humanos_desempenho.png", llm)
-
-
-def grafico_avaliacao(depois, ids, llm, rel):
-    d = depois[depois["id_participante"].isin(ids)]
+def grafico_avaliacao(depois, rel, rotulo):
+    d = _notas(depois)
     if d.empty:
         return
     afirmacoes = [(k, t) for k, t in questionarios.AFIRMACOES if k in d.columns]
     cores = ["#b2182b", "#ef8a62", "#d9d9d9", "#67a9cf", "#2166ac"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 0.55 * len(afirmacoes) + 2.2),
                                    gridspec_kw={"width_ratios": [3, 1.2]})
+    rel.add(GRUPO, "AVALIAÇÃO DAS JOGADAS DA LLM (1 = discordo totalmente ... 5 = concordo totalmente)")
     for i, (chave, texto) in enumerate(afirmacoes):
-        notas = pd.to_numeric(d[chave], errors="coerce").dropna()
+        notas = d[chave].dropna()
         if notas.empty:
             continue
         pct = [100 * (notas == v).mean() for v in range(1, 6)]
-        # Divergente: discordâncias à esquerda de zero, metade do neutro de cada lado.
         esquerda = -(pct[0] + pct[1] + pct[2] / 2)
         for v, largura in enumerate(pct):
             ax1.barh(i, largura, left=esquerda, color=cores[v], height=0.65, edgecolor="white")
             esquerda += largura
         ax1.text(103, i, f"média {est.num(notas.mean(), 2)}\n(n={len(notas)})", va="center", fontsize=8,
                  clip_on=False)
-        rel.add(llm, f"  '{texto}': média {est.num(notas.mean(), 2)} (1-5), n={len(notas)}")
+        concordam = 100 * (notas >= 4).mean()
+        rel.add(GRUPO, f"  '{texto}': média {est.num(notas.mean(), 2)}, mediana {est.num(notas.median(), 0)}, "
+                       f"{est.num(concordam, 0)}% concordam (n={len(notas)})")
     ax1.axvline(0, color="black", lw=0.8)
     ax1.set_yticks(range(len(afirmacoes)))
     ax1.set_yticklabels([t for _, t in afirmacoes], fontsize=8.5)
@@ -227,63 +495,454 @@ def grafico_avaliacao(depois, ids, llm, rel):
                fontsize=7.5, loc="lower center", bbox_to_anchor=(0.45, -0.32), ncol=5, frameon=False)
     ax1.set_title("Avaliação das jogadas da LLM", fontsize=10.5)
 
-    ordem_dif = [k for k, _ in questionarios.DIFICULDADE]
-    contagem = d["dificuldade_percebida"].value_counts().reindex(ordem_dif, fill_value=0) \
-        if "dificuldade_percebida" in d else pd.Series(0, index=ordem_dif)
-    ax2.bar(range(len(ordem_dif)), contagem.values, color="#6c3483")
-    ax2.set_xticks(range(len(ordem_dif)))
+    contagem = d["dificuldade_percebida"].value_counts().reindex(ORDEM_DIFICULDADE, fill_value=0) \
+        if "dificuldade_percebida" in d else pd.Series(0, index=ORDEM_DIFICULDADE)
+    ax2.bar(range(len(ORDEM_DIFICULDADE)), contagem.values, color=COR_PESSOA)
+    ax2.set_xticks(range(len(ORDEM_DIFICULDADE)))
     ax2.set_xticklabels([r for _, r in questionarios.DIFICULDADE], rotation=30, ha="right", fontsize=8)
     ax2.set_ylabel("pessoas")
     ax2.set_title("Dificuldade percebida", fontsize=10.5)
-    fig.suptitle(f"{llm}: avaliação das pessoas ({len(d)} respostas)", fontsize=11)
+    fig.suptitle(f"{rotulo}: avaliação das pessoas ({len(d)} respostas)", fontsize=11)
     fig.tight_layout()
-    _salvar(fig, "grafico_humanos_avaliacao.png", llm)
+    _salvar(fig, "grafico_questionario_avaliacao.png")
+    rel.add(GRUPO, "  Dificuldade: " + ", ".join(f"{r} {int(contagem[k])}" for k, r in questionarios.DIFICULDADE))
+    rel.add(GRUPO)
 
 
-def grafico_tempo(jogos, llm, rel):
-    t = jogos.dropna(subset=["tempo_medio_humano_s", "tempo_medio_llm_s"])
-    t = t[(t["tempo_medio_humano_s"].astype(float) > 0) & (t["tempo_medio_llm_s"].astype(float) > 0)]
-    if t.empty:
+def grafico_avaliacao_por_grupo(depois, series, rel, rotulo):
+    """As notas mudam com quem a pessoa é (domínio), com o que a LLM sabia
+    (histórico) e com quem venceu a série?"""
+    d = _notas(depois).merge(series, on="id_participante", how="inner")
+    if d.empty:
         return
-    longo = pd.concat([
-        pd.DataFrame({"quem": "Pessoa", "segundos": t["tempo_medio_humano_s"].astype(float), "nivel": t["dominio"]}),
-        pd.DataFrame({"quem": llm, "segundos": t["tempo_medio_llm_s"].astype(float), "nivel": t["dominio"]}),
-    ])
-    ordem = [nv for nv in niveis.ORDEM_NIVEIS if nv in set(longo["nivel"].dropna())]
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    sns.boxplot(data=longo, x="nivel", y="segundos", hue="quem", order=ordem,
-                palette={"Pessoa": "#6c3483", llm: "#138d90"}, ax=ax, fliersize=2)
-    ax.set_xticks(range(len(ordem)))
-    ax.set_xticklabels([niveis.label(nv) for nv in ordem])
-    ax.set_xlabel("domínio em damas declarado")
-    ax.set_ylabel("tempo médio por lance no jogo (s)")
-    ax.set_title(f"Tempo de pensamento por lance: pessoa × {llm} ({len(t)} jogos)")
-    _salvar(fig, "grafico_humanos_tempo.png", llm)
-    rel.add(llm, f"  Tempo médio por lance: pessoa {est.num(longo[longo['quem'] == 'Pessoa']['segundos'].median(), 1)} s, "
-                 f"LLM {est.num(longo[longo['quem'] == llm]['segundos'].median(), 1)} s (medianas).")
-
-
-def gerar(partidas_humanas, rel, pasta=None):
-    """`partidas_humanas`: as partidas do `0_Humano` lidas do benchmark (só
-    para conferir contagem). `rel`: o Relatorio da Etapa 8."""
-    antes, depois, jogos = carregar(pasta)
-    if jogos.empty:
-        print("   [AVISO] Ainda não há séries de participantes em participantes/series/ -- "
-              "esta parte roda sozinha quando houver.")
+    d["venceu_serie"] = d["vencedor_da_serie"].map({"LLM": "LLM", "HUMANO": "Pessoa"})
+    itens = [(k, t) for k, t in questionarios.AFIRMACOES if k in d] + [("dificuldade_1a5", "Dificuldade (1 = muito fácil, 5 = muito difícil)")]
+    blocos = [("dominio", "Domínio", _niveis_presentes(d["dominio"]), _rot_nivel),
+              ("historico", "Histórico", _niveis_presentes(d["historico"]), _rot_nivel),
+              ("venceu_serie", "Venceu a série", [v for v in ("LLM", "Pessoa") if (d["venceu_serie"] == v).any()], str)]
+    colunas, medias, anot, linhas_csv = [], [], [], []
+    p_por_bloco = {}
+    for col, nome, ordem, rot in blocos:
+        for k, _ in itens:
+            p_por_bloco[(col, k)] = est.kruskal([d[d[col] == v][k] for v in ordem])
+        for v in ordem:
+            colunas.append(f"{nome}\n{rot(v)}")
+            g = d[d[col] == v]
+            medias.append([g[k].mean() for k, _ in itens])
+            anot.append([f"{est.num(g[k].mean(), 1)}\nn={g[k].notna().sum()}" for k, _ in itens])
+            for k, t in itens:
+                linhas_csv.append({"bloco": nome, "grupo": rot(v), "item": k, "media": g[k].mean(),
+                                   "n": int(g[k].notna().sum()), "p_kruskal_do_bloco": p_por_bloco[(col, k)]})
+    if not colunas:
         return
-    for coluna in ("pct_ganha", "pct_perde", "total_jogadas"):
-        jogos[coluna] = pd.to_numeric(jogos[coluna], errors="coerce")
-    for llm, g in jogos.groupby("llm"):
-        ids = set(g["id_participante"])
-        rel.add(llm, f"8) SÉRIES CONTRA PESSOAS: {len(ids)} participantes, {len(g)} jogos "
-                     f"({int(g['serie_abandonada'].groupby(g['id_participante']).first().sum())} série(s) abandonada(s))")
-        _csv(g, "humanos_jogos.csv", llm)
-        grafico_desempenho(g, llm, rel)
-        if not depois.empty:
-            grafico_percepcao(pares_percepcao(depois, ids), llm, rel)
-            grafico_avaliacao(depois, ids, llm, rel)
-        grafico_tempo(g, llm, rel)
-        rel.add(llm)
+    m = pd.DataFrame(np.array(medias).T, index=[t for _, t in itens], columns=colunas)
+    a = pd.DataFrame(np.array(anot).T, index=m.index, columns=colunas)
+    fig, ax = plt.subplots(figsize=(1.25 * len(colunas) + 7, 0.62 * len(itens) + 2.2))
+    sns.heatmap(m, annot=a.values, fmt="", cmap="RdBu", vmin=1, vmax=5, center=3, linewidths=0.5,
+                cbar_kws={"label": "média (1 a 5)", "orientation": "horizontal", "shrink": 0.35, "pad": 0.1},
+                annot_kws={"fontsize": 7.5}, ax=ax)
+    fim = 0
+    for col, nome, ordem, _ in blocos:
+        fim += len(ordem)
+        if fim < len(colunas):
+            ax.axvline(fim, color="black", lw=2)
+    ax.set_yticklabels([t if len(t) < 60 else t[:57] + "..." for t in m.index], rotation=0, fontsize=8)
+    plt.setp(ax.get_xticklabels(), rotation=0, fontsize=8)
+    for i, (k, _) in enumerate(itens):
+        textos = [f"{nome[:4]}. {est.fmt_p(p_por_bloco[(col, k)]).replace('p ', '')}{est.estrelas(p_por_bloco[(col, k)])}"
+                  for col, nome, ordem, _ in blocos if len(ordem) >= 2]
+        ax.text(len(colunas) + 0.15, i + 0.5, "  ".join(textos), va="center", fontsize=7, clip_on=False)
+    ax.set_title(f"{rotulo}: notas médias por grupo (à direita, p de Kruskal-Wallis de cada bloco)\n"
+                 "azul = concorda mais; vermelho = discorda mais", fontsize=10.5)
+    _salvar(fig, "grafico_questionario_por_grupo.png")
+    _csv(pd.DataFrame(linhas_csv), "humanos_questionario_por_grupo.csv")
+    rel.add(GRUPO, "AVALIAÇÃO POR GRUPO (Kruskal-Wallis; só as diferenças com p < 0,05)")
+    achou = False
+    for (col, k), p in p_por_bloco.items():
+        if pd.notna(p) and p < 0.05:
+            achou = True
+            nome = dict((c, n) for c, n, *_ in blocos)[col]
+            texto = dict(itens)[k]
+            rel.add(GRUPO, f"  '{texto}' muda com {nome.lower()} ({est.fmt_p(p)})")
+    if not achou:
+        rel.add(GRUPO, "  Nenhuma diferença significativa entre os grupos.")
+    rel.add(GRUPO)
+
+
+def grafico_correlacoes(depois, series, rel, rotulo):
+    d = _notas(depois).merge(series, on="id_participante", how="inner")
+    if len(d) < 5:
+        return
+    ordinal = {n: i + 1 for i, n in enumerate(NIVEIS)}
+    d["pct_vitorias_pessoa"] = 100 * d["vitorias_humano"] / d["jogos"].replace(0, np.nan)
+    d["dominio_damas_1a3"] = d["dominio"].map(ordinal)
+    d["dominio_computacao_1a3"] = d["computacao"].map(ordinal)
+    d["historico_1a3"] = d["historico"].map(ordinal)
+    d["idade_ordem"] = d["faixa_etaria"].map({k: i + 1 for i, k in enumerate(ORDEM_IDADE)})
+    variaveis = [(k, ROTULO_CURTO.get(k, k.replace("_", " "))) for k, _ in questionarios.AFIRMACOES if k in d] + [
+        ("dificuldade_1a5", "dificuldade percebida"), ("pct_vitorias_pessoa", "% jogos que a pessoa venceu"),
+        ("dominio_damas_1a3", "domínio em damas"), ("dominio_computacao_1a3", "domínio em computação"),
+        ("historico_1a3", "histórico da LLM"), ("idade_ordem", "faixa etária")]
+    nomes = [n for _, n in variaveis]
+    rho = pd.DataFrame(np.nan, index=nomes, columns=nomes)
+    anot = pd.DataFrame("", index=nomes, columns=nomes)
+    for i, (a, na) in enumerate(variaveis):
+        for j, (b, nb) in enumerate(variaveis):
+            if j >= i:
+                continue
+            r, p = est.spearman(d[a], d[b])
+            rho.loc[na, nb] = r
+            anot.loc[na, nb] = f"{est.num(r, 2)}{est.estrelas(p)}" if pd.notna(r) else ""
+    fig, ax = plt.subplots(figsize=(12, 9.5))
+    mascara = np.triu(np.ones_like(rho, dtype=bool))
+    sns.heatmap(rho, mask=mascara, annot=anot.values, fmt="", cmap="RdBu_r", vmin=-1, vmax=1, center=0,
+                linewidths=0.5, cbar_kws={"label": "ρ de Spearman"}, annot_kws={"fontsize": 7.5}, ax=ax)
+    plt.setp(ax.get_xticklabels(), rotation=40, ha="right", fontsize=8)
+    plt.setp(ax.get_yticklabels(), fontsize=8)
+    ax.set_title(f"{rotulo}: o que anda junto nas respostas? ({len(d)} pessoas)\n"
+                 "* p<0,05  ** p<0,01  *** p<0,001 (sem correção para múltiplos testes)", fontsize=10.5)
+    _salvar(fig, "grafico_questionario_correlacoes.png")
+    rel.add(GRUPO, "CORRELAÇÕES NAS RESPOSTAS (Spearman, |ρ| >= 0,4 e p < 0,05)")
+    fortes = []
+    for i, (a, na) in enumerate(variaveis):
+        for j, (b, nb) in enumerate(variaveis[:i]):
+            r, p = est.spearman(d[a], d[b])
+            if pd.notna(r) and abs(r) >= 0.4 and p < 0.05:
+                fortes.append((abs(r), f"  {na} × {nb}: ρ = {est.num(r, 2)} ({est.fmt_p(p)})"))
+    for _, t in sorted(fortes, reverse=True)[:10]:
+        rel.add(GRUPO, t)
+    if not fortes:
+        rel.add(GRUPO, "  Nenhuma.")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+# Tempo
+# ---------------------------------------------------------------------------
+def grafico_tempo(lances, jogos, rel, rotulo):
+    if lances.empty:
+        return
+    fig, axes = plt.subplots(1, 3, figsize=(19, 5))
+    ordem = _niveis_presentes(lances["dominio"])
+    sns.boxplot(data=lances, x="dominio", y="segundos", hue="quem", order=ordem, hue_order=["Pessoa", "LLM"],
+                palette={"Pessoa": COR_PESSOA, "LLM": COR_LLM}, ax=axes[0], fliersize=1.5, showfliers=False)
+    axes[0].set_xticks(range(len(ordem)))
+    axes[0].set_xticklabels([_rot_nivel(n) for n in ordem])
+    axes[0].set_xlabel("domínio em damas da pessoa")
+    axes[0].set_ylabel("segundos por lance")
+    p_dom = est.kruskal([lances[(lances["quem"] == "Pessoa") & (lances["dominio"] == n)]["segundos"] for n in ordem])
+    axes[0].set_title(f"Tempo por lance (pessoa entre domínios: {est.fmt_p(p_dom)})", fontsize=10)
+
+    l = lances.copy()
+    l["faixa"] = ((l["lance_do_lado"] - 1) // 5) * 5 + 1
+    for quem, cor in (("Pessoa", COR_PESSOA), ("LLM", COR_LLM)):
+        g = l[l["quem"] == quem].groupby("faixa")["segundos"]
+        r = pd.DataFrame({"mediana": g.median(), "q1": g.quantile(0.25), "q3": g.quantile(0.75), "n": g.size()})
+        r = r[r["n"] >= 5]
+        axes[1].plot(r.index, r["mediana"], color=cor, lw=2, marker="o", ms=3, label=quem)
+        axes[1].fill_between(r.index, r["q1"], r["q3"], color=cor, alpha=0.15, lw=0)
+    rho, p = est.spearman(l[l["quem"] == "Pessoa"]["lance_do_lado"], l[l["quem"] == "Pessoa"]["segundos"])
+    axes[1].set_xlabel("lance do lado no jogo (blocos de 5)")
+    axes[1].set_ylabel("segundos por lance (mediana; faixa = quartis)")
+    axes[1].legend(fontsize=8.5)
+    axes[1].set_title(f"Ao longo do jogo (pessoa: ρ = {est.num(rho, 2)}, {est.fmt_p(p)})", fontsize=10)
+
+    pj = l[l["quem"] == "Pessoa"].groupby(["id_participante", "jogo_n"])["segundos"].median().reset_index()
+    if pj["jogo_n"].nunique() >= 2:
+        sns.boxplot(data=pj, x="jogo_n", y="segundos", color=COR_PESSOA, ax=axes[2], fliersize=2)
+        rho2, p2 = est.spearman(pj["jogo_n"], pj["segundos"])
+        axes[2].set_title(f"Pessoa ao longo da série (ρ = {est.num(rho2, 2)}, {est.fmt_p(p2)})", fontsize=10)
+        axes[2].set_xlabel("jogo da série")
+        axes[2].set_ylabel("mediana de segundos por lance no jogo")
+    else:
+        _sem_dados(axes[2])
+    fig.suptitle(f"{rotulo}: tempo de pensamento ({len(lances)} lances)", fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_tempo_por_lance.png")
+
+    rel.add(GRUPO, "TEMPO")
+    for quem in ("Pessoa", "LLM"):
+        s = lances[lances["quem"] == quem]["segundos"]
+        rel.add(GRUPO, f"  {quem}: mediana {est.num(s.median(), 1)} s por lance (quartis {est.num(s.quantile(.25), 1)}-"
+                       f"{est.num(s.quantile(.75), 1)} s; máximo {est.num(s.max(), 0)} s)")
+    for n in ordem:
+        s = lances[(lances["quem"] == "Pessoa") & (lances["dominio"] == n)]["segundos"]
+        rel.add(GRUPO, f"    pessoa de domínio {_rot_nivel(n)}: mediana {est.num(s.median(), 1)} s")
+    rel.add(GRUPO, f"  Pessoa entre domínios: {est.fmt_p(p_dom)}; ao longo do jogo ρ = {est.num(rho, 2)} ({est.fmt_p(p)})")
+
+
+def grafico_tempo_qualidade(lances, tax, rel, rotulo):
+    """A pessoa erra menos quando pensa mais? Junta o tempo de cada lance da
+    pessoa com a classificação do lance (Etapa 1)."""
+    if lances.empty or tax is None or tax.empty:
+        return None
+    h = tax[(tax["llm"] == GRUPO) & (tax["jogador"] == jog.HUMANO)].copy()
+    if h.empty:
+        return None
+    h["chave"] = h["sessao"].map(chave_sessao)
+    h = h.sort_values(["chave", "numero_lance"])
+    h["lance_do_lado"] = h.groupby("chave").cumcount() + 1
+    t = lances[lances["quem"] == "Pessoa"][["chave", "lance_do_lado", "segundos", "dominio", "id_participante"]]
+    m = h.merge(t, on=["chave", "lance_do_lado"], how="inner")
+    if m.empty:
+        return None
+    m["lance_ruim"] = m["lance_ruim_tipo"].notna()
+    m["captura"] = pd.to_numeric(m["pecas_capturadas"], errors="coerce").fillna(0) > 0
+    fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
+    ordem = [i for i in IMPACTOS if i in set(m["impacto"])]
+    sns.boxplot(data=m, x="impacto", y="segundos", order=ordem, hue="impacto", hue_order=ordem,
+                palette=COR_IMPACTO, legend=False, ax=axes[0], showfliers=False)
+    p_imp = est.kruskal([m[m["impacto"] == i]["segundos"] for i in ordem])
+    axes[0].set_title(f"Tempo × impacto do lance da pessoa ({est.fmt_p(p_imp)})", fontsize=10)
+    axes[0].set_xlabel("")
+    axes[0].set_ylabel("segundos que a pessoa pensou")
+    sns.boxplot(data=m, x="lance_ruim", y="segundos", order=[False, True], color=COR_PESSOA, ax=axes[1], showfliers=False)
+    p_ruim = est.mann_whitney(m[m["lance_ruim"]]["segundos"], m[~m["lance_ruim"]]["segundos"])
+    axes[1].set_xticks([0, 1])
+    axes[1].set_xticklabels(["lance normal", "lance claramente ruim"])
+    axes[1].set_xlabel("")
+    axes[1].set_ylabel("segundos")
+    axes[1].set_title(f"Tempo × lance ruim ({est.fmt_p(p_ruim)})", fontsize=10)
+    m["faixa_tempo"] = pd.qcut(m["segundos"].rank(method="first"), 4, labels=["1º quartil\n(mais rápidos)", "2º", "3º", "4º quartil\n(mais lentos)"])
+    taxa = m.groupby("faixa_tempo", observed=True).agg(ruim=("lance_ruim", "mean"), perde=("impacto", lambda s: (s == "Perde vantagem").mean()))
+    x = np.arange(len(taxa))
+    axes[2].bar(x - 0.2, 100 * taxa["ruim"], width=0.4, color="#c62828", label="lances ruins")
+    axes[2].bar(x + 0.2, 100 * taxa["perde"], width=0.4, color="#f1948a", label="perdem vantagem")
+    axes[2].set_xticks(x)
+    axes[2].set_xticklabels(taxa.index, fontsize=8)
+    axes[2].set_ylabel("% dos lances da pessoa")
+    axes[2].legend(fontsize=8)
+    axes[2].set_title("Erros por quartil de tempo de pensamento", fontsize=10)
+    fig.suptitle(f"{rotulo}: a pessoa erra menos quando pensa mais?  ({len(m)} lances de {m['id_participante'].nunique()} pessoas)",
+                 fontsize=11.5)
+    fig.tight_layout()
+    _salvar(fig, "grafico_tempo_qualidade_pessoa.png")
+    rel.add(GRUPO, f"  Pessoa: tempo x impacto do lance {est.fmt_p(p_imp)}; tempo nos lances ruins x normais {est.fmt_p(p_ruim)} "
+                   f"(mediana {est.num(m[m['lance_ruim']]['segundos'].median(), 1)} s x {est.num(m[~m['lance_ruim']]['segundos'].median(), 1)} s)")
+    return m
+
+
+def grafico_duracao(series, jogos, j_todas, rel, rotulo):
+    fig, axes = plt.subplots(1, 3, figsize=(18, 4.8))
+    jd = jogos.dropna(subset=["duracao_jogo_min"])
+    if len(jd) and jd["jogo_n"].nunique() >= 1:
+        sns.boxplot(data=jd, x="jogo_n", y="duracao_jogo_min", color="#7fb3d5", ax=axes[0], fliersize=2)
+        axes[0].set_xlabel("jogo da série")
+        axes[0].set_ylabel("minutos (soma do tempo dos lances)")
+        axes[0].set_title(f"Duração de cada jogo (mediana {est.num(jd['duracao_jogo_min'].median(), 1)} min)", fontsize=10)
+    else:
+        _sem_dados(axes[0])
+
+    total = series["duracao_total_min"].dropna() if len(series) else pd.Series(dtype=float)
+    if len(total):
+        axes[1].hist(total, bins=min(15, max(5, len(total) // 2)), color=COR_PESSOA, alpha=0.85)
+        for q, estilo, nome in ((0.5, "-", "mediana"), (0.9, "--", "90% terminam até")):
+            v = total.quantile(q)
+            axes[1].axvline(v, color="black", ls=estilo, lw=1)
+            axes[1].text(v, axes[1].get_ylim()[1] * 0.95, f" {nome}\n {est.num(v, 0)} min", fontsize=8, va="top")
+        axes[1].set_xlabel("minutos do questionário inicial ao final")
+        axes[1].set_ylabel("pessoas")
+        axes[1].set_title("Tempo total de participação (para o termo)", fontsize=10)
+    else:
+        _sem_dados(axes[1], "sem avaliações finais ainda")
+
+    llm_humanos = sorted({jog.llm_do_nome_agente(n) for n in j_todas[j_todas["llm"] == GRUPO]["Jogador_Pretas"]}) \
+        if j_todas is not None and len(j_todas) else []
+    col = "Tempo_Medio_LLM_SemRetry_s"
+    if llm_humanos and col in j_todas:
+        base = j_todas[(j_todas["llm"].isin(llm_humanos)) | (j_todas["llm"] == GRUPO)].dropna(subset=[col])
+        base = base.assign(contra=np.where(base["llm"] == GRUPO, "pessoas", "algoritmos"))
+        sns.boxplot(data=base, x="contra", y=col, order=["algoritmos", "pessoas"], hue="contra",
+                    hue_order=["algoritmos", "pessoas"], palette={"algoritmos": jog.cor(jog.ALGORITMO), "pessoas": COR_PESSOA},
+                    legend=False, ax=axes[2], showfliers=False)
+        p = est.mann_whitney(base[base["contra"] == "pessoas"][col], base[base["contra"] == "algoritmos"][col])
+        axes[2].set_xlabel(f"{' / '.join(llm_humanos)} jogando contra")
+        axes[2].set_ylabel("tempo médio da LLM por lance na partida (s)")
+        axes[2].set_title(f"Tempo da LLM: baterias × pessoas ({est.fmt_p(p)})\n"
+                          "atenção: máquinas diferentes (notebook × GPUs do laboratório)", fontsize=9.5)
+        rel.add(GRUPO, f"  Tempo médio da LLM por lance: contra algoritmos {est.num(base[base['contra'] == 'algoritmos'][col].median(), 1)} s, "
+                       f"contra pessoas {est.num(base[base['contra'] == 'pessoas'][col].median(), 1)} s (medianas; {est.fmt_p(p)}; "
+                       f"máquinas diferentes)")
+    else:
+        _sem_dados(axes[2])
+    fig.suptitle(f"{rotulo}: duração", fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_tempo_duracao.png")
+    if len(jd):
+        rel.add(GRUPO, f"  Jogo: mediana {est.num(jd['duracao_jogo_min'].median(), 1)} min; série: "
+                       f"{est.num(jd.groupby('id_participante')['duracao_jogo_min'].sum().median(), 1)} min só de jogo")
+    if len(total):
+        rel.add(GRUPO, f"  Participação inteira (questionário inicial -> avaliação): mediana {est.num(total.median(), 0)} min, "
+                       f"90% terminam em até {est.num(total.quantile(0.9), 0)} min  <- use no termo de consentimento")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+# Pessoas x algoritmos (a mesma LLM)
+# ---------------------------------------------------------------------------
+def _nome_adversario(op, dominio=None):
+    if op == jog.OPONENTE_HUMANO:
+        return f"Pessoas\n({_rot_nivel(dominio)})" if dominio else "Pessoas"
+    import re
+    return re.sub(r"^\d+_", "", str(op)).replace("_", " ")
+
+
+def grafico_pessoas_x_algoritmos(j_todas, jogos, rel, rotulo):
+    """A MESMA LLM contra os algoritmos (baterias) e contra as pessoas: as
+    pessoas ficam onde, entre os algoritmos?"""
+    if j_todas is None or j_todas.empty:
+        return
+    humanos = j_todas[j_todas["llm"] == GRUPO]
+    if humanos.empty:
+        return
+    llms = sorted({jog.llm_do_nome_agente(n) for n in humanos["Jogador_Pretas"]})
+    base = j_todas[j_todas["llm"].isin(llms) | (j_todas["llm"] == GRUPO)].copy()
+    base["adversario"] = [_nome_adversario(o) for o in base["oponente"]]
+    ordem = sorted({a for a in base["adversario"] if a != "Pessoas"}, key=lambda a: [o for o in base["oponente"]
+                   if _nome_adversario(o) == a][0]) + ["Pessoas"]
+    metricas = [("vitoria", "vitórias da LLM (%)"), ("pct_perde", "lances da LLM que perdem vantagem (%)"),
+                ("lances_ruins_100", "lances ruins da LLM / 100 lances"), ("aluc_100", "alucinações / 100 lances")]
+    fig, axes = plt.subplots(1, len(metricas), figsize=(21, 5.4))
+    linhas = []
+    for ax, (col, rot) in zip(axes, metricas):
+        if col not in base:
+            _sem_dados(ax)
+            continue
+        cores = [COR_PESSOA if a == "Pessoas" else jog.cor(jog.ALGORITMO) for a in ordem]
+        if col == "vitoria":
+            for i, a in enumerate(ordem):
+                g = base[base["adversario"] == a]["vitoria"]
+                v, lo, hi = est.wilson(int(g.sum()), len(g))
+                ax.bar(i, v, color=cores[i], hatch="///" if len(g) < est.AMOSTRA_PEQUENA else None, edgecolor="white")
+                ax.errorbar(i, v, yerr=np.array(est.barra_erro(v, lo, hi)).reshape(2, 1), color="black", capsize=3)
+                ax.text(i, min(hi, 100) + 2, f"n={len(g)}", ha="center", fontsize=7)
+            ax.set_ylim(0, 112)
+        else:
+            sns.boxplot(data=base, x="adversario", y=col, order=ordem, hue="adversario", hue_order=ordem,
+                        palette=dict(zip(ordem, cores)), legend=False, ax=ax, showfliers=False)
+        pess = base[base["adversario"] == "Pessoas"][col]
+        alg = base[base["adversario"] != "Pessoas"][col]
+        p = est.mann_whitney(pess, alg)
+        ax.set_title(f"{rot}\npessoas × algoritmos: {est.fmt_p(p)}", fontsize=9.5)
+        ax.set_xticks(range(len(ordem)))
+        ax.set_xticklabels(ordem, rotation=35, ha="right", fontsize=8)
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        linhas.append({"metrica": col, "media_pessoas": pess.mean(), "media_algoritmos": alg.mean(),
+                       "n_pessoas": int(pess.notna().sum()), "n_algoritmos": int(alg.notna().sum()), "p_mann_whitney": p})
+    fig.suptitle(f"{' / '.join(llms)}: contra os algoritmos (baterias) e contra as pessoas — por partida", fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_llms_pessoas_x_algoritmos.png")
+    tab = pd.DataFrame(linhas)
+    _csv(tab, "comparacao_pessoas_x_algoritmos.csv")
+    rel.add(GRUPO, f"A MESMA LLM ({' / '.join(llms)}) CONTRA ALGORITMOS x CONTRA PESSOAS (por partida, Mann-Whitney)")
+    for r in tab.itertuples():
+        fator = 100 if r.metrica == "vitoria" else 1
+        rel.add(GRUPO, f"  {r.metrica:18s} pessoas {est.num(fator * r.media_pessoas, 1)} x algoritmos "
+                       f"{est.num(fator * r.media_algoritmos, 1)}  ({est.fmt_p(r.p_mann_whitney)})")
+    rel.add(GRUPO)
+
+
+def grafico_pessoas_jogam_como(tax, jogos, rel):
+    """Os LANCES das pessoas (por domínio) comparados aos dos algoritmos,
+    todos contra a mesma LLM: quem joga parecido com quem?"""
+    if tax is None or tax.empty:
+        return
+    h = tax[(tax["llm"] == GRUPO) & (tax["jogador"] == jog.HUMANO)].copy()
+    if h.empty:
+        return
+    h["chave"] = h["sessao"].map(chave_sessao)
+    llms = sorted({jog.llm_do_nome_agente(str(a).rsplit("_", 1)[0])
+                   for a in tax[(tax["llm"] == GRUPO) & tax["jogador"].map(jog.eh_llm)]["autor"]})
+    a = tax[(tax["llm"].isin(llms)) & (tax["jogador"] == jog.ALGORITMO)].copy()
+    dom_por_chave = dict(zip(jogos["chave"], jogos["dominio"])) if len(jogos) else {}
+    h["adversario"] = [_nome_adversario(jog.OPONENTE_HUMANO, dom_por_chave.get(c)) for c in h["chave"]]
+    a["adversario"] = [_nome_adversario(o) for o in a["oponente"]]
+    d = pd.concat([a, h], ignore_index=True)
+    ordem = [x for x in sorted(set(a["adversario"]), key=lambda x: [o for o in a["oponente"] if _nome_adversario(o) == x][0])] + \
+            [_nome_adversario(jog.OPONENTE_HUMANO, n) for n in NIVEIS
+             if _nome_adversario(jog.OPONENTE_HUMANO, n) in set(h["adversario"])]
+    if "Pessoas" in set(h["adversario"]):
+        ordem.append("Pessoas")
+    imp = pd.crosstab(d["adversario"], d["impacto"], normalize="index").reindex(index=ordem, columns=IMPACTOS, fill_value=0) * 100
+    ruins = d.assign(r=d["lance_ruim_tipo"].notna()).groupby("adversario")["r"].mean().reindex(ordem) * 100
+    n = d.groupby("adversario").size().reindex(ordem)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 0.45 * len(ordem) + 2.5))
+    esquerda = np.zeros(len(ordem))
+    for i_ in IMPACTOS:
+        ax1.barh(range(len(ordem)), imp[i_], left=esquerda, color=COR_IMPACTO[i_], label=i_, height=0.7)
+        esquerda += imp[i_].values
+    ax1.set_yticks(range(len(ordem)))
+    ax1.set_yticklabels([o.replace("\n", " ") for o in ordem], fontsize=8.5)
+    for t, o in zip(ax1.get_yticklabels(), ordem):
+        if o.startswith("Pessoas"):
+            t.set_color(COR_PESSOA)
+            t.set_fontweight("bold")
+    ax1.invert_yaxis()
+    ax1.set_xlim(0, 100)
+    ax1.set_xlabel("% dos lances de quem jogou contra a LLM")
+    ax1.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False)
+    ax1.set_title("Impacto dos lances do ADVERSÁRIO da LLM", fontsize=10.5)
+    cores = [COR_PESSOA if o.startswith("Pessoas") else jog.cor(jog.ALGORITMO) for o in ordem]
+    ax2.barh(range(len(ordem)), ruins.values, color=cores, height=0.7)
+    for i, (v, k) in enumerate(zip(ruins.values, n.values)):
+        ax2.text(v, i, f" {est.num(v, 1)}%  (n={int(k)})", va="center", fontsize=8)
+    ax2.set_yticks(range(len(ordem)))
+    ax2.set_yticklabels([])
+    ax2.invert_yaxis()
+    ax2.set_xlabel("lances claramente ruins (%)")
+    ax2.set_title("Lances ruins do adversário da LLM", fontsize=10.5)
+    fig.suptitle(f"Contra {' / '.join(llms)}: as pessoas jogam parecido com qual algoritmo?", fontsize=12)
+    fig.tight_layout()
+    _salvar(fig, "grafico_llms_pessoas_jogam_como.png")
+    _csv(imp.round(2).assign(lances_ruins_pct=ruins.round(2), lances=n).reset_index(), "comparacao_lances_pessoas_x_algoritmos.csv")
+    rel.add(GRUPO, "COMO AS PESSOAS JOGAM, COMPARADAS AOS ALGORITMOS (lances do adversário da LLM)")
+    for o in ordem:
+        rel.add(GRUPO, f"  {o.replace(chr(10), ' '):28s} perde vantagem {est.num(imp.loc[o, 'Perde vantagem'], 1):>5}%  "
+                       f"ganha {est.num(imp.loc[o, 'Ganha vantagem'], 1):>5}%  lances ruins {est.num(ruins[o], 1):>5}%  (n={int(n[o])})")
+    rel.add(GRUPO)
+
+
+# ---------------------------------------------------------------------------
+def gerar(partidas_humanas, j_todas=None, tax=None, rel=None, pasta=None, rotulo=GRUPO):
+    """Todas as análises das séries contra pessoas, na pasta `humanos/` de
+    cada tipo de gráfico. `partidas_humanas`: as partidas do grupo no
+    benchmark (para conferência); `rel`: o Relatório da Etapa 8."""
+    antes, depois, series, jogos, lances = carregar(pasta)
+    if antes.empty and series.empty:
+        print("   [AVISO] Ainda não há participantes em participantes/ -- esta parte roda sozinha quando houver.")
+        return
+    sns.set_theme(style="whitegrid")
+    rel.add(GRUPO, f"SÉRIES CONTRA PESSOAS ({rotulo})")
+    rel.add(GRUPO, "Gerado por codigos/analise/analise_humanos.py (Etapa 8). n pequeno: leia como indicativo.")
+    rel.add(GRUPO)
+    if len(series):
+        _csv(series, "humanos_series.csv")
+    if len(jogos):
+        _csv(jogos, "humanos_jogos.csv")
+    if len(lances):
+        _csv(lances, "humanos_tempos_por_lance.csv")
+    print("   - perfil")
+    grafico_perfil(antes, series, rel, rotulo)
+    if len(jogos):
+        print("   - desfecho e série")
+        grafico_desfecho(jogos, rel, rotulo)
+        grafico_placar(series, rel, rotulo)
+        grafico_evolucao_serie(jogos, rel, rotulo)
+    if not depois.empty and len(series):
+        print("   - questionário")
+        grafico_avaliacao(depois, rel, rotulo)
+        grafico_avaliacao_por_grupo(depois, series, rel, rotulo)
+        grafico_correlacoes(depois, series, rel, rotulo)
+        grafico_percepcao(pares_percepcao(depois, set(series["id_participante"])), series, rel, rotulo)
+    if len(lances):
+        print("   - tempo")
+        grafico_tempo(lances, jogos, rel, rotulo)
+        grafico_tempo_qualidade(lances, tax, rel, rotulo)
+        grafico_duracao(series, jogos, j_todas, rel, rotulo)
+    print("   - pessoas x algoritmos")
+    grafico_pessoas_x_algoritmos(j_todas, jogos, rel, rotulo)
+    grafico_pessoas_jogam_como(tax, jogos, rel)
     if partidas_humanas is not None and len(partidas_humanas) and len(partidas_humanas) != len(jogos):
-        print(f"   [AVISO] {len(partidas_humanas)} partidas de 0_Humano no benchmark, "
+        print(f"   [AVISO] {len(partidas_humanas)} partidas contra pessoas no benchmark, "
               f"{len(jogos)} jogos nas séries (repetições/anulações explicam diferenças pequenas).")

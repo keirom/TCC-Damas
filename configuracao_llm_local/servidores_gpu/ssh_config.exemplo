@@ -1,0 +1,22 @@
+# Copie estes blocos para C:\Users\<você>\.ssh\config (crie o arquivo se não existir)
+# e troque o que está entre <...>. Os nomes tcc-gpu1 / tcc-gpu2 são os que estão em
+# servidores.json -- se mudar aqui, mude lá também.
+#
+# A chave privada fica SÓ em C:\Users\<você>\.ssh\ -- nunca dentro da pasta do projeto.
+
+Host tcc-gpu1
+    HostName <endereço ou IP da máquina 1>
+    User <seu usuário nela>
+    IdentityFile ~/.ssh/<arquivo da chave privada>
+    IdentitiesOnly yes
+    ServerAliveInterval 20
+    # Se a faculdade exigir passar por uma máquina de entrada (bastion), descomente:
+    # ProxyJump <usuário>@<máquina de entrada>
+
+Host tcc-gpu2
+    HostName <endereço ou IP da máquina 2>
+    User <seu usuário nela>
+    IdentityFile ~/.ssh/<arquivo da chave privada>
+    IdentitiesOnly yes
+    ServerAliveInterval 20
+    # ProxyJump <usuário>@<máquina de entrada>

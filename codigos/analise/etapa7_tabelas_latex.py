@@ -1,5 +1,4 @@
 import sys
-import glob
 import os
 import re
 from pathlib import Path
@@ -13,7 +12,7 @@ if str(RAIZ) not in sys.path:
 from codigos import caminhos  # noqa: E402
 from codigos.analise import jogadores as jog  # noqa: E402
 from codigos.analise import impacto_jogadas as imp  # noqa: E402
-from codigos.analise import recorte  # noqa: E402
+from codigos.analise import dados_partidas, recorte  # noqa: E402
 
 # Esta etapa roda UMA VEZ POR LLM (ver codigos/analise/recorte.py).
 LLM_ALVO = recorte.llm_do_argv()
@@ -75,6 +74,8 @@ def carregar_todas_as_sessoes(pasta: str) -> pd.DataFrame:
     frames = []
     for arq in arquivos:
         df = pd.read_csv(arq)
+        if dados_partidas.OPONENTE_HUMANO in Path(arq).parts and not df.empty:
+            dados_partidas.descontar_fallbacks_do_servidor(df, Path(arq).parent)
         df["Sessao"] = os.path.basename(os.path.dirname(arq))
         frames.append(df)
     df = pd.concat(frames, ignore_index=True)
@@ -95,7 +96,7 @@ def preparar(df: pd.DataFrame) -> pd.DataFrame:
     # "LLM_Gemini_Agressivo" vs "LLM_Gemini_Defensivo"), para as tabelas
     # NUNCA misturarem duas posturas na mesma linha.
     # Qual LLM jogou cada partida -- Pretas é sempre a LLM.
-    df["llm"] = df["Jogador_Pretas"].apply(jog.llm_do_nome_agente)
+    df["llm"] = [jog.grupo_de_analise(p, o) for p, o in zip(df["Jogador_Pretas"], df["Algoritmo_Oponente"])]
     df["postura_chave"] = df["Jogador_Pretas"].apply(jog.classificar_jogador_por_nome_agente)
     # `postura_llm` e o rotulo bonito, usado DENTRO da tabela; `postura_chave`
     # e o nome interno (LLM_Agressivo), usado para nomear a pasta.

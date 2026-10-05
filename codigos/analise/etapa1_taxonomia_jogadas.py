@@ -803,7 +803,7 @@ def varrer_resultados(resultados_dir, out_dir):
             # Qual LLM jogou esta partida (Pretas é sempre a LLM). Sem isto,
             # os lances do lado clássico de uma bateria do Gemini e de uma do
             # Qwen contra o MESMO algoritmo cairiam no mesmo grupo.
-            llm = jog.llm_do_nome_agente(contexto.get("jogador_pretas", ""))
+            llm = jog.grupo_de_analise(contexto.get("jogador_pretas", ""), oponente)
 
             try:
                 classificados = processar_partida(caminho_txt)

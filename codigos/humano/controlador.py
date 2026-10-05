@@ -9,11 +9,11 @@ import time
 import urllib.request
 
 from codigos import caminhos
-from codigos.ai import llm_providers, posturas
-from codigos.ai.llm_ai import BateriaInterrompida, LLMAdversarialAgent
+from codigos.ai import llm_providers
+from codigos.ai.llm_ai import LLMAdversarialAgent
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from codigos.humano import niveis, questionarios, serie as mod_serie
+from codigos.humano import questionarios, serie as mod_serie
 from codigos.humano.agente_humano import AgenteHumano, PartidaAbandonada
 from codigos.humano.memoria_serie import MemoriaDaSerie, NOME_OPONENTE_HUMANO
 from codigos.simulacao import simulador
@@ -58,13 +58,17 @@ def limpar_partidas_incompletas():
     return apagados
 
 
-def verificar_llm_disponivel(provider_key=PROVEDOR_PADRAO, timeout=4.0):
+def _url_ollama(provider_key, base_url, rota):
+    base = base_url or llm_providers.obter_config(provider_key)["base_url"]
+    return base.rsplit("/v1", 1)[0] + rota
+
+
+def verificar_llm_disponivel(provider_key=PROVEDOR_PADRAO, timeout=4.0, base_url=None):
     """(ok, mensagem). Só sabe checar o Ollama local; outros provedores são
     dados como disponíveis (a chave é validada na criação do agente)."""
-    cfg = llm_providers.obter_config(provider_key)
     if provider_key != "qwen_local":
         return True, ""
-    url = cfg["base_url"].rsplit("/v1", 1)[0] + "/api/tags"
+    url = _url_ollama(provider_key, base_url, "/api/tags")
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             resp.read(64)
@@ -72,17 +76,16 @@ def verificar_llm_disponivel(provider_key=PROVEDOR_PADRAO, timeout=4.0):
     except Exception as e:
         return False, (
             "Não consegui falar com a LLM local (Ollama) em "
-            f"{cfg['base_url']}: {e}.\nAbra o Ollama e tente de novo "
+            f"{url}: {e}.\nAbra o Ollama e tente de novo "
             "(ver configuracao_llm_local/LEIA-ME.md)."
         )
 
 
-def carregar_modelo(provider_key=PROVEDOR_PADRAO, keep_alive="30m", timeout=180.0):
+def carregar_modelo(provider_key=PROVEDOR_PADRAO, keep_alive="30m", timeout=180.0, base_url=None):
     """Sobe o modelo local para a memória do Ollama, sem gerar nada."""
     if provider_key != "qwen_local":
         return False
-    cfg = llm_providers.obter_config(provider_key)
-    url = cfg["base_url"].rsplit("/v1", 1)[0] + "/api/generate"
+    url = _url_ollama(provider_key, base_url, "/api/generate")
     corpo = json.dumps({"model": llm_providers.resolver_modelo(provider_key),
                         "keep_alive": keep_alive}).encode()
     try:
@@ -96,10 +99,14 @@ def carregar_modelo(provider_key=PROVEDOR_PADRAO, keep_alive="30m", timeout=180.
 
 class ControladorDaSerie:
     def __init__(self, id_participante, nivel, provider_key=PROVEDOR_PADRAO,
-                 rng=None, criar_agente=None):
+                 rng=None, criar_agente=None, base_url=None, trocar_servidor=None):
         self.id_participante = id_participante
         self.nivel = nivel
         self.provider_key = provider_key
+        self.base_url = base_url        # None = o endereço do provedor (Ollama do notebook)
+        # callable(base_url_com_falha) -> base_url nova ou None (só no jogo pela web)
+        self._trocar_servidor = trocar_servidor
+        self.trocas_de_servidor = []
         self.rng = rng or random.Random()
         self.serie = mod_serie.Serie(rng=self.rng)
         self.memoria = MemoriaDaSerie(provider_key, id_participante, nivel)
@@ -164,11 +171,6 @@ class ControladorDaSerie:
         self.abandonado = True
         self.fila_humano.put(("abandonar",))
 
-    def aguardar_fim(self, timeout=90.0):
-        if self.thread is not None:
-            self.thread.join(timeout)
-        return self.thread is None or not self.thread.is_alive()
-
     def descartar_jogo_em_curso(self):
         """Último recurso, se a thread não terminou a tempo: apaga o rastro
         do jogo incompleto (o log de lances é escrito lance a lance)."""
@@ -185,8 +187,16 @@ class ControladorDaSerie:
         # (provedor, postura, oponente); a memória da SÉRIE é injetada abaixo.
         return LLMAdversarialAgent(
             provider_key=self.provider_key, cor=PRETO, api_key=chaves or ["ollama"],
-            postura=postura, nome_oponente=None,
+            postura=postura, nome_oponente=None, base_url=self.base_url,
         )
+
+    def _ao_falhar_servidor(self, erro):
+        nova = self._trocar_servidor(self.base_url)
+        if nova:
+            self.trocas_de_servidor.append({"de": self.base_url, "para": nova, "vaga": self.serie.vaga,
+                                            "erro": str(erro)[:200], "quando": time.strftime("%H:%M:%S")})
+            self.base_url = nova
+        return nova
 
     def _emitir(self, tipo, **dados):
         self.eventos.put((tipo, dados))
@@ -232,6 +242,8 @@ class ControladorDaSerie:
         resumo.update({
             "nivel_historico": self.nivel,
             "provider_key": self.provider_key,
+            "servidor_llm": self.base_url or "local",
+            "trocas_de_servidor": self.trocas_de_servidor,
             "abandonada": self.abandonado,
         })
         questionarios.salvar_serie(self.id_participante, resumo)
@@ -251,6 +263,8 @@ class ControladorDaSerie:
         def fabrica_llm():
             agente = self._criar_agente(postura)
             agente.memoria = self.memoria
+            if self._trocar_servidor is not None:
+                agente.trocar_servidor = self._ao_falhar_servidor
             agente_llm_ref["agente"] = agente
             return agente
 
@@ -270,7 +284,8 @@ class ControladorDaSerie:
                 nome_brancas=NOME_OPONENTE_HUMANO,
                 agente_brancas=lambda: agente_humano,
                 partidas_por_confronto=1,
-                niveis=simulador.niveis_da_bateria(self.provider_key, NOME_OPONENTE_HUMANO, postura),
+                niveis=[caminhos.PASTA_HUMANOS, caminhos.pasta_do_oponente(NOME_OPONENTE_HUMANO),
+                        simulador._slug(postura).lower()],
                 ao_iniciar_partida=lambda gc, ap, ab, logger, pid: (
                     sessao_do_jogo.update(pasta=logger.session_dir),
                     self._ao_iniciar(gc, logger, pid, nome_confronto)),

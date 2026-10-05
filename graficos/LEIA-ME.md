@@ -23,8 +23,26 @@ O roteamento é feito por `codigos/caminhos.py`, a partir do nome do arquivo:
 | `estilo_postura/` | a postura muda o estilo? (resíduos + V de Cramér) | 8 |
 | `justificativa/` | o que a LLM disse × o que o lance fez | 8 |
 | `material/` | saldo de material ao longo da partida | 8 |
-| `humanos/` | séries contra pessoas: percepção da postura, desempenho, avaliação, tempo | 8 |
 | `quem_comeca/` | quem começou a partida x quem venceu (diagrama de fluxo) | 8 |
+| `perfil/` | quem participou: domínio, computação, idade, balanceamento domínio × histórico, funil | 8 (só `humanos/`) |
+| `serie/` | placar das séries, domínio × vencedor (fluxo), o que muda do 1º ao 5º jogo | 8 (só `humanos/`) |
+| `questionario/` | avaliação 1-5, dificuldade, notas por grupo, correlações, postura real × percebida | 8 (só `humanos/`) |
+| `tempo/` | tempo por lance pessoa × LLM, a pessoa erra menos quando pensa mais?, duração do jogo e da participação | 8 (só `humanos/`) |
+
+## Três grupos em cada tipo: `gemini/`, `qwen_local/` e `humanos/`
+
+Dentro de cada tipo, o primeiro nível é o GRUPO: uma pasta por LLM contra os
+algoritmos, e `humanos/` para as séries contra pessoas (o Qwen Local jogando,
+mas separado do `qwen_local/`). No grupo `humanos/` não há o nível do
+oponente (só existe um, as pessoas): `barras/humanos/postura_agressivo/...`.
+
+| Arquivo (grupo `humanos/`) | Pergunta |
+|---|---|
+| `desfecho/humanos/grafico_desfecho_humanos_niveis.png` | quem ganha, por domínio da pessoa, histórico da LLM e postura; domínio × histórico |
+| `comparacao_llms/humanos/grafico_llms_pessoas_x_algoritmos.png` | a MESMA LLM contra os algoritmos e contra as pessoas: vitória, lances que perdem vantagem, lances ruins, alucinações |
+| `comparacao_llms/humanos/grafico_llms_pessoas_jogam_como.png` | os lances das pessoas (por domínio) × os dos algoritmos: as pessoas jogam parecido com qual? |
+| `tempo/humanos/grafico_tempo_duracao.png` | duração de cada jogo e da participação inteira (mediana e o tempo em que 90% terminam: use no termo) |
+| demais tipos (`barras`, `radar`, `estilo_postura`, `justificativa`, `material`...) | as mesmas análises das baterias, só com os jogos contra pessoas |
 
 ## Dois níveis de leitura
 

@@ -17,6 +17,11 @@ MARCA_HUMANO_NO_AUTOR = "Humano"
 # deveria acontecer com dados do simulador atual.
 LLM_DESCONHECIDA = "LLM desconhecida"
 
+# Grupo de análise das partidas contra PESSOAS: o terceiro, ao lado de cada
+# LLM (a pasta é `caminhos.PASTA_HUMANOS`), mesmo sendo o Qwen Local quem joga.
+GRUPO_HUMANOS = "Humanos"
+OPONENTE_HUMANO = "0_Humano"
+
 # Uma categoria de jogador por postura da LLM. As chaves internas são
 # derivadas das posturas de `codigos/ai/posturas.py` (ponto único de
 # verdade), no mesmo formato que aparece no nome do agente gravado pelo
@@ -83,14 +88,6 @@ def eh_llm(jogador: str) -> bool:
 def eh_lado_adversario(jogador: str) -> bool:
     """O lado que joga CONTRA a LLM: um algoritmo clássico ou uma pessoa."""
     return not eh_llm(jogador)
-
-
-def lado_adversario_do_oponente(df, oponente, coluna_jogador: str = "jogador",
-                                coluna_oponente: str = "oponente") -> str:
-    """Quem é o lado não-LLM de UM confronto: `Humano` se houver lances de
-    humano nele, senão `Algoritmo`."""
-    sub = df[df[coluna_oponente] == oponente][coluna_jogador]
-    return HUMANO if (sub == HUMANO).any() else ALGORITMO
 
 
 def rotulo(jogador: str) -> str:
@@ -162,6 +159,14 @@ def llm_do_nome_agente(nome: str) -> str:
         if resto.lower().endswith(sufixo):
             return resto[: -len(sufixo)].replace("_", " ")
     return LLM_DESCONHECIDA
+
+
+def grupo_de_analise(nome_pretas, oponente) -> str:
+    """Em qual grupo a partida entra: `Humanos` se foi contra uma pessoa,
+    senão a LLM que jogou."""
+    if str(oponente) == OPONENTE_HUMANO:
+        return GRUPO_HUMANOS
+    return llm_do_nome_agente(nome_pretas)
 
 
 def classificar_jogador_por_nome_agente(nome: str) -> str:

@@ -24,7 +24,7 @@ participantes/
 |---|---|
 | `questionario_antes.csv` | `consentimento` (sempre "sim": sem aceite nada é gravado), `dominio_damas` (baixo/medio/avancado), `dominio_computacao`, `faixa_etaria`, `nivel_historico_aplicado` (sorteado -- ver README) e `modo_nivel_historico` |
 | `avaliacao_depois.csv` | 7 afirmações em escala 1-5 sobre as jogadas da LLM, `dificuldade_percebida`, o **estilo percebido** em cada jogo e a **postura real** de cada jogo |
-| `series/P001.json` | `ordem_inicial` das posturas, placar, e por jogo: postura, resultado, `% ganha/perde vantagem`, `sessao`, `tempo_medio_humano_s` / `tempo_medio_llm_s` (tempo médio por lance de cada lado) e `historico_no_prompt` (o texto de histórico EXATO que a LLM recebeu naquele jogo -- é por ele que se confere o que cada nível de domínio entregou) |
+| `series/P001.json` | `ordem_inicial` das posturas, placar, e por jogo: postura, resultado, `% ganha/perde vantagem`, `sessao`, `tempo_medio_humano_s` / `tempo_medio_llm_s` (tempo médio por lance de cada lado) e `historico_no_prompt` (o texto de histórico EXATO que a LLM recebeu naquele jogo -- é por ele que se confere o que cada nível de domínio entregou); e `servidor_llm`: em qual máquina a LLM rodou (`local` = notebook; na versão web, a GPU do laboratório; a última, se houve troca) e `trocas_de_servidor` (GPU que falhou no meio da série, para qual foi, em que jogo e quando) |
 
 ## Jogo que para no meio não é salvo
 
@@ -50,25 +50,33 @@ postura?". Por isso a postura **não é mostrada** durante a série.
 Cada jogo é gravado como uma sessão comum da bateria:
 
 ```
-bateria_de_testes/qwen_local/0_Humano/<postura>/Sessao_<data_hora>/
+bateria_de_testes/humanos/0_Humano/<postura>/Sessao_<data_hora>/
 ```
 
-O campo `sessao` de `series/P001.json` aponta para elas. A memória da LLM naquela
-série fica em `dados_processados/memoria/qwen_local/0_Humano/P001.json`; cada
+Fica num grupo próprio, `humanos/`, e não dentro de `qwen_local/`, mesmo
+sendo o Qwen Local quem joga: assim as análises têm sempre três pastas
+(`gemini/`, `qwen_local/` e `humanos/`) e o Qwen contra algoritmos nunca se
+mistura com o Qwen contra pessoas. O campo `sessao` de `series/P001.json`
+aponta para elas. A memória da LLM naquela série fica em
+`dados_processados/memoria/humanos/0_Humano/P001.json`; cada
 partida dela traz, além dos erros e acertos da LLM, o `perfil_adversario` --
 como a PESSOA jogou (lances com captura, forças como capturas múltiplas e
 promoções, erros como entregas de peça), medido pelo classificador da Etapa 1.
 
-Nas análises (Etapas 1 a 7), o `0_Humano` é um oponente como qualquer outro, e
-os lances da pessoa aparecem como o jogador **Humano** (roxo), separado de
-"Algoritmo" e das posturas da LLM.
+Nas análises (Etapas 1 a 7), o grupo `humanos` é tratado como uma terceira
+"LLM", e os lances da pessoa aparecem como o jogador **Humano** (roxo),
+separado de "Algoritmo" e das posturas da LLM. Cada jogo também grava o tempo
+de CADA lance dos dois lados (`tempos_por_lance_segundos` no `*_dados.json`).
+
+As pastas `bateria_de_testes/humanos/`, `alucinacoes/humanos/` e
+`dados_processados/memoria/humanos/` ficam fora do git, como esta.
 
 ## Como os questionários entram nos gráficos
 
 As Etapas 1-7 analisam **lances**. A Etapa 8 (`codigos/analise/analise_humanos.py`)
 junta `series/P###.json` e os CSVs desta pasta pelo código do participante e
-gera, em `graficos/humanos/<llm>/0_Humano/`: postura real × estilo percebido
-(acerto contra o acaso de 1/3), vitórias da LLM e qualidade dos lances por
-domínio em damas, a avaliação 1-5 e o tempo de pensamento pessoa × LLM.
-Enquanto não houver ninguém, ela só avisa; basta rodar
-`python executar_analises.py 8` depois de cada dia de aplicação.
+gera tudo em `graficos/<tipo>/humanos/` (lista no `graficos/LEIA-ME.md`),
+`tabelas/csv/humanos/` e `relatorios/humanos/insights_complementares.txt`.
+Enquanto não houver ninguém, ela só avisa. Depois de cada dia de aplicação:
+`python executar_analises.py` (as Etapas 1-7 também ganham a pasta
+`humanos/`), ou só `python executar_analises.py 1 8` para o essencial.
