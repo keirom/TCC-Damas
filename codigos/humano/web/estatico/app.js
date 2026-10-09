@@ -90,7 +90,8 @@ async function novaSessao() {
   const r = await api("POST", "/api/entrar", { codigo: st.codigo });
   sessionStorage.setItem("codigo_acesso", st.codigo);
   Object.assign(st, { token: r.token, tabuleiro: null, legais: new Map(), selecionada: null,
-                      obrigatoria: false, ultimoLance: null, serieAcabou: false, vagas: null, fimSerie: null });
+                      obrigatoria: false, ultimoLance: null, serieAcabou: false, vagas: null, fimSerie: null,
+                      idParticipante: null });
   el("codigo-participante").textContent = "";
   telaTermo();
 }
@@ -101,6 +102,7 @@ function telaTermo() {
   const t = limpar(), termo = st.conteudo.termo;
   const continuar = botao("Concordo — continuar", async () => {
     const r = await api("POST", "/api/consentir");
+    st.idParticipante = r.id_participante;
     el("codigo-participante").textContent = "Participante " + r.id_participante;
     telaAntes(r.id_participante);
   }, true, true);
@@ -386,9 +388,15 @@ function telaFim(interrompida, extra = "") {
     texto = { HUMANO: "Você venceu a série!", LLM: "A LLM venceu a série." }[f.vencedor] || "A série terminou sem vencedor.";
     if (f.placar) texto += `\nPlacar final: você ${f.placar.humano} x ${f.placar.llm} LLM.`;
   }
+  // O termo pede este código para retirar os dados: ele precisa ficar visível no fim.
+  const codigo = st.idParticipante ? criar("div", { classe: "codigo-final" },
+    criar("div", { texto: "Seu código de participante:" }),
+    criar("div", { classe: "codigo-grande", texto: st.idParticipante }),
+    criar("div", { classe: "codigo-dica", texto: "Anote se quiser, depois, pedir a retirada dos seus dados." })) : "";
   t.append(criar("div", { classe: "cartao" },
     criar("h1", { texto: "Obrigado por participar!" }),
     criar("p", { classe: "texto-rico", texto }),
+    codigo,
     criar("div", { classe: "linha-botoes direita" }, botao("Próximo participante", novaSessao, true))));
 }
 

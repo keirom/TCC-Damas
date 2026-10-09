@@ -313,6 +313,10 @@ class ControladorDaSerie:
                 # não conta como jogo anulado por falha da LLM.
                 return False
             self.serie.registrar_anulado()
+            motivo = (resultado or {}).get("motivo_da_interrupcao", "")
+            if LLMAdversarialAgent.MARCA_SERVIDOR_FORA in motivo:
+                # Sem servidor da LLM, repetir o jogo só faria a pessoa esperar de novo.
+                self.serie.interrompida = True
             vai_repetir = not self.serie.interrompida and not self.abandonado
             self._emitir("jogo_anulado",
                          motivo=(resultado or {}).get("motivo_da_interrupcao", "falha desconhecida"),

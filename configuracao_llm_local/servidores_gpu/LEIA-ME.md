@@ -149,7 +149,8 @@ perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 | O túnel SSH cai | reabre sozinho (o terminal avisa); o lance em curso espera |
 | Uma GPU sai do ar **no meio de uma série** | depois de 2 falhas de conexão seguidas (ou 1 resposta travada por mais de 60 s), a série passa para a outra GPU (ou o notebook) e continua; fica registrado em `trocas_de_servidor` |
 | Uma GPU sai do ar | o painel mostra; novos participantes vão para a outra GPU ou para o notebook |
-| Nenhuma GPU responde por ~1 min | o sistema joga um lance aleatório no lugar da LLM, marcado `fallback_por_infra` (a análise o desconta das falhas do modelo) |
+| Nenhuma GPU responde | no 1º lance sem resposta, o sistema joga um lance aleatório marcado `fallback_por_infra` (a análise o desconta); no 2º seguido, o jogo é anulado e a série termina com "problema técnico" (~40 s, ou ~3 min se a GPU travar), com os jogos já concluídos salvos |
+| Alguém erra o código de acesso 10 vezes seguidas | aquele computador fica 10 min bloqueado (os outros continuam entrando) |
 | O notebook sai da tomada | aviso no terminal e no painel |
 | Todas as vagas ocupadas | o questionário avisa "aguarde um ou dois minutos" e a pessoa tenta de novo |
 | O participante fecha a aba | o jogo em andamento é descartado na hora e a série termina (igual à versão desktop) |

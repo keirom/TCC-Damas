@@ -23,6 +23,8 @@ TIMEOUT_JOGO_S = 150          # navegador sem dar sinal no meio da série -> aba
 TIMEOUT_INSTRUCOES_S = 900    # GPU reservada e a pessoa sumiu antes de começar
 TIMEOUT_SESSAO_S = 4 * 3600   # sessão esquecida sai da memória
 ESPERA_DESCARTE_S = 90        # abandono pedido e a thread ainda presa num lance da LLM
+MAX_TENTATIVAS_CODIGO = 10    # erros seguidos do código de acesso, por endereço...
+BLOQUEIO_CODIGO_S = 600       # ...e por quanto tempo esse endereço fica bloqueado
 
 
 # ---------------------------------------------------------------------------
@@ -67,6 +69,7 @@ class Aplicacao:
         self.pool = pool
         self.backup = backup
         self.links = []           # endereços do site, um por placa de rede (preenchido ao subir)
+        self._erros_codigo = {}   # endereço -> (erros seguidos, bloqueado até)
         self.codigo_acesso = codigo_acesso
         self.chave_admin = chave_admin
         self.sessoes = {}
@@ -116,10 +119,23 @@ class Aplicacao:
             "max_jogos": mod_serie.MAX_JOGOS,
         }
 
-    def entrar(self, dados):
+    def entrar(self, dados, endereco=""):
+        agora = time.time()
+        with self.trava:
+            erros, ate = self._erros_codigo.get(endereco, (0, 0.0))
+        if ate > agora:
+            raise ErroHTTP(429, f"Muitas tentativas com o código errado. Tente de novo em {int(ate - agora) // 60 + 1} min.")
         codigo = str(dados.get("codigo", ""))
         if not hmac.compare_digest(codigo.encode(), self.codigo_acesso.encode()):
+            erros += 1
+            with self.trava:
+                self._erros_codigo[endereco] = (0, agora + BLOQUEIO_CODIGO_S) if erros >= MAX_TENTATIVAS_CODIGO \
+                    else (erros, 0.0)
+            if erros >= MAX_TENTATIVAS_CODIGO:
+                print(f"[WEB] {endereco}: {erros} códigos errados seguidos -- bloqueado por {BLOQUEIO_CODIGO_S // 60} min")
             raise ErroHTTP(403, "código de acesso incorreto")
+        with self.trava:
+            self._erros_codigo.pop(endereco, None)
         token = secrets.token_urlsafe(18)
         with self.trava:
             self.sessoes[token] = Sessao(token)
@@ -419,7 +435,10 @@ def criar_servidor(app, host="0.0.0.0", porta=8000):
                 else:
                     tamanho = min(int(self.headers.get("Content-Length") or 0), 65536)
                     dados = json.loads(self.rfile.read(tamanho) or b"{}")
-                self._responder(200, funcao(dados))
+                if funcao == app.entrar:
+                    self._responder(200, funcao(dados, endereco=self.client_address[0]))
+                else:
+                    self._responder(200, funcao(dados))
             except ErroHTTP as e:
                 self._responder(e.status, {"erro": e.mensagem})
             except Exception as e:

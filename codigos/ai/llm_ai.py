@@ -150,9 +150,15 @@ class LLMAdversarialAgent:
     # falhar, o agente pede outro (`trocar_servidor`) em vez de esgotar as
     # retentativas e cair no lance aleatório -- que contaria como falha do
     # modelo sem ser.
-    TIMEOUT_SERVIDOR_REMOTO_S = 60.0
+    TIMEOUT_SERVIDOR_REMOTO_S = 30.0
     FALHAS_ANTES_DE_TROCAR_SERVIDOR = 2
     MAX_TROCAS_DE_SERVIDOR_POR_TURNO = 2
+    # Com uma pessoa esperando, insistir num servidor que caiu não ajuda: 3
+    # tentativas por lance e, com 2 lances SEGUIDOS sem servidor, o jogo é
+    # anulado e a série termina, em vez de a pessoa esperar vários minutos.
+    TENTATIVAS_INFRA_COM_PESSOA = 3
+    MAX_FALLBACKS_INFRA_SEGUIDOS = 2
+    MARCA_SERVIDOR_FORA = "servidor da LLM fora do ar"
 
     # Trechos que identificam um erro TRANSITÓRIO do provedor (vale esperar
     # e tentar de novo). Erros fora desta lista (chave inválida, modelo
@@ -271,6 +277,7 @@ class LLMAdversarialAgent:
         # Fallbacks CONSECUTIVOS: zera a cada lance válido da LLM e, ao
         # bater `MAX_FALLBACKS_SEGUIDOS`, aborta a partida.
         self._fallbacks_seguidos = 0
+        self._fallbacks_infra_seguidos = 0
         self._pecas_proprias_no_fim = 0
         self._pecas_adversario_no_fim = 0
         # Taxonomia tática dos lances DESTA partida -- vira lição na
@@ -757,6 +764,8 @@ class LLMAdversarialAgent:
             max(len(self.api_keys), self.MIN_TENTATIVAS_INFRA),
             self.MAX_TENTATIVAS_INFRA,
         )
+        if self.trocar_servidor is not None:
+            max_infra_erro = self.TENTATIVAS_INFRA_COM_PESSOA
         tempo_total_turno = 0.0
         self.ultimo_tempo_sem_retry = None
         trocas_de_servidor = 0
@@ -933,6 +942,7 @@ class LLMAdversarialAgent:
                 # Lance válido da LLM: a sequência de fallbacks (se havia
                 # uma em curso) foi quebrada e o contador recomeça.
                 self._fallbacks_seguidos = 0
+                self._fallbacks_infra_seguidos = 0
                 return (ri, ci, rf, cf), tempo_total_turno, False, self.ultimo_motivo
 
             except Exception as e:
@@ -989,6 +999,14 @@ class LLMAdversarialAgent:
         if self.ultimo_fallback_por_infra:
             self.registro_falhas_infra["fallbacks_por_infra"] = (
                 self.registro_falhas_infra.get("fallbacks_por_infra", 0) + 1)
+            self._fallbacks_infra_seguidos += 1
+            if (self.trocar_servidor is not None
+                    and self._fallbacks_infra_seguidos >= self.MAX_FALLBACKS_INFRA_SEGUIDOS):
+                raise SequenciaDeFallbacks(
+                    f"{self.MARCA_SERVIDOR_FORA}: {self._fallbacks_infra_seguidos} lances seguidos sem "
+                    f"resposta de nenhum servidor. Último erro: {self.ultimo_erro_api}")
+        else:
+            self._fallbacks_infra_seguidos = 0
         self._fallbacks_seguidos += 1
         if (self.limite_fallbacks_seguidos is not None
                 and self._fallbacks_seguidos >= self.limite_fallbacks_seguidos):
