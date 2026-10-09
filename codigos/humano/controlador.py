@@ -115,6 +115,7 @@ class ControladorDaSerie:
         self.eventos = queue.Queue()
         self.fila_humano = queue.Queue()
         self.abandonado = False
+        self.retirado = False           # a pessoa retirou a participação: nada mais é gravado
         self.thread = None
 
         self._jogo_em_curso = None      # (logger, partida_id, nome_confronto)
@@ -246,7 +247,8 @@ class ControladorDaSerie:
             "trocas_de_servidor": self.trocas_de_servidor,
             "abandonada": self.abandonado,
         })
-        questionarios.salvar_serie(self.id_participante, resumo)
+        if not self.retirado:
+            questionarios.salvar_serie(self.id_participante, resumo)
         self._emitir("serie_encerrada", resumo=resumo, jogos=list(self.serie.registros))
 
     # Um jogo

@@ -92,7 +92,7 @@ async function novaSessao() {
   Object.assign(st, { token: r.token, tabuleiro: null, legais: new Map(), selecionada: null,
                       obrigatoria: false, ultimoLance: null, serieAcabou: false, vagas: null, fimSerie: null,
                       idParticipante: null });
-  el("codigo-participante").textContent = "";
+  mostrarParticipante(null);
   telaTermo();
 }
 
@@ -102,8 +102,7 @@ function telaTermo() {
   const t = limpar(), termo = st.conteudo.termo;
   const continuar = botao("Concordo — continuar", async () => {
     const r = await api("POST", "/api/consentir");
-    st.idParticipante = r.id_participante;
-    el("codigo-participante").textContent = "Participante " + r.id_participante;
+    mostrarParticipante(r.id_participante);
     telaAntes(r.id_participante);
   }, true, true);
   const caixa = criar("input", { type: "checkbox", onchange: (e) => { continuar.disabled = !e.target.checked; } });
@@ -264,6 +263,7 @@ async function consultar() {
 }
 
 function tratar(ev) {
+  if (st.etapa === "retirado") return;     // um evento atrasado não pode redesenhar o jogo
   const u = st.ui;
   switch (ev.tipo) {
     case "jogo_iniciado":
@@ -399,6 +399,34 @@ function telaFim(interrompida, extra = "") {
     codigo,
     criar("div", { classe: "linha-botoes direita" }, botao("Próximo participante", novaSessao, true))));
 }
+
+// --- retirar a participação (qualquer tela depois do termo) ------------------------
+function mostrarParticipante(id) {
+  st.idParticipante = id;
+  el("codigo-participante").textContent = id ? "Participante " + id : "";
+  el("retirar").hidden = !id;
+}
+
+el("retirar").onclick = async () => {
+  if (!st.idParticipante || st.etapa === "retirado") return;
+  const ok = confirm("Retirar sua participação?\n\nTodas as suas respostas e jogadas serão APAGADAS " +
+                     "agora e não entrarão na pesquisa. Isso não pode ser desfeito.");
+  if (!ok) return;
+  const id = st.idParticipante;
+  st.etapa = "retirado";
+  st.consultando = false;
+  el("retirar").hidden = true;
+  const t = limpar();
+  t.append(criar("div", { classe: "cartao" }, criar("h1", { texto: "Apagando seus dados..." }),
+    criar("p", { texto: "Isso leva alguns segundos." })));
+  let texto = `Os dados do participante ${id} foram apagados e não entrarão na pesquisa.`;
+  try { await api("POST", "/api/retirar"); }
+  catch (e) { texto = `Não consegui apagar agora (${e.message}). Avise o pesquisador e informe o código ${id}.`; }
+  limpar().append(criar("div", { classe: "cartao" },
+    criar("h1", { texto: "Participação retirada" }),
+    criar("p", { classe: "texto-rico", texto: texto + "\nObrigado pelo seu tempo." }),
+    criar("div", { classe: "linha-botoes direita" }, botao("Voltar ao início", novaSessao, true))));
+};
 
 // --- sair da página no meio da série ---------------------------------------------
 window.addEventListener("beforeunload", (e) => {

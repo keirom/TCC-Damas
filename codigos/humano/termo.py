@@ -24,6 +24,8 @@ TEXTO = [
     ("titulo", "Sua participação\n"),
     ("normal", "É voluntária e não tem relação com nota ou disciplina. Você pode parar a "
                "qualquer momento fechando a janela: o jogo em andamento é descartado. "
+               "E pode retirar sua participação a qualquer momento pelo botão \"Retirar minha "
+               "participação\", no alto da tela: tudo o que você respondeu e jogou é apagado. "
                "Não há riscos além do cansaço de jogar, nem benefício direto além de "
                "contribuir com a pesquisa.\n\n"),
     ("normal", f"Dúvidas ou pedido de retirada dos seus dados: {CONTATO} "

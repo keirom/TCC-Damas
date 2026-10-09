@@ -2,6 +2,7 @@
 import argparse
 import os
 import secrets
+import socket
 import sys
 import tempfile
 import threading
@@ -18,6 +19,7 @@ navegador. Passo a passo em configuracao_llm_local/servidores_gpu/LEIA-ME.md.
     python servidor_testes.py --tuneis --backup E:/TCC   # idem, copiando os dados a cada série
     python servidor_testes.py --relatorio      # como está a coleta (balanceamento, abandonos, GPUs)
     python servidor_testes.py --historico sorteado   # outro modo de nível de histórico (padrão: progressivo)
+    python servidor_testes.py --retirar P009   # apaga TUDO de um participante que pediu (inclusive do backup)
     python servidor_testes.py --tuneis --verificar       # só confere as GPUs
     python servidor_testes.py --tuneis --teste-carga 8   # 8 jogadores simulados
     python servidor_testes.py --modo-teste     # ensaio: grava numa pasta temporária
@@ -40,9 +42,42 @@ def argumentos():
     p.add_argument("--backup", metavar="PASTA",
                    help="copia os dados dos participantes para PASTA a cada série (ou TCC_PASTA_BACKUP no .env)")
     p.add_argument("--relatorio", action="store_true", help="resume a coleta com pessoas e sai")
+    p.add_argument("--retirar", metavar="CODIGO",
+                   help="apaga todos os dados de um participante que retirou a participação (pede confirmação)")
     p.add_argument("--historico", choices=["progressivo", "sorteado", "pelo_dominio"],
                    help="como o nível de histórico da LLM é escolhido (padrão: progressivo, ou TCC_MODO_HISTORICO no .env)")
     return p.parse_args()
+
+
+def retirar_participante(codigo, porta):
+    from codigos import caminhos
+    from codigos.humano import questionarios, retirada
+    existentes, linhas = retirada.alvos(codigo)
+    if not existentes and not linhas:
+        ja = codigo in questionarios.codigos_retirados()
+        print(f"Nada encontrado para {codigo}." + (" Ele já foi retirado antes." if ja else ""))
+        return 0 if ja else 1
+    destino = retirada.pasta_de_backup_configurada()
+    print(f"Vai APAGAR, sem volta, tudo do participante {codigo}:")
+    for c in existentes:
+        print(f"  - {caminhos.relativo(c)}")
+    for nome, n in linhas.items():
+        print(f"  - {n} linha(s) de participantes/{nome}")
+    if destino:
+        print(f"  - e as cópias disso no backup ({destino})")
+    try:
+        with socket.create_connection(("127.0.0.1", porta), timeout=1):
+            print(f"  ATENÇÃO: o site está no ar. Se {codigo} ainda estiver jogando, use o botão "
+                  "\"Retirar minha participação\" na tela dele.")
+    except OSError:
+        pass
+    if input(f"Para confirmar, digite o código ({codigo}): ").strip().upper() != codigo:
+        print("Cancelado: nada foi apagado.")
+        return 1
+    apagados = retirada.retirar(codigo, destino_backup=destino)
+    print(f"Pronto: {len(apagados)} item(ns) apagado(s). O código {codigo} não será dado a mais ninguém.")
+    print("Rode as análises de novo (python executar_analises.py) para os gráficos não mostrarem mais essa pessoa.")
+    return 0
 
 
 def campos_do_termo_vazios(termo):
@@ -108,6 +143,8 @@ def main():
     if a.relatorio:
         relatorio.imprimir()
         return 0
+    if a.retirar:
+        return retirar_participante(a.retirar.strip().upper(), a.porta)
     pool = servidores_llm.PoolDeServidores()
     if a.preparar_gpus:
         return 0 if preparar_gpus.preparar(pool, copiar_modelo=a.copiar_modelo) else 1

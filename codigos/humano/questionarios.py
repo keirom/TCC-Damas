@@ -128,6 +128,18 @@ def liberar_id_participante(codigo) -> None:
         _RESERVADOS.discard(codigo)
 
 
+# Códigos de quem retirou a participação (só o código e a data, nenhum dado):
+# nunca são reaproveitados, para um pedido posterior não atingir outra pessoa.
+ARQUIVO_RETIRADOS = "retirados.txt"
+
+
+def codigos_retirados() -> set:
+    caminho = PASTA / ARQUIVO_RETIRADOS
+    if not caminho.exists():
+        return set()
+    return {linha.split()[0] for linha in caminho.read_text(encoding="utf-8").splitlines() if linha.strip()}
+
+
 def _primeiro_livre() -> str:
     PASTA.mkdir(parents=True, exist_ok=True)
     ocupados = set()
@@ -139,6 +151,7 @@ def _primeiro_livre() -> str:
     if pasta_series.exists():
         ocupados.update(p.stem for p in pasta_series.glob("*.json"))
     ocupados |= _RESERVADOS
+    ocupados |= codigos_retirados()
     n = 1
     while f"P{n:03d}" in ocupados:
         n += 1

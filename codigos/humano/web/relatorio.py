@@ -5,7 +5,7 @@ import json
 from collections import Counter
 
 from codigos import caminhos
-from codigos.humano import niveis
+from codigos.humano import niveis, questionarios
 from codigos.humano.memoria_serie import NOME_OPONENTE_HUMANO
 
 
@@ -99,6 +99,9 @@ def imprimir():
     print(f"   abandonadas no meio ............. {len(r['abandonadas'])}  {' '.join(r['abandonadas'])}")
     print(f"   interrompidas por falha da LLM .. {len(r['interrompidas'])}  {' '.join(r['interrompidas'])}")
     print(f"   saíram antes do 1º jogo ......... {len(r['sem_serie'])}  {' '.join(r['sem_serie'])}")
+    retirados = sorted(questionarios.codigos_retirados())
+    if retirados:
+        print(f"   retiraram a participação ........ {len(retirados)}  {' '.join(retirados)}  (dados apagados)")
     if r["sem_avaliacao"]:
         print(f"   completas SEM avaliação final ... {len(r['sem_avaliacao'])}  {' '.join(r['sem_avaliacao'])}")
 

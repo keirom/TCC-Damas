@@ -71,6 +71,24 @@ de CADA lance dos dois lados (`tempos_por_lance_segundos` no `*_dados.json`).
 As pastas `bateria_de_testes/humanos/`, `alucinacoes/humanos/` e
 `dados_processados/memoria/humanos/` ficam fora do git, como esta.
 
+## Retirada da participação
+
+* **Durante a sessão:** o botão "Retirar minha participação", no alto da tela
+  (do questionário até a tela final), pede confirmação e apaga NA HORA tudo da
+  pessoa: as linhas dela nos dois CSVs, `series/P###.json`, as pastas dos jogos
+  em `bateria_de_testes/humanos/`, `alucinacoes/humanos/`, a memória da série,
+  a análise por partida e as cópias no backup.
+* **Depois (pedido por e-mail, com o código):**
+  `python servidor_testes.py --retirar P009` mostra tudo o que vai apagar e só
+  apaga depois de você digitar o código de novo.
+* **O código retirado nunca é reaproveitado:** fica em `retirados.txt` (só o
+  código e a data, nenhum dado), para um pedido posterior não atingir outra
+  pessoa. O `--relatorio` mostra quantos retiraram.
+* Depois de uma retirada, rode as análises de novo: os gráficos e tabelas já
+  gerados ainda podem conter a pessoa até serem refeitos.
+* Fechar a página **não** é retirada: o jogo em andamento é descartado, mas o
+  questionário e os jogos já terminados ficam (como diz o termo).
+
 ## Como os questionários entram nos gráficos
 
 As Etapas 1-7 analisam **lances**. A Etapa 8 (`codigos/analise/analise_humanos.py`)

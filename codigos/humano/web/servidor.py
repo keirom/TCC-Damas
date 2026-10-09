@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from codigos.humano import controlador as mod_controlador
-from codigos.humano import questionarios, serie as mod_serie, termo
+from codigos.humano import questionarios, retirada, serie as mod_serie, termo
 from codigos.humano.textos import TEXTO_REGRAS
 from codigos.humano.web import energia
 
@@ -231,6 +231,8 @@ class Aplicacao:
         if tipo == "jogo_terminado":
             s.placar = d["placar"]
             return {"tipo": tipo, **d}
+        if tipo == "serie_encerrada" and s.etapa == "retirou":
+            return {"tipo": "retirou"}
         if tipo == "serie_encerrada":
             resumo, jogos = d["resumo"], d["jogos"]
             s.jogos = jogos
@@ -304,6 +306,43 @@ class Aplicacao:
         self._abandonar(s, "a pessoa saiu da página")
         return {"ok": True}
 
+    def retirar(self, dados):
+        """A pessoa retirou a participação: a série para e TUDO dela é apagado
+        (inclusive do backup); o código fica registrado e nunca é reaproveitado."""
+        s = self.sessao(dados.get("token"))
+        with s.trava:
+            if s.etapa == "retirou":
+                return {"ok": True}
+            pid, ctrl = s.id_participante, s.controlador
+            s.etapa = "retirou"
+            if ctrl is not None:
+                ctrl.retirado = True
+                if ctrl.thread is not None and ctrl.thread.is_alive():
+                    ctrl.abandonar()
+            self._liberar_servidor(s)
+        if pid is None:
+            return {"ok": True}
+        if ctrl is not None and ctrl.thread is not None:
+            ctrl.thread.join(45)
+            if ctrl.thread.is_alive():
+                ctrl.descartar_jogo_em_curso()
+        apagados = self._apagar_participante(pid, ctrl)
+        if ctrl is not None and ctrl.thread is not None and ctrl.thread.is_alive():
+            # Thread presa num lance da LLM: limpa de novo quando ela terminar.
+            def depois():
+                ctrl.thread.join(600)
+                self._apagar_participante(pid, ctrl)
+            threading.Thread(target=depois, daemon=True).start()
+        print(f"[WEB] {pid}: participação RETIRADA a pedido -- {len(apagados)} item(ns) apagado(s), inclusive do backup")
+        return {"ok": True}
+
+    def _apagar_participante(self, pid, ctrl):
+        extras = [r.sessao for r in ctrl.serie.registros] if ctrl is not None else []
+        if self.backup is None:
+            return retirada.retirar(pid, extras)
+        with self.backup._trava:          # o backup não pode estar copiando esses arquivos agora
+            return retirada.retirar(pid, extras, self.backup.destino.parent)
+
     def admin_estado(self, dados):
         if not hmac.compare_digest(str(dados.get("chave", "")).encode(), self.chave_admin.encode()):
             raise ErroHTTP(403, "chave de administrador incorreta")
@@ -342,7 +381,7 @@ class Aplicacao:
                     s.abandonada_em = time.time()
             elif s.etapa in ("antes", "instrucoes"):
                 self._liberar_servidor(s)
-            if s.etapa not in ("fim", "avaliacao", "recusou"):
+            if s.etapa not in ("fim", "avaliacao", "recusou", "retirou"):
                 s.etapa = "abandonada"
 
     def _zelador(self):
@@ -396,6 +435,7 @@ def criar_servidor(app, host="0.0.0.0", porta=8000):
         ("POST", "/api/continuar"): app.continuar,
         ("POST", "/api/depois"): app.depois,
         ("POST", "/api/sair"): app.sair,
+        ("POST", "/api/retirar"): app.retirar,
     }
 
     class Manipulador(BaseHTTPRequestHandler):

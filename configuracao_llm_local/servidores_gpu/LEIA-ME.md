@@ -150,6 +150,8 @@ perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 | Uma GPU sai do ar **no meio de uma série** | depois de 2 falhas de conexão seguidas (ou 1 resposta travada por mais de 60 s), a série passa para a outra GPU (ou o notebook) e continua; fica registrado em `trocas_de_servidor` |
 | Uma GPU sai do ar | o painel mostra; novos participantes vão para a outra GPU ou para o notebook |
 | Nenhuma GPU responde | no 1º lance sem resposta, o sistema joga um lance aleatório marcado `fallback_por_infra` (a análise o desconta); no 2º seguido, o jogo é anulado e a série termina com "problema técnico" (~40 s, ou ~3 min se a GPU travar), com os jogos já concluídos salvos |
+| A pessoa clica em "Retirar minha participação" | a série para e TUDO dela é apagado na hora, inclusive do backup; o código não é dado a mais ninguém |
+| Alguém pede depois, por e-mail, para retirar os dados | `python servidor_testes.py --retirar P009` (mostra o que vai apagar e pede para digitar o código) |
 | Alguém erra o código de acesso 10 vezes seguidas | aquele computador fica 10 min bloqueado (os outros continuam entrando) |
 | O notebook sai da tomada | aviso no terminal e no painel |
 | Todas as vagas ocupadas | o questionário avisa "aguarde um ou dois minutos" e a pessoa tenta de novo |
