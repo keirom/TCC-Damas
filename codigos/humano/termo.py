@@ -1,8 +1,9 @@
-# Preencha antes de aplicar os testes.
-PESQUISADOR = "[Seu nome]"
-ORIENTADOR = "[Nome do(a) orientador(a)]"
-INSTITUICAO = "[Curso] — [Universidade]"
-CONTATO = "[seu e-mail]"
+
+PESQUISADOR = "Tobias Agnaldo Ferraz"
+ORIENTADOR = "Professora Gilda e Professor Alexandre Magno"
+INSTITUICAO = "Engenharia da Computação — UFOP"
+CONTATO = "tagnaldof@gmail.com"
+DURACAO = "15 a 30 minutos"
 
 TITULO = "Termo de consentimento"
 
@@ -14,7 +15,7 @@ TEXTO = [
     ("titulo", "O que você vai fazer\n"),
     ("normal", "Responder 3 perguntas de múltipla escolha, jogar uma série melhor-de-5 de "
                "damas contra a IA no computador e, no fim, responder outro questionário "
-               "curto sobre as jogadas dela. Leva cerca de 40 a 60 minutos.\n\n"),
+               f"curto sobre as jogadas dela. Leva cerca de {DURACAO}.\n\n"),
     ("titulo", "O que é registrado\n"),
     ("normal", "Suas respostas e os lances das partidas, identificados apenas por um "
                "código (ex.: P001). Não pedimos nome, matrícula, e-mail nem qualquer dado "

@@ -66,6 +66,7 @@ class Aplicacao:
     def __init__(self, pool, codigo_acesso, chave_admin, backup=None):
         self.pool = pool
         self.backup = backup
+        self.links = []           # endereços do site, um por placa de rede (preenchido ao subir)
         self.codigo_acesso = codigo_acesso
         self.chave_admin = chave_admin
         self.sessoes = {}
@@ -296,6 +297,7 @@ class Aplicacao:
         return {"servidores": self.pool.estado(), "sessoes": sessoes,
                 "capacidade_livre": self.pool.capacidade_livre(),
                 "backup": self.backup.estado() if self.backup else None,
+                "links": self.links,
                 "energia": {"na_tomada": energia.na_tomada(), "bateria": energia.bateria_pct()}}
 
     def encerrar_tudo(self, espera=20):

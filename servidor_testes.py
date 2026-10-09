@@ -2,7 +2,6 @@
 import argparse
 import os
 import secrets
-import socket
 import sys
 import tempfile
 import threading
@@ -18,6 +17,7 @@ navegador. Passo a passo em configuracao_llm_local/servidores_gpu/LEIA-ME.md.
     python servidor_testes.py --tuneis         # idem, abrindo os túneis SSH para as GPUs
     python servidor_testes.py --tuneis --backup E:/TCC   # idem, copiando os dados a cada série
     python servidor_testes.py --relatorio      # como está a coleta (balanceamento, abandonos, GPUs)
+    python servidor_testes.py --historico sorteado   # outro modo de nível de histórico (padrão: progressivo)
     python servidor_testes.py --tuneis --verificar       # só confere as GPUs
     python servidor_testes.py --tuneis --teste-carga 8   # 8 jogadores simulados
     python servidor_testes.py --modo-teste     # ensaio: grava numa pasta temporária
@@ -40,25 +40,48 @@ def argumentos():
     p.add_argument("--backup", metavar="PASTA",
                    help="copia os dados dos participantes para PASTA a cada série (ou TCC_PASTA_BACKUP no .env)")
     p.add_argument("--relatorio", action="store_true", help="resume a coleta com pessoas e sai")
+    p.add_argument("--historico", choices=["progressivo", "sorteado", "pelo_dominio"],
+                   help="como o nível de histórico da LLM é escolhido (padrão: progressivo, ou TCC_MODO_HISTORICO no .env)")
     return p.parse_args()
 
 
-def ips_locais():
-    """O IP da placa que sai para a rede vem primeiro; os demais (placas virtuais etc.) depois."""
-    principal = []
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("10.255.255.255", 1))
-        principal = [s.getsockname()[0]]
-        s.close()
-    except OSError:
-        pass
-    outros = set()
-    try:
-        outros.update(i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
-    except OSError:
-        pass
-    return [ip for ip in principal + sorted(outros - set(principal)) if not ip.startswith("127.")]
+def campos_do_termo_vazios(termo):
+    return [nome for nome in ("PESQUISADOR", "ORIENTADOR", "INSTITUICAO", "CONTATO")
+            if "[" in str(getattr(termo, nome, "[") or "[")]
+
+
+def imprimir_enderecos(rede, porta, codigo):
+    """Um endereço por placa de rede, com o nome da rede e o aviso de firewall:
+    com cabo e Wi-Fi ao mesmo tempo, os PCs usam o da rede em que ESTÃO."""
+    placas = [p for p in rede.placas() if not p["virtual"]]
+    liberados = rede.perfis_liberados_no_firewall()
+    print("   Nos PCs do laboratório (use o endereço da rede em que os PCs estão):")
+    if not placas:
+        print(f"     http://<IP-do-notebook>:{porta}/?c={codigo}")
+    bloqueados = set()
+    links = []
+    for p in placas:
+        bloqueado = bool(liberados is not None and p["perfil"] and p["perfil"] not in liberados)
+        if bloqueado:
+            bloqueados.add(p["perfil"])
+        url = f"http://{p['ip']}:{porta}/?c={codigo}"
+        links.append({"url": url, "placa": p["nome"], "rede": p["rede"], "bloqueado": bloqueado})
+        print(f"     {url}   ({p['nome']}, rede \"{p['rede']}\", perfil {rede.rotulo_perfil(p['perfil'])})"
+              + ("   << BLOQUEADO pelo firewall (veja abaixo)" if bloqueado else ""))
+    for perfil in sorted(bloqueados):
+        print(f"   !! O firewall só libera o site em rede "
+              f"{', '.join(rede.rotulo_perfil(x) for x in sorted(liberados)) or 'nenhuma'}; esta está como "
+              f"{rede.rotulo_perfil(perfil)}. Os PCs não vão abrir o site. Resolva de um destes jeitos:")
+        print("      a) Configurações > Rede e Internet > (Ethernet ou Wi-Fi) > Tipo de perfil de rede: Privada; ou")
+        print(f"      b) no PowerShell como administrador: {rede.comando_regra(perfil, porta)}")
+    return links
+
+
+def link_da_sala(links):
+    """O endereço para passar aos participantes: o primeiro que o firewall
+    libera (o cabo vem antes do Wi-Fi)."""
+    livres = [l for l in links if not l["bloqueado"]]
+    return (livres or links or [None])[0]
 
 
 def main():
@@ -72,8 +95,15 @@ def main():
     from dotenv import load_dotenv
     load_dotenv(RAIZ / ".env")
     from codigos.humano import controlador as mod_controlador
+    from codigos.humano import niveis, termo
     from codigos.humano.web import backup as mod_backup
-    from codigos.humano.web import energia, ferramentas, preparar_gpus, relatorio, servidor, servidores_llm, tuneis
+    from codigos.humano.web import energia, ferramentas, preparar_gpus, rede, relatorio, servidor, servidores_llm, tuneis
+
+    modo = a.historico or os.environ.get("TCC_MODO_HISTORICO") or niveis.MODO_NIVEL_HISTORICO
+    if modo not in niveis.MODOS:
+        print(f"[ERRO] TCC_MODO_HISTORICO={modo!r} não existe; use {', '.join(niveis.MODOS)}.")
+        return 1
+    niveis.MODO_NIVEL_HISTORICO = modo
 
     if a.relatorio:
         relatorio.imprimir()
@@ -93,8 +123,15 @@ def main():
         if a.teste_carga:
             return 0 if ferramentas.teste_carga(pool, a.teste_carga) else 1
 
+        vazios = campos_do_termo_vazios(termo)
+        if vazios and not a.modo_teste:
+            print(f"[ERRO] O termo de consentimento ainda tem campos de exemplo ({', '.join(vazios)}). "
+                  "Preencha o topo de codigos/humano/termo.py antes dos testes válidos "
+                  "(para ensaiar, use --modo-teste).")
+            return 1
         mod_controlador.limpar_partidas_incompletas()
-        destino_backup = a.backup or os.environ.get("TCC_PASTA_BACKUP")
+        # No ensaio, o backup do .env (o dos dados reais) fica desligado: só com --backup explícito.
+        destino_backup = a.backup or (None if a.modo_teste else os.environ.get("TCC_PASTA_BACKUP"))
         copia = mod_backup.Backup(destino_backup) if destino_backup else None
         if copia is not None:
             n = copia.agora()
@@ -115,16 +152,29 @@ def main():
 
         print("\n" + "=" * 72)
         print(" Site dos testes com pessoas NO AR" + ("   [MODO TESTE]" if a.modo_teste else ""))
-        ips = ips_locais() or ["<IP-do-notebook>"]
-        print(f"   Nos PCs do laboratório:  http://{ips[0]}:{a.porta}/?c={codigo}")
-        if len(ips) > 1:
-            print(f"   (outras placas de rede deste notebook: {', '.join(ips[1:])} -- use a da rede da faculdade)")
+        links = imprimir_enderecos(rede, a.porta, codigo)
+        sala = link_da_sala(links)
+        app.links = links
         print(f"   (ou só o endereço, e digitar o código de acesso: {codigo})")
         print(f"   Painel do pesquisador:   http://localhost:{a.porta}/admin?chave={chave}")
         print(" GPUs:")
         for s in pool.servidores:
-            situacao = "pronta" if s.online and s.modelo_ok else (s.erro or "fora do ar")
-            print(f"   - {s.nome:10s} {situacao}  (até {s.max_jogadores} jogador(es){', reserva' if s.reserva else ''})")
+            pronta = s.online and s.modelo_ok
+            situacao = "pronta" if pronta else (s.erro or "fora do ar")
+            print(f"   - {s.nome:10s} {situacao}  (até {s.max_jogadores} jogador(es){', reserva' if s.reserva else ''})"
+                  + (f"  ->  sala: {sala['url']}" if pronta and not s.reserva and sala else ""))
+        principais = [s for s in pool.servidores if not s.reserva]
+        if principais and not any(s.online and s.modelo_ok for s in principais):
+            reserva = any(s.reserva and s.online and s.modelo_ok for s in pool.servidores)
+            print("   !! Nenhuma GPU alcançável por esta rede: " + ("só o notebook joga (1 pessoa por vez, mais lento)."
+                                                                   if reserva else "NINGUÉM consegue jogar agora."))
+            print("      Se estiver na rede institucional (ela não alcança os servidores), ligue também o Wi-Fi")
+            print("      rede que alcança as GPUs: o caminho até as GPUs passa sozinho por ele, e os PCs continuam usando o cabo.")
+        print(f" Nível de histórico da LLM: {niveis.MODO_NIVEL_HISTORICO}"
+              + ("  (baixo -> baixo/médio/avançado; médio -> médio/avançado; avançado -> avançado)"
+                 if niveis.MODO_NIVEL_HISTORICO == niveis.PROGRESSIVO else ""))
+        if vazios:
+            print(f" (MODO TESTE) o termo ainda tem campos de exemplo: {', '.join(vazios)}")
         if copia is None:
             print(" BACKUP DESLIGADO: os dados ficam só neste notebook (use --backup <pasta>).")
         else:
@@ -133,7 +183,13 @@ def main():
             print(" " + energia.AVISO_BATERIA.format(pct=energia.bateria_pct()))
         print(" O notebook não suspende sozinho com o site no ar, mas NÃO feche a tampa.")
         print(" Ctrl+C encerra (as séries em andamento são descartadas).")
-        print("=" * 72 + "\n")
+        print("=" * 72)
+        if sala:
+            print(f" LINK PARA A SALA:  {sala['url']}")
+            print(f" (código de acesso: {codigo}; rede \"{sala['rede']}\"; também no painel do pesquisador)"
+                  + ("\n !! esse endereço ainda está BLOQUEADO pelo firewall -- veja o aviso acima" if sala["bloqueado"] else ""))
+            print("=" * 72)
+        print()
         try:
             http.serve_forever(poll_interval=0.5)
         except KeyboardInterrupt:

@@ -55,9 +55,12 @@ incluindo o template de *tool calling*.
 ```
 python servidor_testes.py --tuneis --verificar
 ```
-Tem que terminar em **"TUDO CERTO"**. A verificação compara o digest do modelo,
-os parâmetros (`num_ctx`, `temperature`, `top_p`, `repeat_penalty`) e a versão
-do Ollama com o notebook, e cronometra um lance em cada GPU.
+Tem que terminar em **"TUDO CERTO"**. A verificação compara com o notebook os
+PESOS (hash do arquivo do modelo), o template, o prompt de sistema, os
+parâmetros (`num_ctx`, `temperature`, `top_p`, `repeat_penalty`) e a versão do
+Ollama, e cronometra um lance em cada GPU. (O "digest" que o `ollama list`
+mostra pode sair diferente mesmo com tudo isso igual: ele muda só com a ordem
+das linhas `PARAMETER`.)
 
 **1.6 Teste de carga** (8 jogadores simulados pensando 4-12 s por lance):
 ```
@@ -83,6 +86,24 @@ sujar os dados reais.
 ---
 
 ## 2. No dia dos testes
+
+**Antes do primeiro dia válido:** preencha o topo de `codigos/humano/termo.py`
+(nome, orientação, instituição, contato e duração). Sem isso o site só sobe em
+`--modo-teste`.
+
+**Rede da faculdade (descoberto no piloto de 06/10):**
+
+| Rede do notebook | Os PCs abrem o site? | O notebook alcança as GPUs? |
+|---|---|---|
+| Wi-Fi que alcança as GPUs | sim, quem também estiver nessa rede | sim |
+| Wi-Fi rede institucional | — | **não** (esta rede não alcança as GPUs) |
+| Cabo da rede institucional (laboratório) | sim, se o perfil da rede for Privada | a confirmar no dia |
+
+Se, no cabo, o terminal avisar "Nenhuma GPU alcançável", **ligue também o
+Wi-Fi que alcança as GPUs**: os PCs continuam entrando pelo cabo, e o caminho até as GPUs
+(<faixa dos servidores>) passa sozinho pelo Wi-Fi, que está na mesma faixa delas. Se o
+terminal marcar o endereço do cabo como "BLOQUEADO pelo firewall", troque o
+perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 
 1. Notebook **na tomada** (na bateria a GPU dele fica ~4x mais lenta), na rede
    da faculdade, com o Ollama aberto e com um pen drive (ou pasta do OneDrive)

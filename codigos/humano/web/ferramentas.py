@@ -28,6 +28,16 @@ def _parametros_servidor(servidor, modelo):
     return {p[0]: p[1].strip().strip('"') for p in (l.split(None, 1) for l in linhas) if len(p) == 2}
 
 
+def _assinatura(servidor, modelo):
+    """O que define o comportamento do modelo: os PESOS (hash do arquivo GGUF),
+    o template, o prompt de sistema e os valores dos parâmetros. O "digest" do
+    Ollama não serve para isso: muda só com a ordem das linhas PARAMETER."""
+    info = _get_json(servidor.raiz + "/api/show", timeout=10, corpo={"model": modelo})
+    pesos = re.search(r"sha256[-:]([0-9a-f]{64})", info.get("modelfile") or "")
+    return {"pesos": pesos.group(1) if pesos else "", "template": info.get("template") or "",
+            "system": info.get("system") or "", "parametros": _parametros_servidor(servidor, modelo)}
+
+
 def _agente(servidor, postura, memoria=None):
     a = LLMAdversarialAgent(provider_key=PROVEDOR, cor=PRETO, api_key=["ollama"], postura=postura,
                             nome_oponente=None, base_url=servidor.url)
@@ -41,8 +51,14 @@ def verificar(pool):
     esperados = _parametros_modelfile()
     local = next((s for s in pool.servidores if s.nome == "notebook"), None)
     pool.checar_todos()
-    referencia = local.digest if local and local.modelo_ok else ""
-    print(f"\nModelo: {modelo}   digest de referência (notebook): {referencia[:12] or 'notebook sem Ollama aberto'}")
+    referencia = None
+    if local and local.modelo_ok:
+        try:
+            referencia = _assinatura(local, modelo)
+        except Exception as e:
+            print(f"   não consegui ler o modelo do notebook: {e}")
+    print(f"\nModelo: {modelo}   pesos de referência (notebook): "
+          f"{referencia['pesos'][:12] if referencia else 'notebook sem Ollama aberto'}")
     print(f"Parâmetros esperados (Modelfile): {esperados}\n")
     tudo_ok = True
     for s in pool.servidores:
@@ -57,10 +73,17 @@ def verificar(pool):
             print(f"   SEM O MODELO {modelo}: rode preparar_servidor.sh nessa máquina")
             tudo_ok = False
             continue
-        igual = not referencia or s.digest == referencia
-        print(f"   digest {s.digest[:12]}  " + ("(igual ao notebook)" if referencia and igual else
-                                               "(sem referência)" if not referencia else "DIFERENTE DO NOTEBOOK"))
-        tudo_ok = tudo_ok and igual
+        if referencia is not None and s is not local:
+            try:
+                a = _assinatura(s, modelo)
+                difs = [nome for chave, nome in (("pesos", "PESOS"), ("template", "TEMPLATE"), ("system", "SYSTEM"),
+                                                 ("parametros", "PARÂMETROS")) if a[chave] != referencia[chave]]
+                print(f"   pesos {a['pesos'][:12]}: " + ("pesos, template, system e parâmetros IGUAIS ao notebook"
+                                                         if not difs else f"DIFERENTE DO NOTEBOOK em {', '.join(difs)}"))
+                tudo_ok = tudo_ok and not difs
+            except Exception as e:
+                print(f"   não consegui comparar com o notebook: {e}")
+                tudo_ok = False
         try:
             params = _parametros_servidor(s, modelo)
             difs = {k: (params.get(k), v) for k, v in esperados.items() if params.get(k) != v}

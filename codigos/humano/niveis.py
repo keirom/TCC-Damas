@@ -63,21 +63,36 @@ def label(nivel: str) -> str:
 
 # Como o nível de HISTÓRICO de cada participante é escolhido.
 #   PELO_DOMINIO -- igual ao domínio em damas declarado (desenho original);
-#   SORTEADO     -- sorteio balanceado DENTRO de cada domínio: entre as pessoas
-#                   de mesmo domínio, cada nível sai o mesmo número de vezes.
+#   SORTEADO     -- sorteio balanceado DENTRO de cada domínio, entre os 3 níveis;
+#   PROGRESSIVO  -- sorteio balanceado, mas só do domínio da pessoa PARA CIMA:
+#                   baixo -> baixo, médio ou avançado; médio -> médio ou
+#                   avançado; avançado -> só avançado. Quem joga bem não pega
+#                   uma LLM "do zero" (o jogo ficava fácil e chato).
 # Com PELO_DOMINIO, habilidade da pessoa e histórico da LLM andam juntos e não
-# dá para separar o efeito de um do do outro; com SORTEADO dá.
+# dá para separar o efeito de um do do outro; SORTEADO separa por completo e
+# PROGRESSIVO separa dentro dos domínios baixo e médio.
 PELO_DOMINIO = "pelo_dominio"
 SORTEADO = "sorteado"
-MODO_NIVEL_HISTORICO = SORTEADO
+PROGRESSIVO = "progressivo"
+MODOS = (PROGRESSIVO, SORTEADO, PELO_DOMINIO)
+MODO_NIVEL_HISTORICO = PROGRESSIVO
+
+
+def niveis_permitidos(dominio, modo=None):
+    """Níveis de histórico que uma pessoa deste domínio pode receber."""
+    modo = modo or MODO_NIVEL_HISTORICO
+    if modo == PELO_DOMINIO:
+        return [dominio]
+    if modo == PROGRESSIVO and dominio in ORDEM_NIVEIS:
+        return list(ORDEM_NIVEIS[ORDEM_NIVEIS.index(dominio):])
+    return list(ORDEM_NIVEIS)
 
 
 def escolher_nivel_historico(dominio, ja_aplicados, rng=None):
     """`ja_aplicados`: lista de (domínio, nível de histórico) dos participantes
-    anteriores. Devolve o nível de histórico deste participante."""
-    if MODO_NIVEL_HISTORICO == PELO_DOMINIO:
-        return dominio
-    contagem = {nivel: 0 for nivel in ORDEM_NIVEIS}
+    anteriores. Entre os níveis permitidos, sai o menos usado até agora pelas
+    pessoas do mesmo domínio (empate: sorteio)."""
+    contagem = {nivel: 0 for nivel in niveis_permitidos(dominio)}
     for dom, nivel in ja_aplicados:
         if dom == dominio and nivel in contagem:
             contagem[nivel] += 1

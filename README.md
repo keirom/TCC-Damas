@@ -662,23 +662,29 @@ coluna `consentimento` de `participantes/questionario_antes.csv`.
 **Antes de aplicar, preencha nome, orientador(a), instituição e contato no
 topo de `codigos/humano/termo.py`.**
 
-### Nível de histórico da LLM: sorteado, não igual ao domínio
+### Nível de histórico da LLM: progressivo
 
 O resumo da PARTIDA em andamento (lance a lance) é igual para todos: é ele
 que faz a LLM "aprender durante o jogo". O que varia é a **memória entre
 jogos** (`codigos/humano/niveis.py`), em três níveis.
 
-**Como o nível é escolhido** (`MODO_NIVEL_HISTORICO` em `niveis.py`):
+**Como o nível é escolhido** (`MODO_NIVEL_HISTORICO` em `niveis.py`; no site,
+`python servidor_testes.py --historico <modo>` ou `TCC_MODO_HISTORICO` no `.env`):
 
-* `SORTEADO` (**padrão desde 30/09**) — sorteio balanceado *dentro de cada
-  domínio em damas*: entre as pessoas de mesmo domínio, cada nível de
-  histórico sai o mesmo número de vezes. A pessoa não é avisada do nível.
+* `PROGRESSIVO` (**padrão desde 09/10**) — sorteio balanceado só do domínio
+  da pessoa PARA CIMA: baixo → baixo, médio ou avançado; médio → médio ou
+  avançado; avançado → só avançado. Motivo: no piloto, uma pessoa que joga
+  bem pegou a LLM "do zero" e o jogo ficou fácil e chato.
+* `SORTEADO` (padrão de 30/09 a 09/10) — sorteio balanceado entre os 3
+  níveis, para qualquer domínio.
 * `PELO_DOMINIO` — o desenho original (histórico = domínio declarado).
 
-Por que sortear: com `PELO_DOMINIO`, a pessoa mais habilidosa é sempre a que
-enfrenta a LLM com mais histórico, e se a LLM for melhor (ou pior) contra ela
-não dá para saber se foi pela habilidade da pessoa ou pelo histórico. Com o
-sorteio, a Etapa 8 mostra os dois efeitos em painéis separados. O domínio
+Em todos, dentro de cada domínio sai sempre o nível permitido menos usado até
+ali, e a pessoa não é avisada do nível. Com `PELO_DOMINIO`, a pessoa mais
+habilidosa é sempre a que enfrenta a LLM com mais histórico, e não dá para
+separar o efeito da habilidade do efeito do histórico; o `SORTEADO` separa por
+completo; o `PROGRESSIVO` separa dentro dos domínios baixo e médio (compare
+históricos pelo mapa domínio × histórico da Etapa 8, não pelo total). O domínio
 declarado vai em `dominio_damas`; o nível aplicado, em
 `nivel_historico_aplicado`; o modo usado, em `modo_nivel_historico`.
 (O pedido original do TCC era o acoplamento -- confirme com a orientação qual

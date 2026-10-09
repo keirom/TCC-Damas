@@ -185,9 +185,16 @@ def grafico_perfil(antes, series, rel, rotulo):
         grade = pd.crosstab(antes["dominio_damas"], antes["nivel_historico_aplicado"]).reindex(
             index=NIVEIS, columns=NIVEIS, fill_value=0)
         sns.heatmap(grade, annot=True, fmt="d", cmap="Purples", cbar=False, linewidths=0.5, ax=ax)
+        modos = sorted(set(antes.get("modo_nivel_historico", pd.Series(dtype=str)).dropna()))
+        if niveis.PROGRESSIVO in modos:
+            # Combinações que o modo progressivo nunca sorteia (histórico abaixo do domínio).
+            for i, dom in enumerate(NIVEIS):
+                for j, nv in enumerate(NIVEIS):
+                    if nv not in niveis.niveis_permitidos(dom, niveis.PROGRESSIVO):
+                        ax.add_patch(plt.Rectangle((j, i), 1, 1, color="#eeeeee", hatch="//", ec="white"))
         ax.set_xticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
         ax.set_yticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
-        ax.set_xlabel("histórico que a LLM recebeu (sorteado)")
+        ax.set_xlabel(f"histórico que a LLM recebeu ({' / '.join(modos) or 'modo não registrado'})")
         ax.set_ylabel("domínio em damas")
         ax.set_title("Balanceamento: domínio × histórico", fontsize=10.5)
     else:
@@ -266,6 +273,8 @@ def grafico_desfecho(jogos, rel, rotulo):
     if jogos.empty:
         return
     rel.add(GRUPO, "QUEM GANHA (cada jogo da série conta uma vez)")
+    rel.add(GRUPO, "  Atenção: no modo progressivo, histórico e domínio andam juntos (quem é avançado só")
+    rel.add(GRUPO, "  recebe histórico avançado). Compare históricos DENTRO de um domínio: mapa domínio × histórico.")
     fig, axes = plt.subplots(2, 2, figsize=(17, 9.5))
     nd, nh = _niveis_presentes(jogos["dominio"]), _niveis_presentes(jogos["historico"])
     _barras_resultado(axes[0, 0], jogos, "dominio", nd, [_rot_nivel(n) for n in nd],

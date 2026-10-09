@@ -23,6 +23,22 @@ async function atualizar() {
     const ativos = d.sessoes.filter((s) => ["jogo", "instrucoes", "antes", "termo"].includes(s.etapa)).length;
     document.getElementById("resumo").textContent =
       `${ativos} participante(s) em andamento  |  vagas livres nas GPUs: ${d.capacidade_livre}`;
+    const caixaLink = document.getElementById("link-sala");
+    const livres = (d.links || []).filter((l) => !l.bloqueado);
+    const principal = livres[0] || (d.links || [])[0];
+    caixaLink.replaceChildren();
+    if (principal) {
+      const codigo = document.createElement("code");
+      codigo.textContent = principal.url;
+      caixaLink.append("Link para a sala: ", codigo);
+      if (principal.bloqueado) caixaLink.append(" ", marca(false, "(bloqueado pelo firewall)"));
+      for (const l of d.links.filter((x) => x !== principal)) {
+        const s = document.createElement("div");
+        s.className = "outro";
+        s.textContent = `outra rede (${l.placa}, "${l.rede}"): ${l.url}` + (l.bloqueado ? " (bloqueado)" : "");
+        caixaLink.append(s);
+      }
+    }
     const alertas = [];
     if (d.energia && d.energia.na_tomada === false)
       alertas.push(marca(false, `Notebook NA BATERIA (${d.energia.bateria}%): ligue na tomada.`));

@@ -77,7 +77,7 @@ class PoolDeServidores:
         self.arquivo = Path(arquivo)
         self.trava = threading.Lock()
         if self.arquivo.exists():
-            config = json.loads(self.arquivo.read_text(encoding="utf-8"))
+            config = json.loads(self.arquivo.read_text(encoding="utf-8-sig"))
             itens = config.get("servidores", [])
         else:
             itens = []
