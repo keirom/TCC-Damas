@@ -26,7 +26,6 @@ TCC2_Damas_LLM/
 ├── executar_bateria.py      ← roda as partidas (menu interativo)
 ├── jogar_humano.py          ← uma PESSOA contra a LLM local (melhor de 5)
 ├── servidor_testes.py       ← o mesmo jogo pelo navegador, para vários PCs (GPUs do laboratório)
-├── completar_bateria.py     ← completa uma bateria até N partidas por postura
 ├── executar_analises.py     ← roda as 8 etapas de análise em ordem
 │
 ├── codigos/                 ← TODO o código-fonte

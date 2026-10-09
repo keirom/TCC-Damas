@@ -3,7 +3,7 @@ PESQUISADOR = "Tobias Agnaldo Ferraz"
 ORIENTADOR = "Professora Gilda e Professor Alexandre Magno"
 INSTITUICAO = "Engenharia da Computação — UFOP"
 CONTATO = "tagnaldof@gmail.com"
-DURACAO = "15 a 30 minutos"
+DURACAO = "10 a 15 minutos"
 
 TITULO = "Termo de consentimento"
 
