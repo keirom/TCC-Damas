@@ -15,6 +15,7 @@ from codigos.engine.constants import BRANCO, PRETO
 from codigos.ai.llm_ai import LLMAdversarialAgent, BateriaInterrompida
 from codigos.ai import llm_providers, posturas
 from codigos.metrics.logger import TCCLogger
+from codigos.simulacao import protocolo as mod_protocolo
 
 from codigos.ai.classical_ai import (
     GreedyMaterialAgent,
@@ -133,6 +134,21 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
 
         agente_p = agente_pretas()
         agente_b = agente_brancas()
+        # Contra algoritmo, nenhuma partida começa fora do protocolo do TCC 2
+        # (contra pessoas só se registra, para não derrubar uma série no meio).
+        protocolo_inicial = mod_protocolo.descrever(agente_p, agente_b, max_rodadas)
+        erros_protocolo = mod_protocolo.divergencias(protocolo_inicial) if "oponente" in protocolo_inicial else []
+        if erros_protocolo:
+            print("=" * 70)
+            print("BATERIA NÃO INICIADA: configuração fora do protocolo padrão do TCC 2.")
+            for erro in erros_protocolo:
+                print(f"  - {erro}")
+            print("Corrija a configuração (ver codigos/simulacao/protocolo.py) e rode de novo.")
+            print("=" * 70)
+            resultados.append({"partida_id": partida_id, "interrompida": True,
+                               "motivo_da_interrupcao": "protocolo", "vencedor": None,
+                               "vencedor_str": None, "total_jogadas": 0, "logger": logger})
+            break
         if ao_iniciar_partida is not None:
             ao_iniciar_partida(gc, agente_p, agente_b, logger, partida_id)
 
@@ -202,6 +218,13 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
                 lance_num += 1
         except BateriaInterrompida as e:
             interrupcao = e
+
+        protocolo_final = mod_protocolo.descrever(agente_p, agente_b, max_rodadas)
+        if interrupcao is None and "oponente" in protocolo_final:
+            erros_protocolo = mod_protocolo.divergencias(protocolo_final)
+            if erros_protocolo:
+                interrupcao = BateriaInterrompida(
+                    "a partida saiu do protocolo padrão: " + "; ".join(erros_protocolo))
 
         if interrupcao is not None:
             restantes = partidas_por_confronto - partida_id
@@ -283,6 +306,7 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
             alucinacoes_detalhadas_pretas=agente_p.alucinacoes_detalhadas if isinstance(agente_p, LLMAdversarialAgent) else None,
             alucinacoes_detalhadas_brancas=agente_b.alucinacoes_detalhadas if isinstance(agente_b, LLMAdversarialAgent) else None,
             quem_comecou=quem_comecou,
+            protocolo=protocolo_final,
         )
         resultados.append({
             "partida_id": partida_id, "interrompida": False,

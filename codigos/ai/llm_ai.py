@@ -405,6 +405,8 @@ class LLMAdversarialAgent:
         if self._enviar_amostragem:
             parametros["temperature"] = self.TEMPERATURA
             parametros["top_p"] = self.TOP_P
+        if self.provider_cfg.get("extra_body"):
+            parametros["extra_body"] = self.provider_cfg["extra_body"]
         try:
             return self.client.chat.completions.create(**parametros)
         except Exception as e:

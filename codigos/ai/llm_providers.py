@@ -27,6 +27,17 @@ PROVEDORES_LLM = {
         # (ver MODO_PROMPT e MAX_FALLBACKS_SEGUIDOS em llm_ai.py). Com o prompt
         # autocontido o modelo local não produz mais sequências de fallback.
     },
+    "qwen36_local": {
+        # Qwen 3.6 35B-A3B (MoE, 3B ativos) no Ollama da gpu2, porta 11510
+        # (ver configuracao_llm_local/servidores_gpu/rodada_qwen36.sh). Mesmos
+        # parâmetros do Qwen Local em Modelfile.qwen36-local; o "pensar" fica
+        # desligado para responder como os outros braços, direto na ferramenta.
+        "label": "Qwen 3.6 Local",
+        "base_url": "http://localhost:11510/v1",
+        "api_key_env": "QWEN_LOCAL_API_KEYS",
+        "modelo_padrao": "tcc-qwen36-local",
+        "extra_body": {"reasoning_effort": "none"},
+    },
 }
 
 

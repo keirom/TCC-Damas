@@ -207,7 +207,7 @@ class TCCLogger:
                         fallbacks_pretas=0, fallbacks_brancas=0,
                         alucinacoes_detalhadas_pretas=None,
                         alucinacoes_detalhadas_brancas=None,
-                        quem_comecou="N/A"):
+                        quem_comecou="N/A", protocolo=None):
         """Processa médias, totais e picos máximos de tempo com rigor de 4 casas decimais."""
         tempos_pretas_sem_retry = [t for t in (tempos_pretas_sem_retry or []) if t is not None]
         justificativas_pretas = justificativas_pretas or []
@@ -323,6 +323,7 @@ class TCCLogger:
             "justificativas_brancas": justificativas_brancas,
             "tentativas_justificativa_pretas": tentativas_justificativa_pretas,
             "tentativas_justificativa_brancas": tentativas_justificativa_brancas,
+            "protocolo": protocolo,
         }
         json_path = os.path.join(self.session_dir, f"partida_{nome_confronto}_{id_partida}_dados.json")
         with open(json_path, 'w', encoding='utf-8') as f:

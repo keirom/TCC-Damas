@@ -26,6 +26,7 @@ TCC2_Damas_LLM/
 ├── executar_bateria.py      ← roda as partidas (menu interativo)
 ├── jogar_humano.py          ← uma PESSOA contra a LLM local (melhor de 5)
 ├── servidor_testes.py       ← o mesmo jogo pelo navegador, para vários PCs (GPUs do laboratório)
+├── completar_bateria.py     ← completa uma bateria até N partidas por postura (usado na rodada do Qwen 3.6 na gpu2)
 ├── executar_analises.py     ← roda as 8 etapas de análise em ordem
 │
 ├── codigos/                 ← TODO o código-fonte
@@ -1007,6 +1008,28 @@ não entram nessa conta.) Lances de **fallback aleatório** vêm marcados
 (`Veio_De_Fallback`): não foram escolha do modelo.
 
 ---
+
+## Protocolo padrão das baterias (`codigos/simulacao/protocolo.py`)
+
+Toda partida contra algoritmo segue um protocolo só: prompt em `turno_unico`,
+`temperature` 0,7 e `top_p` 0,9 aceitos pelo provedor, limite de 120 lances,
+Minimax P3, Alpha-Beta P5, MCTS com 60 iterações e Q-Learning congelado (304
+episódios). O simulador confere isso antes de cada partida e não começa a
+bateria se algo divergir; se o provedor recusar a amostragem no meio, a
+partida é descartada. Cada `*_dados.json` grava o protocolo usado (chave
+`protocolo`).
+
+Para conferir o que já está em disco (sessões anteriores ao turno único, ao
+Q-Learning congelado, memórias herdadas delas e o protocolo gravado):
+
+```bash
+python -m codigos.simulacao.protocolo
+```
+
+Rode antes de cada análise; a saída esperada é `Tudo no mesmo protocolo.`
+As partidas do Gemini fora do padrão estão em
+`TCC II/arquivo_testes/gemini_modo_conversa_2026-09/` e são refeitas por
+`bash configuracao_llm_local/refazer_gemini.sh`.
 
 ## Avisos para a análise dos resultados
 
