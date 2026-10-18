@@ -56,6 +56,7 @@ def saida(nome, **kwargs):
 
 from codigos.analise import impacto_jogadas as imp  # noqa: E402
 from codigos.analise import graficos_impacto as gimp  # noqa: E402
+from codigos.analise import descricao as desc
 caminho_csv = saida('taxonomia_por_lance.csv')
 
 df = pd.read_csv(caminho_csv)
@@ -224,7 +225,7 @@ for (jogador, oponente), contador in sorted(transicoes_por_grupo.items()):
 
     plt.tight_layout()
     caminho_heatmap = saida(nome_heatmap, **pasta)
-    plt.savefig(caminho_heatmap, dpi=300)
+    desc.salvar(plt.gcf(), caminho_heatmap, dpi=300)
     plt.close()
 
     print(f'[OK] {titulo}')

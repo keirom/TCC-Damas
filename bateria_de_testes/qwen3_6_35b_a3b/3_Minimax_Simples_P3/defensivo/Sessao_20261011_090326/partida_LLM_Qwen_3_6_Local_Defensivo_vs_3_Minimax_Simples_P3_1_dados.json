@@ -1,0 +1,302 @@
+{
+    "id_partida": 1,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_3_Minimax_Simples_P3",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "3_Minimax_Simples_P3",
+    "algoritmo_oponente": "3_Minimax_Simples_P3",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_3_Minimax_Simples_P3",
+    "total_jogadas": 32,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.3132,
+            "medio_segundos": 0.0196,
+            "max_segundos": 0.0433
+        },
+        "pretas": {
+            "total_segundos": 197.5245,
+            "medio_segundos": 12.3453,
+            "max_segundos": 36.3056,
+            "medio_segundos_sem_retry": 12.9655
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 1,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 16,
+        "justificativas_ausentes_ou_vazias": 1
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            5.804,
+            2.884,
+            36.306,
+            3.656,
+            3.042,
+            15.264,
+            17.586,
+            3.385,
+            11.794,
+            32.47,
+            5.034,
+            17.785,
+            3.415,
+            3.489,
+            28.212,
+            7.398
+        ],
+        "brancas": [
+            0.03,
+            0.012,
+            0.043,
+            0.002,
+            0.041,
+            0.037,
+            0.002,
+            0.005,
+            0.033,
+            0.004,
+            0.037,
+            0.025,
+            0.006,
+            0.003,
+            0.033,
+            0.001
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avanço defensivo que mantém a integridade da formação central sem expor a peça a contra-ataques imediatos, protegendo o flanco direito e restringindo o avanço adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória pela regra da maioria (única opção legal de 1 peça), eliminando uma peça adversária e mantendo a pressão no flanco esquerdo do tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Lance defensivo que centraliza a peça sem expô-la à captura imediata por W[3,2], evitando as casas vulneráveis [4,1] e [4,3]; preserva a estrutura lateral direita ao não mover B[5,6].",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "Captura obrigatória que coloca a peça em casa segura e protegida por B[5,2], ao contrário da outra opção que deixaria a peça exposta ao ataque das brancas adjacentes.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[7,4] -> [5,2]",
+            "motivo": "Captura obrigatória que termina em casa protegida pela peça B[6,3], evitando a exposição ao contra-ataque W[4,3] presente na outra opção legal.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Lance defensivo que ocupa a casa central [6,3], reforçando a estrutura sem avançar excessivamente e mantendo a peça protegida pela formação compacta das linhas 5 e 7, evitando exposição prematura.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Lance defensivo que centraliza a peça em uma casa de controle estratégico (4,3), reforçando a linha intermediária e bloqueando o avanço dos peões brancos sem expor a peça a capturas imediatas das peças W[3,3] ou W[3,5].",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Lance defensivo que evita troca de material desvantajosa (erro recorrente) e reforça a estrutura central, mantendo as peças seguras.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Lance defensivo que move a peça do canto [7,0] para [6,1], reforçando a linha de defesa inferior sem expor a peça a capturas imediatas da dama adversária ou de peças brancas próximas. Evita avançar demais para zonas vulneráveis.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Lance defensivo que retira a peça B[6,5] da linha de mira direta da dama adversária WK[7,4], movendo-a para uma casa segura e centralizada [5,4], reduzindo o risco de captura futura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Move a peça B[5,4] para [4,3], retirando-a da linha de ataque direta da dama WK[4,7] e ocupando uma casa central segura que não deixa a peça exposta a trocas imediatas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Move a peça central B[4,3] para uma posição lateral superior segura ([3,4]), longe da linha de mira direta da dama adversária WK e evitando expor a peça a trocas ou capturas futuras. Este lance reforça a estrutura defensiva sem criar fraquezas imediatas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "\"Move a peça B[5,0] para [4,1], ativando-a com segurança longe da influência direta da dama adversária e reforçando o flanco esquerdo sem criar alvos imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Move a peça B[6,7] para [5,6], retirando-a da linha de ataque direta da dama WK[3,0] e ocupando uma posição lateral mais segura.\"}, {\"linha_origem\": 6, \"coluna_origem\": 7, \"linha_destino\": 5, \"coluna_destino\": 6}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Lance defensivo que ativa a peça do canto inferior [7,6] para [6,5], mantendo-a longe da zona de influência imediata da dama adversária e preservando opções de manobra futura sem expor a peça à captura direta.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Move a peça de [6,1] para [5,2], evitando o encurralamento nas bordas do tabuleiro e mantendo maior mobilidade defensiva frente à dama inimiga em [3,0].\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avanço defensivo que mantém a integridade da formação central sem expor a peça a contra-ataques imediatos, protegendo o flanco direito e restringindo o avanço adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória pela regra da maioria (única opção legal de 1 peça), eliminando uma peça adversária e mantendo a pressão no flanco esquerdo do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Lance defensivo que centraliza a peça sem expô-la à captura imediata por W[3,2], evitando as casas vulneráveis [4,1] e [4,3]; preserva a estrutura lateral direita ao não mover B[5,6].",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "Captura obrigatória que coloca a peça em casa segura e protegida por B[5,2], ao contrário da outra opção que deixaria a peça exposta ao ataque das brancas adjacentes.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[7,4] -> [5,2]",
+            "motivo": "Captura obrigatória que termina em casa protegida pela peça B[6,3], evitando a exposição ao contra-ataque W[4,3] presente na outra opção legal.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Lance defensivo que ocupa a casa central [6,3], reforçando a estrutura sem avançar excessivamente e mantendo a peça protegida pela formação compacta das linhas 5 e 7, evitando exposição prematura.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Lance defensivo que centraliza a peça em uma casa de controle estratégico (4,3), reforçando a linha intermediária e bloqueando o avanço dos peões brancos sem expor a peça a capturas imediatas das peças W[3,3] ou W[3,5].",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Lance defensivo que evita troca de material desvantajosa (erro recorrente) e reforça a estrutura central, mantendo as peças seguras.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Lance defensivo que move a peça do canto [7,0] para [6,1], reforçando a linha de defesa inferior sem expor a peça a capturas imediatas da dama adversária ou de peças brancas próximas. Evita avançar demais para zonas vulneráveis.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Lance defensivo que retira a peça B[6,5] da linha de mira direta da dama adversária WK[7,4], movendo-a para uma casa segura e centralizada [5,4], reduzindo o risco de captura futura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Move a peça B[5,4] para [4,3], retirando-a da linha de ataque direta da dama WK[4,7] e ocupando uma casa central segura que não deixa a peça exposta a trocas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Move a peça central B[4,3] para uma posição lateral superior segura ([3,4]), longe da linha de mira direta da dama adversária WK e evitando expor a peça a trocas ou capturas futuras. Este lance reforça a estrutura defensiva sem criar fraquezas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "\"Move a peça B[5,0] para [4,1], ativando-a com segurança longe da influência direta da dama adversária e reforçando o flanco esquerdo sem criar alvos imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Move a peça B[6,7] para [5,6], retirando-a da linha de ataque direta da dama WK[3,0] e ocupando uma posição lateral mais segura.\"}, {\"linha_origem\": 6, \"coluna_origem\": 7, \"linha_destino\": 5, \"coluna_destino\": 6}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Lance defensivo que ativa a peça do canto inferior [7,6] para [6,5], mantendo-a longe da zona de influência imediata da dama adversária e preservando opções de manobra futura sem expor a peça à captura direta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Move a peça de [6,1] para [5,2], evitando o encurralamento nas bordas do tabuleiro e mantendo maior mobilidade defensiva frente à dama inimiga em [3,0].\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

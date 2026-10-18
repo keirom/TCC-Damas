@@ -1,0 +1,395 @@
+{
+    "id_partida": 10,
+    "confronto": "LLM_Qwen_3_6_Local_Moderado_vs_4_Minimax_AlphaBeta_P5",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Moderado",
+    "jogador_brancas": "4_Minimax_AlphaBeta_P5",
+    "algoritmo_oponente": "4_Minimax_AlphaBeta_P5",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_4_Minimax_AlphaBeta_P5",
+    "total_jogadas": 36,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 3.3741,
+            "medio_segundos": 0.1874,
+            "max_segundos": 0.6999
+        },
+        "pretas": {
+            "total_segundos": 138.7462,
+            "medio_segundos": 7.7081,
+            "max_segundos": 30.9605,
+            "medio_segundos_sem_retry": 5.9926
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 10,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 3,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 15,
+        "justificativas_ausentes_ou_vazias": 1
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            3.438,
+            2.363,
+            7.842,
+            30.96,
+            2.675,
+            3.065,
+            3.251,
+            3.441,
+            19.564,
+            2.244,
+            3.712,
+            3.338,
+            8.109,
+            20.555,
+            6.99,
+            7.938,
+            5.914,
+            3.345
+        ],
+        "brancas": [
+            0.139,
+            0.043,
+            0.041,
+            0.282,
+            0.119,
+            0.7,
+            0.427,
+            0.538,
+            0.365,
+            0.023,
+            0.319,
+            0.046,
+            0.087,
+            0.117,
+            0.112,
+            0.003,
+            0.012,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance move uma peça lateral para a diagonal central, ocupando um ponto estratégico que controla mais espaço e prepara o desenvolvimento das peças sem expô-las a riscos imediatos. Diferente dos lances nas bordas (colunas 0 ou 7), ele integra esta pedra ao controle do centro do tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "\"A captura é obrigatória; este lance elimina uma peça adversária em [3,2] e remove um ponto de pressão central contra as minhas peças.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,4] -> [4,3] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,5] -> [4,3]",
+            "motivo": "A captura com a peça de [6,5] para [4,3] posiciona uma unidade no centro do tabuleiro, fortalecendo o controle territorial e evitando a dispersão lateral. A casa de destino está segura contra ataques imediatos das peças brancas vizinhas, garantindo que a troca não exponha minha peça.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"A captura é obrigatória neste turno; mover de [4,3] para [2,5] elimina uma peça adversária no centro-superior, aliviando pressão e mantendo material equilibrado sem expor a peça a riscos imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Este lance desenvolve uma peça para o centro (coluna 4), controlando diagonais importantes sem se expor a riscos imediatos, equilibrando ataque e defesa conforme a postura Moderado.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance desenvolve uma peça para o centro, fortalecendo a posição sem criar vulnerabilidades imediatas nas laterais ou expor a peça a contra-ataques diretos das peças avançadas do adversário. Este movimento equilibra o controle do tabuleiro mantendo a integridade da estrutura de pedras pretas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance desenvolve uma peça da borda para o interior do tabuleiro, aumentando seu alcance sem criar vulnerabilidades imediatas ou expor a peça a capturas diretas.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Este lance desenvolve uma peça da linha de base para o centro do tabuleiro (casa 6,3), fortalecendo o controle das diagonais sem expor a peça a capturas imediatas ou criar fraquezas defensivas. É mais seguro que mover para as bordas e evita casas vulneráveis como 3,2.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A captura é obrigatória; mover de [4,3] para [2,1] elimina uma peça adversária e posiciona a unidade mais perto da promoção, sem criar vulnerabilidades imediatas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Mover para [5,2] desenvolve a peça em direção ao centro, aumentando seu controle de tabuleiro e conexão com as aliadas, enquanto evita os riscos de levar peças à borda ou expor unidades isoladas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance desenvolve a peça para o centro (coluna 3), aumentando o controle das diagonais principais e preparando movimentos futuros sem criar vulnerabilidades imediatas ou se expor a capturas retaliatórias perigosas nas bordas do tabuleiro, mantendo uma estrutura sólida e flexível conforme a postura Moderado.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[7,2] -> [6,3] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 27,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Este lance move a peça do setor direito (perigoso pela Dama adversária em [4,7]) para o setor esquerdo ([5,2]), garantindo segurança contra os ataques diagonais da dama e mantendo controle central sem avançar cegamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "\"Este lance desloca a peça para uma área mais segura (esquerda), longe da ação dominante da Dama adversária no lado direito, mantendo o desenvolvimento posicional sem expor a unidade a capturas imediatas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[7,0] -> [6,1] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 33,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Como não há capturas obrigatórias disponíveis com as peças isoladas nas bordas [6,7] e [7,6], o objetivo é simplesmente sobreviver rodando mais tempo. O movimento para [5,6] desloca a peça da linha de base para uma posição intermediária segura, mantendo-a longe do setor esquerdo dominado pela Dama adversária.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O movimento para [6,5] mantém a peça em jogo com melhor mobilidade centralizada, enquanto [6,7] a empurraria para um canto sem saída (coluna 7). Como não há capturas imediatas e o material está deficitário, prioriza-se a sobrevivência da última pedra.\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance move uma peça lateral para a diagonal central, ocupando um ponto estratégico que controla mais espaço e prepara o desenvolvimento das peças sem expô-las a riscos imediatos. Diferente dos lances nas bordas (colunas 0 ou 7), ele integra esta pedra ao controle do centro do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "\"A captura é obrigatória; este lance elimina uma peça adversária em [3,2] e remove um ponto de pressão central contra as minhas peças.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": "\"A ocupação da casa [5,2] fortalece o controle central, dando maior mobilidade à peça e preparando futuras ameaças diagonais sem expor a pedra às bordas vulneráveis.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": "\"Este movimento desenvolve uma peça lateral para o centro, aumentando a mobilidade e controlando diagonais importantes sem criar fraquezas imediatas nas bordas.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": "\"Desenvolve uma peça lateral para o centro (coluna 2), fortalecendo a diagonal principal e melhorando a mobilidade sem expor a pedra às vulnerabilidades das bordas.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 4,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,5] -> [4,3]",
+            "motivo": "A captura com a peça de [6,5] para [4,3] posiciona uma unidade no centro do tabuleiro, fortalecendo o controle territorial e evitando a dispersão lateral. A casa de destino está segura contra ataques imediatos das peças brancas vizinhas, garantindo que a troca não exponha minha peça.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"A captura é obrigatória neste turno; mover de [4,3] para [2,5] elimina uma peça adversária no centro-superior, aliviando pressão e mantendo material equilibrado sem expor a peça a riscos imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Este lance desenvolve uma peça para o centro (coluna 4), controlando diagonais importantes sem se expor a riscos imediatos, equilibrando ataque e defesa conforme a postura Moderado.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance desenvolve uma peça para o centro, fortalecendo a posição sem criar vulnerabilidades imediatas nas laterais ou expor a peça a contra-ataques diretos das peças avançadas do adversário. Este movimento equilibra o controle do tabuleiro mantendo a integridade da estrutura de pedras pretas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance desenvolve uma peça da borda para o interior do tabuleiro, aumentando seu alcance sem criar vulnerabilidades imediatas ou expor a peça a capturas diretas.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Este lance desenvolve uma peça da linha de base para o centro do tabuleiro (casa 6,3), fortalecendo o controle das diagonais sem expor a peça a capturas imediatas ou criar fraquezas defensivas. É mais seguro que mover para as bordas e evita casas vulneráveis como 3,2.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A captura é obrigatória; mover de [4,3] para [2,1] elimina uma peça adversária e posiciona a unidade mais perto da promoção, sem criar vulnerabilidades imediatas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Mover para [5,2] desenvolve a peça em direção ao centro, aumentando seu controle de tabuleiro e conexão com as aliadas, enquanto evita os riscos de levar peças à borda ou expor unidades isoladas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance desenvolve a peça para o centro (coluna 3), aumentando o controle das diagonais principais e preparando movimentos futuros sem criar vulnerabilidades imediatas ou se expor a capturas retaliatórias perigosas nas bordas do tabuleiro, mantendo uma estrutura sólida e flexível conforme a postura Moderado.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": null,
+            "motivo": "Este movimento leva a peça para uma posição segura na extremidade do tabuleiro, fora do alcance da dama adversária e das peças centrais brancas, preservando material sem criar novas vulnerabilidades imediatas.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 13,
+            "jogada": null,
+            "motivo": "Mover para [4,7] leva a peça para uma posição segura na extremidade do tabuleiro, fora do alcance imediato da dama adversária e sem criar vulnerabilidades táticas. Esta jogada preserva material seguindo a postura moderada de evitar riscos desnecessários.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 13,
+            "jogada": null,
+            "motivo": "Mover para [4,7] leva a peça para uma posição segura na extremidade do tabuleiro, fora do alcance imediato da dama adversária e sem criar vulnerabilidades táticas. Esta jogada preserva material seguindo a postura moderada de evitar riscos desnecessários.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Este lance move a peça do setor direito (perigoso pela Dama adversária em [4,7]) para o setor esquerdo ([5,2]), garantindo segurança contra os ataques diagonais da dama e mantendo controle central sem avançar cegamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "\"Este lance desloca a peça para uma área mais segura (esquerda), longe da ação dominante da Dama adversária no lado direito, mantendo o desenvolvimento posicional sem expor a unidade a capturas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": "Este lance promove a peça a dama, aumentando drasticamente seu alcance e capacidade de controle do tabuleiro em uma posição onde as trocas materiais são desfavoráveis para as peças menores. A nova dama oferece mais opções defensivas e ofensivas futuras.\"}, {\"linha_origem\": 7}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": "Promove a peça a dama em [6,1], aumentando significativamente o poder de controle e mobilidade das Pretas num momento em que o adversário tem vantagem material. Esta conversão é essencial para criar contrajogo futuro.\"}, {\"linha_origem\": 7}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": "Promove a peça à dama em [6,1], ampliando meu controle do tabuleiro e mobilidade num momento crítico de desvantagem material. Esta conversão é estratégica para criar contrajogo futuro.\"}, {\"linha_origem\": 7}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Como não há capturas obrigatórias disponíveis com as peças isoladas nas bordas [6,7] e [7,6], o objetivo é simplesmente sobreviver rodando mais tempo. O movimento para [5,6] desloca a peça da linha de base para uma posição intermediária segura, mantendo-a longe do setor esquerdo dominado pela Dama adversária.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O movimento para [6,5] mantém a peça em jogo com melhor mobilidade centralizada, enquanto [6,7] a empurraria para um canto sem saída (coluna 7). Como não há capturas imediatas e o material está deficitário, prioriza-se a sobrevivência da última pedra.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

@@ -23,7 +23,7 @@ def normalizar_sessao(sessao) -> str:
 
 
 def rotulo_llm(pasta_llm: str) -> str:
-    """"qwen_local" -> "Qwen Local" (o mesmo rótulo da coluna `llm` da Etapa 1)."""
+    """"qwen2_5_7b" -> "Qwen Local" (o mesmo rótulo da coluna `llm` da Etapa 1)."""
     if pasta_llm == caminhos.PASTA_HUMANOS:
         return jog.GRUPO_HUMANOS
     for chave, cfg in llm_providers.PROVEDORES_LLM.items():

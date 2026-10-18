@@ -1,0 +1,301 @@
+{
+    "id_partida": 7,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_3_Minimax_Simples_P3",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "3_Minimax_Simples_P3",
+    "algoritmo_oponente": "3_Minimax_Simples_P3",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_3_Minimax_Simples_P3",
+    "total_jogadas": 30,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.2641,
+            "medio_segundos": 0.0176,
+            "max_segundos": 0.0427
+        },
+        "pretas": {
+            "total_segundos": 76.9317,
+            "medio_segundos": 5.1288,
+            "max_segundos": 10.5604,
+            "medio_segundos_sem_retry": 4.9933
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 3,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 14,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            4.557,
+            2.547,
+            5.657,
+            3.433,
+            7.347,
+            7.026,
+            3.171,
+            4.518,
+            3.123,
+            10.56,
+            3.309,
+            8.245,
+            3.102,
+            7.312,
+            3.024
+        ],
+        "brancas": [
+            0.034,
+            0.014,
+            0.002,
+            0.027,
+            0.037,
+            0.043,
+            0.001,
+            0.004,
+            0.035,
+            0.031,
+            0.003,
+            0.002,
+            0.018,
+            0.015,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Centraliza uma peça em casa segura, controlando o meio e evitando expor laterais prematuramente. Este movimento é mais sólido que os desvios para as bordas (como [5,0]->[4,1] ou [5,6]->[4,7]), que deixam a estrutura mais frágil contra contra-ataques do adversário no centro e nas colunas adjacentes.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória única disponível que remove uma peça inimiga. O movimento centraliza a peça em [2,1], evitando exposições desnecessárias nas laterais e mantendo estrutura defensiva sólida.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "\"Centraliza uma peça em posição segura, mantendo conexões com as peças de apoio e evitando expor laterais ou criar alvos isolados. Esta jogada fortalece a estrutura defensiva sem se aventurar perigosamente para frente.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga; ao mover para [4,5], a peça fica protegida pela adjacente em [5,4], reduzindo o risco de perda na resposta adversária e alinhando-se à postura defensiva.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Movimento de desenvolvimento seguro que traz uma peça da base para uma posição intermediária protegida pela estrutura existente, evitando expor peças ao ataque direto no início.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[5,6] -> [4,7] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 13,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga ameaçadora e centraliza a peça em [2,5], reduzindo as opções de ataque adversárias.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Captura obrigatória única disponível; remove o peão branco em [5,2] que pressionava nosso centro e elimina uma ameaça direta, sendo a única opção legal para evitar perda imediata de material.\" , \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça da base para uma posição intermediária mais segura no lado esquerdo, fortalecendo a estrutura sem expor a peça a ataques imediatos do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Movimento defensivo que consolida a base do flanco esquerdo sem avançar prematuramente para zonas de conflito central, mantendo a peça segura em [6,1] e conectada à formação.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "\"Captura obrigatória única disponível; remove o peão inimigo em [3,2] e avança para [2,3], forçando a resposta adversária mesmo expondo temporariamente a peça.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Centraliza a peça do flanco esquerdo para fortalecer a estrutura defensiva sem expor a peça a capturas imediatas. Este movimento evita os erros anteriores de deixar peças vulneráveis em bordas ou flancos desprotegidos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "\"Move a peça para dentro da base mantendo-a segura e longe do centro controlado pelo adversário, evitando exposições desnecessárias.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Move a peça para [5,4], uma casa mais segura e centralizada que evita expor o material restante ao ataque direto das peças brancas concentradas na esquerda, seguindo a postura defensiva de preservação.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Recua a peça do flanco direito para uma posição mais segura ([5,6]), evitando que ela fique presa ou capturável pela dama adversária no canto inferior, o que os movimentos progressivos da outra pedra não fariam.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Centraliza uma peça em casa segura, controlando o meio e evitando expor laterais prematuramente. Este movimento é mais sólido que os desvios para as bordas (como [5,0]->[4,1] ou [5,6]->[4,7]), que deixam a estrutura mais frágil contra contra-ataques do adversário no centro e nas colunas adjacentes.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória única disponível que remove uma peça inimiga. O movimento centraliza a peça em [2,1], evitando exposições desnecessárias nas laterais e mantendo estrutura defensiva sólida.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "\"Centraliza uma peça em posição segura, mantendo conexões com as peças de apoio e evitando expor laterais ou criar alvos isolados. Esta jogada fortalece a estrutura defensiva sem se aventurar perigosamente para frente.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga; ao mover para [4,5], a peça fica protegida pela adjacente em [5,4], reduzindo o risco de perda na resposta adversária e alinhando-se à postura defensiva.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Movimento de desenvolvimento seguro que traz uma peça da base para uma posição intermediária protegida pela estrutura existente, evitando expor peças ao ataque direto no início.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Avança uma peça para posição central protegida, reforçando a estrutura defensiva sem expor material. Esta jogada mantém conexões seguras e bloqueia avanços inimigos no setor esquerdo-central do tabuleiro.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Avança para uma posição central segura, fortalecendo a estrutura defensiva sem expor peças isoladas. Esta jogada consolida o controle do tabuleiro médio e evita vulnerabilidades nas laterais.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Avança para uma posição central segura, fortalecendo a estrutura defensiva sem expor peças isoladas. Esta jogada consolida o controle do tabuleiro médio e evita vulnerabilidades nas laterais.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga ameaçadora e centraliza a peça em [2,5], reduzindo as opções de ataque adversárias.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Captura obrigatória única disponível; remove o peão branco em [5,2] que pressionava nosso centro e elimina uma ameaça direta, sendo a única opção legal para evitar perda imediata de material.\" , \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça da base para uma posição intermediária mais segura no lado esquerdo, fortalecendo a estrutura sem expor a peça a ataques imediatos do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Movimento defensivo que consolida a base do flanco esquerdo sem avançar prematuramente para zonas de conflito central, mantendo a peça segura em [6,1] e conectada à formação.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "\"Captura obrigatória única disponível; remove o peão inimigo em [3,2] e avança para [2,3], forçando a resposta adversária mesmo expondo temporariamente a peça.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Centraliza a peça do flanco esquerdo para fortalecer a estrutura defensiva sem expor a peça a capturas imediatas. Este movimento evita os erros anteriores de deixar peças vulneráveis em bordas ou flancos desprotegidos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "\"Move a peça para dentro da base mantendo-a segura e longe do centro controlado pelo adversário, evitando exposições desnecessárias.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Move a peça para [5,4], uma casa mais segura e centralizada que evita expor o material restante ao ataque direto das peças brancas concentradas na esquerda, seguindo a postura defensiva de preservação.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Recua a peça do flanco direito para uma posição mais segura ([5,6]), evitando que ela fique presa ou capturável pela dama adversária no canto inferior, o que os movimentos progressivos da outra pedra não fariam.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

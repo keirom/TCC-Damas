@@ -1,0 +1,71 @@
+LANCES CLARAMENTE RUINS -- partida 4
+Sessao: qwen3_6_35b_a3b\4_Minimax_AlphaBeta_P5\agressivo\Sessao_20261012_225809
+LLM: Qwen 3.6 Local | Oponente: 4_Minimax_AlphaBeta_P5
+Total: 2 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Agressivo_vs_4_Minimax_AlphaBeta_P5_4_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/2] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 22 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [7,6] -> [6,5]
+  Custo: 3.5 peao(oes) -- este lance vale -3.5, e [4,5] -> [3,4] valia 0.0
+  O adversario captura em seguida: [4,5], [6,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: A peça em [7,6] avança para [6,5], ocupando uma casa central ativa que restringe as peças brancas no flanco direito e ameaça criar novas capturas futuras. Este lance é preferível aos avanços laterais por exercer pressão direta sobre o centro do tabuleiro sem expor peças de forma desnecessária.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - - - - - - -
+2|- W - - - - - W
+3|W - W - - - W -
+4|- - - - - B - -
+5|B - - - - - B -
+6|- B - - - - - B
+7|B - B - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,5] -> [3,4]       +0.0
+    [5,0] -> [4,1]       -1.0
+    [5,6] -> [4,7]       -1.0
+    [6,1] -> [5,2]       -1.0
+    [7,2] -> [6,3]       -3.5
+    [7,6] -> [6,5]       -3.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[2/2] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 28 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [7,0] -> [6,1]
+  Custo: 1.0 peao(oes) -- este lance vale -4.5, e [5,6] -> [4,5] valia -3.5
+  O adversario captura em seguida: [5,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABERTURA_FILEIRA_BASE | impacto: Não altera
+  Motivo declarado: "Retira a peça de [7,0] da linha de tiro potencial da dama inimiga em [7,6], garantindo sua sobrevivência e evitando perder material para o ataque aéreo branco."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - - - - - - -
+2|- W - - - - - -
+3|W - W - - - - -
+4|- - - - - - - W
+5|B - B - - - B -
+6|- - - B - - - B
+7|B - - - - - WK -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,5]       -3.5
+    [5,0] -> [4,1]       -4.5
+    [7,0] -> [6,1]       -4.5  <-- jogada escolhida
+    [6,3] -> [5,4]       -5.5
+    [5,2] -> [4,1]       -7.0
+    [5,2] -> [4,3]       -7.0
+----------------------------------------------------------------------
+

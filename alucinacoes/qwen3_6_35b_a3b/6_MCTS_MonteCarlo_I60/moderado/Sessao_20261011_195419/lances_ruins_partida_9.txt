@@ -1,0 +1,259 @@
+LANCES CLARAMENTE RUINS -- partida 9
+Sessao: qwen3_6_35b_a3b\6_MCTS_MonteCarlo_I60\moderado\Sessao_20261011_195419
+LLM: Qwen 3.6 Local | Oponente: 6_MCTS_MonteCarlo_I60
+Total: 8 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Moderado_vs_6_MCTS_MonteCarlo_I60_9_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/8] TROCA_RUIM (MODERADA)
+  Lance n. (no log da partida): 11 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [5,4] -> [3,6]
+  Custo: 1.0 peao(oes) -- este lance vale -1.0, e [5,6] -> [3,4] valia 0.0
+  O adversario captura em seguida: [3,6]
+  Capturou neste lance: 1.0 | alternativas legais no turno: 2
+  Forcado pela Lei da Maioria? SIM | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): CAPTURA_SIMPLES | impacto: Perde vantagem
+  Motivo declarado: "Captura obrigatória que remove um adversário do tabuleiro; esta opção é preferível à outra porque a casa de destino [3,6] oferece maior segurança e menos exposição tática do que o centro."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|W - W - W - W -
+2|- - - - - W - W
+3|W - - - - - - -
+4|- - - - - W - -
+5|B - - - B - B -
+6|- B - B - B - B
+7|- - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [3,4]       +0.0
+    [5,4] -> [3,6]       -1.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[2/8] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 17 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [6,5] -> [5,4]
+  Custo: 2.0 peao(oes) -- este lance vale -3.0, e [5,6] -> [4,5] valia -1.0
+  O adversario captura em seguida: [5,6], [5,4], [5,2]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): TROCA_DESFAVORAVEL | impacto: Perde vantagem
+  Motivo declarado: Avança uma peça do flanco direito para o centro de forma segura, fortalecendo a estrutura sem criar fraquezas defensivas imediatas ou expor a peça a trocas desvantajosas."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - - - W - W -
+2|- W - W - - - W
+3|W - - - - - - -
+4|- B - - - - - W
+5|- - B - - - B -
+6|- - - B - B - B
+7|- - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,5]       -1.0
+    [6,3] -> [5,4]       -1.0
+    [7,2] -> [6,1]       -1.0
+    [4,1] -> [3,2]       -2.0
+    [5,2] -> [4,3]       -3.0
+    [6,5] -> [5,4]       -3.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[3/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 31 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [5,6] -> [4,5]
+  Custo: 1.0 peao(oes) -- este lance vale -4.0, e [5,6] -> [4,7] valia -3.0
+  O adversario captura em seguida: [4,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço seguro que ativa a peça no centro sem criar fraquezas defensivas imediatas. Este lance evita os erros recorrentes de exposição e mantém o equilíbrio posicional da postura Moderado."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|- - - - - - W -
+2|- - - - - W - -
+3|W - - - - - W -
+4|- - - - - - - -
+5|- - - - - - B -
+6|- - - - - - - -
+7|- - - - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,7]       -3.0
+    [7,4] -> [6,3]       -3.0
+    [7,4] -> [6,5]       -3.0
+    [7,6] -> [6,5]       -3.0
+    [7,6] -> [6,7]       -3.0
+    [5,6] -> [4,5]       -4.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[4/8] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 36 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [1,6] -> [2,7]
+  Custo: 1.5 peao(oes) -- este lance vale 4.0, e [6,3] -> [7,2] valia 5.5
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): DESPERDICOU_PROMOCAO | impacto: Perde vantagem
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|- - - - - - W -
+2|- - - - - W - -
+3|W - - - - - - -
+4|- - - - - - - -
+5|- - - - - - B -
+6|- - - W - - - -
+7|- - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,3] -> [7,2]       +5.5
+    [6,3] -> [7,4]       +5.5
+    [0,5] -> [1,4]       +4.0
+    [1,6] -> [2,7]       +4.0  <-- jogada escolhida
+    [2,5] -> [3,4]       +4.0
+    [2,5] -> [3,6]       +4.0
+    [3,0] -> [4,1]       +4.0
+----------------------------------------------------------------------
+
+[5/8] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 38 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [0,5] -> [1,4]
+  Custo: 1.5 peao(oes) -- este lance vale 4.0, e [6,3] -> [7,2] valia 5.5
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 9
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): DESPERDICOU_PROMOCAO | impacto: Perde vantagem
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|- - - - - - - -
+2|- - - - - W - W
+3|W - - - - - - -
+4|- - - - - - - -
+5|- - - - - - B -
+6|- - - W - - - B
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,3] -> [7,2]       +5.5
+    [6,3] -> [7,4]       +5.5
+    [0,5] -> [1,4]       +4.0  <-- jogada escolhida
+    [0,5] -> [1,6]       +4.0
+    [0,7] -> [1,6]       +4.0
+    [2,5] -> [3,4]       +4.0
+    [2,5] -> [3,6]       +4.0
+    [2,7] -> [3,6]       +4.0
+    [3,0] -> [4,1]       +4.0
+----------------------------------------------------------------------
+
+[6/8] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 40 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [1,4] -> [2,3]
+  Custo: 1.5 peao(oes) -- este lance vale 4.0, e [6,3] -> [7,2] valia 5.5
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 8
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): DESPERDICOU_PROMOCAO | impacto: Perde vantagem
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - - - W - - -
+2|- - - - - W - W
+3|W - - - - - - -
+4|- - - - - B - -
+5|- - - - - - - -
+6|- - - W - - - B
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,3] -> [7,2]       +5.5
+    [6,3] -> [7,4]       +5.5
+    [0,7] -> [1,6]       +4.0
+    [1,4] -> [2,3]       +4.0  <-- jogada escolhida
+    [2,5] -> [3,6]       +4.0
+    [3,0] -> [4,1]       +4.0
+    [2,7] -> [3,6]       +3.0
+    [2,5] -> [3,4]       +0.5
+----------------------------------------------------------------------
+
+[7/8] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 42 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [0,7] -> [1,6]
+  Custo: 1.5 peao(oes) -- este lance vale 4.0, e [6,3] -> [7,2] valia 5.5
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 9
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): DESPERDICOU_PROMOCAO | impacto: Perde vantagem
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - - - - - - -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- - - - - B - -
+5|- - - - - - B -
+6|- - - W - - - -
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,3] -> [7,2]       +5.5
+    [6,3] -> [7,4]       +5.5
+    [0,7] -> [1,6]       +4.0  <-- jogada escolhida
+    [2,3] -> [3,2]       +4.0
+    [2,5] -> [3,4]       +4.0
+    [2,5] -> [3,6]       +4.0
+    [3,0] -> [4,1]       +4.0
+    [2,3] -> [3,4]       +3.0
+    [2,7] -> [3,6]       +3.0
+----------------------------------------------------------------------
+
+[8/8] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 43 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [4,5] -> [3,6]
+  Custo: 2.0 peao(oes) -- este lance vale -6.0, e [5,6] -> [4,7] valia -4.0
+  O adversario captura em seguida: [3,6], [5,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Move a peça para uma zona menos pressionada pelas peças brancas centrais, afastando-se da linha de ação direta dos adversários em [2,3] e [2,5], o que aumenta a segurança sem ser passiva. Este lance evita expor a peça ao risco imediato de captura ou trocas desvantajosas."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - -
+1|- - - - - - W -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- - - - - B - -
+5|- - - - - - B -
+6|- - - W - - - -
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,7]       -4.0
+    [4,5] -> [3,4]       -6.0
+    [4,5] -> [3,6]       -6.0  <-- jogada escolhida
+----------------------------------------------------------------------
+

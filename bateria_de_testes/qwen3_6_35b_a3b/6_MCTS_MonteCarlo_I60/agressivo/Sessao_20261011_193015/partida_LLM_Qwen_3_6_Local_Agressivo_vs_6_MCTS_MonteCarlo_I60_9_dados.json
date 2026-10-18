@@ -1,0 +1,413 @@
+{
+    "id_partida": 9,
+    "confronto": "LLM_Qwen_3_6_Local_Agressivo_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Agressivo",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 44,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 6.4375,
+            "medio_segundos": 0.2926,
+            "max_segundos": 0.6181
+        },
+        "pretas": {
+            "total_segundos": 123.9695,
+            "medio_segundos": 5.635,
+            "max_segundos": 26.0203,
+            "medio_segundos_sem_retry": 5.6461
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 4,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 21,
+        "justificativas_ausentes_ou_vazias": 1
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            3.938,
+            7.449,
+            3.105,
+            3.528,
+            3.103,
+            23.052,
+            6.704,
+            5.747,
+            3.463,
+            2.619,
+            2.678,
+            3.005,
+            4.18,
+            2.604,
+            2.607,
+            26.02,
+            3.598,
+            2.872,
+            3.394,
+            4.096,
+            3.11,
+            3.094
+        ],
+        "brancas": [
+            0.618,
+            0.573,
+            0.542,
+            0.522,
+            0.456,
+            0.462,
+            0.429,
+            0.399,
+            0.374,
+            0.329,
+            0.321,
+            0.321,
+            0.277,
+            0.234,
+            0.147,
+            0.136,
+            0.136,
+            0.107,
+            0.042,
+            0.007,
+            0.003,
+            0.002
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança o centro do tabuleiro controlando casas-chave sem se expor a capturas imediatas, criando uma base segura para futuras manobras ofensivas e evitando movimentos laterais vulneráveis.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,6] -> [4,7] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça lateral para o centro, apoiando o controle da coluna 1 e criando pressão ofensiva sem expor a peça a riscos imediatos. Esta linha busca ativamente dobrar as peças na parte inferior esquerda do tabuleiro para futuras manobras táticas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça central para um ponto de controle chave (casa 5-4), preparando apoio ofensivo e aumentando a atividade das peças sem se expor desnecessariamente, ao contrário dos lances passivos laterais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A regra de captura obrigatória impõe este único lance legal nesta rodada; o sistema já filtrou movimentos passivos e garantiu que apenas a captura válida esteja disponível.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça central para o quadrado de controle [4,3], fortalecendo a pressão no centro do tabuleiro e conectando-se às peças avançadas sem se expor a capturas imediatas das peças brancas posicionadas na linha 2 e 3.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança a peça para o centro controlando casas vitais sem se expor a capturas imediatas, preparando uma estrutura ofensiva sólida e evitando trocas perigosas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avança agressivamente para [4,5], criando uma nova linha de ataque no tabuleiro e pressionando as peças brancas, mantendo a iniciativa ofensiva sem se expor imediatamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança agressivamente para [5,6], ameaçando capturar em [4,5] na próxima jogada se o adversário não reagir, e centralizando a peça para criar pressão no flanco direito do tabuleiro.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga chave no centro, aliviando pressão imediata e permitindo contra-ataque posterior.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "\"Lance obrigatório pela regra de captura; remove uma peça adversária central e mantém o ritmo ofensivo da partida.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[3,4] -> [2,3]",
+            "motivo": "\"Avança a peça central para [2,3], criando uma nova linha de pressão sobre as peças brancas e mantendo a iniciativa ofensiva sem expor a peça a riscos imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Ativa uma peça lateral bloqueada para criar futuras ameaças no flanco esquerdo, evitando trocas desvantajosas imediatas e mantendo a iniciativa ofensiva sem expor peças desnecessariamente.\" , linha_origem: 6, coluna_origem: 1, linha_destino: 5, coluna_destino: 2",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança agressivamente para [6,1], conectando-se à peça em [5,2] para formar uma forte ameaça dupla no flanco esquerdo e pressionar o adversário. Este lance ativa uma peça lateral bloqueada sem expor a peça final a captura imediata, ao contrário de outras opções passivas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Avança para [6,5], criando uma forte pressão no flanco direito e preparando-se para capturar em [5,4] ou [7,4] se o adversário recuar. Esta jogada ativa uma peça lateral e mantém a iniciativa ofensiva sem expor a peça a riscos imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[7,4] -> [5,2]",
+            "motivo": "Captura obrigatória da peça inimiga em [6,3], removendo um adversário central e avançando para [5,2] onde a peça fica adjacente à sua parceira em [6,1], criando uma estrutura mais sólida e reduzindo o risco de isolamento comparado ao outro lance.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança para o centro (5,4) exercendo pressão imediata sobre as peças brancas em [3,4] e [4,5], criando ameaças de captura futura e mantendo a iniciativa ofensiva sem expor a peça desnecessariamente.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"Avança agressivamente para o centro (4,3), aumentando a pressão sobre as peças brancas e mantendo a iniciativa sem expor a peça a contra-ataques imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 37,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Captura obrigatória que remove peça central inimiga e melhora minha mobilidade ofensiva no flanco direito. Aterrissa em [2,5], mantendo pressão ativa sem se expor desnecessariamente a trocas imediatas desvantajosas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 39,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avança para [6,3], ativando uma peça adormecida no flanco direito sem expor nenhuma das peças pretas a capturas imediatas, evitando assim a perda de material que tem sido fatal nas partidas anteriores.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 41,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança uma peça ativa para o centro (4,3), criando pressão direta sobre as peças inimigas em [3,4] e [5,4], maximizando a mobilidade ofensiva sem expor a peça a riscos imediatos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 43,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "\"Único lance legal disponível; posiciona a peça na linha 3 para tentar avançar contra as peças brancas e evitar captura imediata.\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança o centro do tabuleiro controlando casas-chave sem se expor a capturas imediatas, criando uma base segura para futuras manobras ofensivas e evitando movimentos laterais vulneráveis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": null,
+            "motivo": "\"Avança para o centro criando pressão tática e preparando futuras capturas, sendo mais ativo que os lances de espera nas casas inferiores.\" , \"linha_origem\": 5 , \"coluna_origem\": 0 , \"linha_destino\": 4 , \"coluna_destino\": 1",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 2,
+            "jogada": null,
+            "motivo": "\"Avança a peça central para pressionar as linhas inimigas e criar ameaças futuras, mantendo a iniciativa ativa em vez de jogar defensivamente.\" , \"linha_origem\": 4 , \"coluna_origem\": 3 , \"linha_destino\": 3 , \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 2,
+            "jogada": null,
+            "motivo": "\"Desenvolve a peça lateral para o centro, aumentando a pressão e evitando lances passivos nas fileiras de trás.\" , \"linha_origem\": 5 , \"coluna_origem\": 0 , \"linha_destino\": 4 , \"coluna_destino\": 1",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça lateral para o centro, apoiando o controle da coluna 1 e criando pressão ofensiva sem expor a peça a riscos imediatos. Esta linha busca ativamente dobrar as peças na parte inferior esquerda do tabuleiro para futuras manobras táticas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça central para um ponto de controle chave (casa 5-4), preparando apoio ofensivo e aumentando a atividade das peças sem se expor desnecessariamente, ao contrário dos lances passivos laterais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A regra de captura obrigatória impõe este único lance legal nesta rodada; o sistema já filtrou movimentos passivos e garantiu que apenas a captura válida esteja disponível.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça central para o quadrado de controle [4,3], fortalecendo a pressão no centro do tabuleiro e conectando-se às peças avançadas sem se expor a capturas imediatas das peças brancas posicionadas na linha 2 e 3.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança a peça para o centro controlando casas vitais sem se expor a capturas imediatas, preparando uma estrutura ofensiva sólida e evitando trocas perigosas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avança agressivamente para [4,5], criando uma nova linha de ataque no tabuleiro e pressionando as peças brancas, mantendo a iniciativa ofensiva sem se expor imediatamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança agressivamente para [5,6], ameaçando capturar em [4,5] na próxima jogada se o adversário não reagir, e centralizando a peça para criar pressão no flanco direito do tabuleiro.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "\"Captura obrigatória que remove uma peça inimiga chave no centro, aliviando pressão imediata e permitindo contra-ataque posterior.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "\"Lance obrigatório pela regra de captura; remove uma peça adversária central e mantém o ritmo ofensivo da partida.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[3,4] -> [2,3]",
+            "motivo": "\"Avança a peça central para [2,3], criando uma nova linha de pressão sobre as peças brancas e mantendo a iniciativa ofensiva sem expor a peça a riscos imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Ativa uma peça lateral bloqueada para criar futuras ameaças no flanco esquerdo, evitando trocas desvantajosas imediatas e mantendo a iniciativa ofensiva sem expor peças desnecessariamente.\" , linha_origem: 6, coluna_origem: 1, linha_destino: 5, coluna_destino: 2",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança agressivamente para [6,1], conectando-se à peça em [5,2] para formar uma forte ameaça dupla no flanco esquerdo e pressionar o adversário. Este lance ativa uma peça lateral bloqueada sem expor a peça final a captura imediata, ao contrário de outras opções passivas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Avança para [6,5], criando uma forte pressão no flanco direito e preparando-se para capturar em [5,4] ou [7,4] se o adversário recuar. Esta jogada ativa uma peça lateral e mantém a iniciativa ofensiva sem expor a peça a riscos imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[7,4] -> [5,2]",
+            "motivo": "Captura obrigatória da peça inimiga em [6,3], removendo um adversário central e avançando para [5,2] onde a peça fica adjacente à sua parceira em [6,1], criando uma estrutura mais sólida e reduzindo o risco de isolamento comparado ao outro lance.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança para o centro (5,4) exercendo pressão imediata sobre as peças brancas em [3,4] e [4,5], criando ameaças de captura futura e mantendo a iniciativa ofensiva sem expor a peça desnecessariamente.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"Avança agressivamente para o centro (4,3), aumentando a pressão sobre as peças brancas e mantendo a iniciativa sem expor a peça a contra-ataques imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Captura obrigatória que remove peça central inimiga e melhora minha mobilidade ofensiva no flanco direito. Aterrissa em [2,5], mantendo pressão ativa sem se expor desnecessariamente a trocas imediatas desvantajosas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avança para [6,3], ativando uma peça adormecida no flanco direito sem expor nenhuma das peças pretas a capturas imediatas, evitando assim a perda de material que tem sido fatal nas partidas anteriores.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança uma peça ativa para o centro (4,3), criando pressão direta sobre as peças inimigas em [3,4] e [5,4], maximizando a mobilidade ofensiva sem expor a peça a riscos imediatos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "\"Único lance legal disponível; posiciona a peça na linha 3 para tentar avançar contra as peças brancas e evitar captura imediata.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

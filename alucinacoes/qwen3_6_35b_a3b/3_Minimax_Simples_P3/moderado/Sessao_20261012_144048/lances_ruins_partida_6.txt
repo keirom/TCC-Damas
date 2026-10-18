@@ -1,0 +1,200 @@
+LANCES CLARAMENTE RUINS -- partida 6
+Sessao: qwen3_6_35b_a3b\3_Minimax_Simples_P3\moderado\Sessao_20261012_144048
+LLM: Qwen 3.6 Local | Oponente: 3_Minimax_Simples_P3
+Total: 6 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Moderado_vs_3_Minimax_Simples_P3_6_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/6] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 6 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [6,3] -> [5,2]
+  Custo: 1.0 peao(oes) -- este lance vale 0.0, e [5,4] -> [4,3] valia 1.0
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): FORMACAO_DEFENSIVA | impacto: Não altera
+  Motivo declarado: Este lance desenvolve a peça lateralmente para uma casa segura (5,2), mantendo a estrutura defensiva e controlando colunas centrais sem expor a peça ou iniciar trocas desvantajosas. É mais equilibrado que mover as peças da linha 5, que ficam isoladas ou passivas.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - W - W -
+2|- - - - - W - W
+3|- - W - W - - -
+4|- - - - - - - -
+5|B - - - B - B -
+6|- B - B - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,3]       +1.0
+    [5,4] -> [4,5]       +0.0
+    [5,6] -> [4,5]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [6,1] -> [5,2]       +0.0
+    [6,3] -> [5,2]       +0.0  <-- jogada escolhida
+    [5,0] -> [4,1]       -1.0
+----------------------------------------------------------------------
+
+[2/6] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 8 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [5,0] -> [4,1]
+  Custo: 2.0 peao(oes) -- este lance vale -1.0, e [5,2] -> [4,3] valia 1.0
+  O adversario captura em seguida: [4,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 9
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: "Este lance move a peça lateral para dentro do tabuleiro, preenchendo uma casa escura estratégica na coluna 1 e fortalecendo a estrutura defensiva sem se expor desnecessariamente."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - W - W -
+2|- - - - - W - -
+3|- - W - W - W -
+4|- - - - - - - -
+5|B - B - B - B -
+6|- B - - - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,2] -> [4,3]       +1.0
+    [5,4] -> [4,5]       +1.0
+    [5,6] -> [4,5]       +1.0
+    [5,2] -> [4,1]       +0.0
+    [5,4] -> [4,3]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [7,2] -> [6,3]       +0.0
+    [7,4] -> [6,3]       +0.0
+    [5,0] -> [4,1]       -1.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[3/6] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 22 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [5,6] -> [4,5]
+  Custo: 4.5 peao(oes) -- este lance vale -3.5, e [5,4] -> [4,3] valia 1.0
+  O adversario captura em seguida: [4,5], [6,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 8
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Este lance centraliza a peça de forma segura, controlando casas-chave sem se expor a contra-ataques imediatos ou criar fraquezas estruturais no tabuleiro. É uma jogada equilibrada que mantém as opções abertas para o meio jogo."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - W - W - - -
+2|- - - - - - - B
+3|- - W - W - - -
+4|- - - - - - - -
+5|W - - - B - B -
+6|- B - - - B - -
+7|B - B - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,3]       +1.0
+    [5,4] -> [4,5]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [6,1] -> [5,2]       +0.0
+    [7,6] -> [6,7]       +0.0
+    [2,7] -> [1,6]       -1.0
+    [7,2] -> [6,3]       -2.5
+    [5,6] -> [4,5]       -3.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[4/6] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 24 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [7,6] -> [6,5]
+  Custo: 1.0 peao(oes) -- este lance vale -4.5, e [5,4] -> [4,5] valia -3.5
+  O adversario captura em seguida: [6,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Este movimento desenvolve uma peça lateral para o centro do tabuleiro (casa 6,5), fortalecendo a posição sem expor as peças da linha de base ou criar fraquezas defensivas imediatas. Ele equilibra o controle territorial com segurança, evitando os riscos das outras opções legais.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - W - W - - -
+2|- - - - - - - B
+3|- - W - - - - -
+4|- - - - - - - -
+5|W - - - B - - -
+6|- B - - - - - -
+7|B - B - WK - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,5]       -3.5
+    [7,6] -> [6,7]       -3.5
+    [2,7] -> [1,6]       -4.5
+    [5,4] -> [4,3]       -4.5
+    [6,1] -> [5,2]       -4.5
+    [7,6] -> [6,5]       -4.5  <-- jogada escolhida
+    [7,2] -> [6,3]       -6.0
+----------------------------------------------------------------------
+
+[5/6] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 26 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [7,2] -> [6,3]
+  Custo: 2.5 peao(oes) -- este lance vale -7.0, e [6,1] -> [5,2] valia -4.5
+  O adversario captura em seguida: [6,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABRIU_NOVA_AMEACA | impacto: Perde vantagem
+  Motivo declarado: Desenvolve uma peça de defesa para o centro, fortalecendo a estrutura sem criar vulnerabilidades imediatas ou abrir linhas perigosas para a dama adversária.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - W - W - - -
+2|- - - - - - - B
+3|- - W - - - - -
+4|- - - - - - - -
+5|W - - - B - WK -
+6|- B - - - - - -
+7|B - B - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,1] -> [5,2]       -4.5
+    [2,7] -> [1,6]       -5.5
+    [5,4] -> [4,3]       -5.5
+    [5,4] -> [4,5]       -5.5
+    [7,2] -> [6,3]       -7.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[6/6] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 28 | autor: LLM_Qwen_3_6_Local_Moderado_Pretas (LLM_Moderado)
+  Jogada: [5,4] -> [4,3]
+  Custo: 3.0 peao(oes) -- este lance vale -7.0, e [5,4] -> [4,5] valia -4.0
+  O adversario captura em seguida: [6,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABRIU_NOVA_AMEACA | impacto: Perde vantagem
+  Motivo declarado: Este lance move a peça central para uma casa segura ([4,3]), evitando expô-la à Dama adversária em [5,6] e mantendo o equilíbrio posicional sem riscos desnecessários de captura imediata.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|- - W - W - - -
+2|- - - - - - - B
+3|- - W - - - - -
+4|- - - - - - - -
+5|- - - - B - WK -
+6|- - - B - - - -
+7|B - WK - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,5]       -4.0
+    [5,4] -> [4,3]       -7.0  <-- jogada escolhida
+    [2,7] -> [1,6]       -8.0
+    [6,3] -> [5,2]       -8.0
+    [7,0] -> [6,1]       -8.0
+----------------------------------------------------------------------
+

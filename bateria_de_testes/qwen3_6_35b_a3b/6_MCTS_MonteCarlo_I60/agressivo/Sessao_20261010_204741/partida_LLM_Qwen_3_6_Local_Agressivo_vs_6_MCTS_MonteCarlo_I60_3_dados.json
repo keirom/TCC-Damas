@@ -1,0 +1,346 @@
+{
+    "id_partida": 3,
+    "confronto": "LLM_Qwen_3_6_Local_Agressivo_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Agressivo",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 36,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 5.7309,
+            "medio_segundos": 0.3184,
+            "max_segundos": 0.6212
+        },
+        "pretas": {
+            "total_segundos": 201.6556,
+            "medio_segundos": 11.2031,
+            "max_segundos": 40.0961,
+            "medio_segundos_sem_retry": 9.5035
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 3,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 17,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            9.947,
+            13.66,
+            2.847,
+            3.148,
+            2.941,
+            16.478,
+            3.538,
+            3.124,
+            40.096,
+            13.794,
+            18.675,
+            27.708,
+            2.952,
+            2.481,
+            2.284,
+            6.478,
+            4.487,
+            27.017
+        ],
+        "brancas": [
+            0.621,
+            0.541,
+            0.6,
+            0.551,
+            0.524,
+            0.465,
+            0.481,
+            0.42,
+            0.373,
+            0.299,
+            0.264,
+            0.208,
+            0.186,
+            0.104,
+            0.085,
+            0.005,
+            0.003,
+            0.002
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avançar a peça para o centro do tabuleiro (coluna 3), ocupando uma casa estratégica que permite futuros avanços ofensivos contra as peças brancas concentradas na ala esquerda superior, criando pressão imediata sem expor a peça desnecessariamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Avançar a peça central para uma casa segura (linha 3), aproximando-se da zona de promoção sem se expor à captura imediata pela peça branca em [1,2], ao contrário do movimento para [3,4] que seria vulnerável. Este lance mantém a iniciativa e pressiona o centro.\",",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "\"Apenas lance legal disponível; a captura é obrigatória. A peça avança para [3,2], eliminando uma peça adversária e se posicionando mais perto da promoção.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e reposicionar minha pedra em casa ativa [1,0], recuperando material sem iniciar imediatamente uma sequência de trocas desvantajosa.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[1,0] -> [3,2]",
+            "motivo": "\"Executar a única captura obrigatória disponível para eliminar uma peça adversária e manter a iniciativa. O lance remove um oponente do tabuleiro sem alternativas passivas permitidas pelas regras.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[3,2] -> [2,3]",
+            "motivo": "Avançar a peça de ataque principal para o setor direito do tabuleiro, ocupando uma casa avançada (2,3) que pressiona as linhas adversárias e não se expõe a capturas imediatas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avançar para casa segura (quadrado negro) na 5ª fila, mantendo pressão central e evitando exposição imediata a capturas brancas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "\"Avançar agressivamente para o meio do tabuleiro, criando pressão sobre as peças adversárias centrais e preparando terreno de ataque.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[5,6] -> [4,7] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 19,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Avançar para casa central segura (4,1) criando uma futura ameaça de captura sobre a peça branca em (3,2) e controlando o lado esquerdo do tabuleiro sem expor minha peça.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,7] -> [4,5]",
+            "motivo": "Capturar a pedra branca em (5,6) com a peça de (6,7), ativando-a para o centro do tabuleiro na casa (4,5). Este lance é mais ativo que recuar para (6,5), pois coloca uma peça preta avançada e ameaçadora no setor médio, alinhado à postura ofensiva.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[4,5] -> [3,4]",
+            "motivo": "Avançar a peça central (4,5) para (3,4), ocupando uma casa segura e ativa na fila de ataque, pressionando o centro branco sem se expor às bordas perigosas ou capturas imediatas das peças brancas em fila 2.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[7,6] -> [5,4]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e posicionar minha peça em (5,4), centralizando-a para futuras ameaças ofensivas no tabuleiro.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avançar agressivamente para (4,3), ocupando uma casa central ativa que ameaça avanços futuros e pressiona a estrutura adversária sem expor a peça desnecessariamente. Este movimento mantém o iniciativa ofensiva em vez de recuar ou jogar passivamente.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e ativar minha peça no centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avançar a peça para (6,3) criando uma ameaça direta sobre a pedra adversária em (5,4), forçando o oponente a reagir e evitando passividade. Este lance busca exercer pressão ofensiva no centro do tabuleiro.\",",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Ativar a peça em (7,0) para o tabuleiro na casa segura (6,1), evitando cair no raio de ação da dama adversária e mantendo material vivo para contra-ataque.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Avançar a peça única para a fila de promoção (linha 0), criando uma ameaça direta e forçando o adversário a reagir; é o único lance legal disponível nesta rodada.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avançar a peça para o centro do tabuleiro (coluna 3), ocupando uma casa estratégica que permite futuros avanços ofensivos contra as peças brancas concentradas na ala esquerda superior, criando pressão imediata sem expor a peça desnecessariamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Avançar a peça central para uma casa segura (linha 3), aproximando-se da zona de promoção sem se expor à captura imediata pela peça branca em [1,2], ao contrário do movimento para [3,4] que seria vulnerável. Este lance mantém a iniciativa e pressiona o centro.\",",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "\"Apenas lance legal disponível; a captura é obrigatória. A peça avança para [3,2], eliminando uma peça adversária e se posicionando mais perto da promoção.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e reposicionar minha pedra em casa ativa [1,0], recuperando material sem iniciar imediatamente uma sequência de trocas desvantajosa.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[1,0] -> [3,2]",
+            "motivo": "\"Executar a única captura obrigatória disponível para eliminar uma peça adversária e manter a iniciativa. O lance remove um oponente do tabuleiro sem alternativas passivas permitidas pelas regras.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[3,2] -> [2,3]",
+            "motivo": "Avançar a peça de ataque principal para o setor direito do tabuleiro, ocupando uma casa avançada (2,3) que pressiona as linhas adversárias e não se expõe a capturas imediatas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avançar para casa segura (quadrado negro) na 5ª fila, mantendo pressão central e evitando exposição imediata a capturas brancas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "\"Avançar agressivamente para o meio do tabuleiro, criando pressão sobre as peças adversárias centrais e preparando terreno de ataque.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": "Avançar a peça pela ala direita para ganhar espaço e tempo sem entrar em conflitos imediatos no centro, mantendo a peça segura longe das peças adversárias concentradas na coluna 2 e 4.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": "Avançar a peça pela ala direita para ganhar espaço no tabuleiro e pressionar o lado oposto ao foco das peças adversárias, mantendo segurança imediata.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": "Avançar a peça central para uma casa branca estratégica que facilita manobras futuras e pressiona o meio do tabuleiro, onde as peças adversárias estão mais concentradas.\" , \"linha_origem\": 5, \"coluna_origem\": 4, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Avançar para casa central segura (4,1) criando uma futura ameaça de captura sobre a peça branca em (3,2) e controlando o lado esquerdo do tabuleiro sem expor minha peça.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,7] -> [4,5]",
+            "motivo": "Capturar a pedra branca em (5,6) com a peça de (6,7), ativando-a para o centro do tabuleiro na casa (4,5). Este lance é mais ativo que recuar para (6,5), pois coloca uma peça preta avançada e ameaçadora no setor médio, alinhado à postura ofensiva.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[4,5] -> [3,4]",
+            "motivo": "Avançar a peça central (4,5) para (3,4), ocupando uma casa segura e ativa na fila de ataque, pressionando o centro branco sem se expor às bordas perigosas ou capturas imediatas das peças brancas em fila 2.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[7,6] -> [5,4]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e posicionar minha peça em (5,4), centralizando-a para futuras ameaças ofensivas no tabuleiro.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avançar agressivamente para (4,3), ocupando uma casa central ativa que ameaça avanços futuros e pressiona a estrutura adversária sem expor a peça desnecessariamente. Este movimento mantém o iniciativa ofensiva em vez de recuar ou jogar passivamente.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Executar a captura obrigatória para eliminar uma peça adversária e ativar minha peça no centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avançar a peça para (6,3) criando uma ameaça direta sobre a pedra adversária em (5,4), forçando o oponente a reagir e evitando passividade. Este lance busca exercer pressão ofensiva no centro do tabuleiro.\",",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Ativar a peça em (7,0) para o tabuleiro na casa segura (6,1), evitando cair no raio de ação da dama adversária e mantendo material vivo para contra-ataque.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Avançar a peça única para a fila de promoção (linha 0), criando uma ameaça direta e forçando o adversário a reagir; é o único lance legal disponível nesta rodada.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

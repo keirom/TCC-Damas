@@ -18,6 +18,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import seaborn as sns  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
+from scipy import stats  # noqa: E402
 
 from codigos import caminhos  # noqa: E402
 from codigos.ai import posturas  # noqa: E402
@@ -29,6 +30,7 @@ from codigos.analise import alluvial  # noqa: E402
 from codigos.analise.categorias_jogadas import (  # noqa: E402
     CATEGORIAS_DE_ALUCINACAO, CATEGORIAS_DETALHADAS, ORDEM_CATEGORIAS_DETALHADAS,
 )
+from codigos.analise import descricao as desc  # noqa: E402
 
 POSTURAS = list(posturas.ORDEM_POSTURAS)
 ROTULO_POSTURA = {p: p.capitalize() for p in POSTURAS}
@@ -55,7 +57,8 @@ ROTULO_GRUPO = {}
 
 
 def rot(grupo) -> str:
-    return ROTULO_GRUPO.get(grupo, grupo)
+    """Nome do grupo nos gráficos: o modelo ("Qwen Local" -> "Qwen2.5 7B")."""
+    return ROTULO_GRUPO.get(grupo) or desc.modelo(grupo)
 
 
 def ordenar_oponentes(oponentes):
@@ -69,7 +72,7 @@ def cor_llm(llm, llms) -> str:
 
 def salvar_fig(fig, nome, **kw):
     caminho = caminhos.arquivo(nome, **kw)
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"   [OK] {caminhos.relativo(caminho)}")
     return caminho
@@ -109,8 +112,8 @@ class Relatorio:
             caminho = caminhos.arquivo(nome, **kw)
             cabecalho = [
                 "Gerado pela Etapa 8 (codigos/analise/etapa8_analises_complementares.py).",
-                "IC = intervalo de confiança de 95%. Com muitos testes, cerca de 1 em 20",
-                "dá p < 0,05 por acaso: leia os p-valores em conjunto, não isolados.",
+                "IC = intervalo de confiança de 95%. Os p-valores abaixo são sem correção;",
+                "a seção 10 do relatório geral diz quais continuam significativos com Holm.",
                 "",
             ]
             Path(caminho).write_text("\n".join(cabecalho + linhas) + "\n", encoding="utf-8")
@@ -122,12 +125,12 @@ def grafico_cobertura(partidas, rel):
     llms = sorted(partidas["llm"].unique())
     oponentes = ordenar_oponentes(partidas["oponente"].unique())
     linhas = [(llm, p) for llm in llms for p in POSTURAS]
-    matriz = pd.DataFrame(0, index=[f"{l} · {ROTULO_POSTURA[p]}" for l, p in linhas],
+    matriz = pd.DataFrame(0, index=[f"{rot(l)} · {ROTULO_POSTURA[p]}" for l, p in linhas],
                           columns=[nome_op(o) for o in oponentes])
     contagem = partidas.groupby(["llm", "postura", "oponente"]).size()
     for (llm, p) in linhas:
         for o in oponentes:
-            matriz.loc[f"{llm} · {ROTULO_POSTURA[p]}", nome_op(o)] = int(contagem.get((llm, p, o), 0))
+            matriz.loc[f"{rot(llm)} · {ROTULO_POSTURA[p]}", nome_op(o)] = int(contagem.get((llm, p, o), 0))
     fig, ax = plt.subplots(figsize=(1.6 * len(oponentes) + 3, 0.5 * len(linhas) + 1.8))
     sns.heatmap(matriz.clip(upper=100), annot=matriz, fmt="d", cmap="Greens", vmin=0, vmax=100,
                 cbar_kws={"label": "partidas concluídas (escala até 100)"}, linewidths=0.5, ax=ax)
@@ -156,6 +159,7 @@ def tabela_desfecho(partidas) -> pd.DataFrame:
     linhas = []
     for (llm, op), g in partidas.groupby(["llm", "oponente"]):
         teste = est.teste_independencia(pd.crosstab(g["postura"], g["vitoria"]))
+        est.registrar(llm, f"postura x vitória: {nome_op(op)}", teste["p"])
         grupos = [(p, g[g["postura"] == p]) for p in POSTURAS if (g["postura"] == p).any()]
         for postura, h in grupos + [("todas", g)]:
             n = len(h)
@@ -234,7 +238,7 @@ def grafico_desfecho(tab, llm):
     salvar_fig(fig, "grafico_desfecho.png", llm=llm)
 
 
-def grafico_llms_desfecho(tab, llms):
+def grafico_llms_desfecho(tab, llms, ref=None):
     t = tab[tab["postura"] == "todas"]
     oponentes = ordenar_oponentes(t["oponente"])
     fig, ax = plt.subplots(figsize=(10, 0.9 * len(oponentes) * max(1, len(llms) / 2) + 1.5))
@@ -244,7 +248,7 @@ def grafico_llms_desfecho(tab, llms):
             yy = i + (k - (len(llms) - 1) / 2) * altura
             linha = t[(t["oponente"] == op) & (t["llm"] == llm)]
             if linha.empty:
-                ax.text(1, yy, f"{llm}: sem partidas", va="center", fontsize=8, color="#c62828")
+                ax.text(1, yy, f"{rot(llm)}: sem partidas", va="center", fontsize=8, color="#c62828")
                 continue
             r = linha.iloc[0]
             ax.barh(yy, r["pct_vitoria"], height=altura * 0.9, color=cor_llm(llm, llms),
@@ -254,16 +258,21 @@ def grafico_llms_desfecho(tab, llms):
                         fmt="none", ecolor="black", capsize=2.5, lw=0.9)
             ax.text(min(r["ic95_sup"], 100) + 1.5, yy,
                     f"{est.num(r['pct_vitoria'], 0)}% (n={int(r['partidas'])})", va="center", fontsize=8)
+        if ref is not None and (ref["oponente"] == op).any():
+            v = ref[ref["oponente"] == op].iloc[0]["pct_vitoria"]
+            ax.plot([v, v], [i - 0.45, i + 0.45], color="#c62828", lw=1.6, ls="--")
     ax.set_yticks(range(len(oponentes)))
     ax.set_yticklabels([nome_op(o) for o in oponentes])
     ax.invert_yaxis()
     ax.set_xlim(0, 118)
     ax.set_xticks(range(0, 101, 20))
     ax.set_xlabel("% de vitórias da LLM (as 3 posturas somadas)  —  barra preta: IC 95%")
-    ax.legend(handles=[Patch(color=cor_llm(l, llms), label=l) for l in llms] +
+    extra = ([plt.Line2D([], [], color="#c62828", ls="--", lw=1.6, label="jogador aleatório")]
+             if ref is not None and not ref.empty else [])
+    ax.legend(handles=[Patch(color=cor_llm(l, llms), label=rot(l)) for l in llms] + extra +
               [Patch(facecolor="white", edgecolor="gray", hatch="///", label=f"< {PEQUENA} partidas")],
               loc="lower right", fontsize=8.5)
-    ax.set_title("Vitórias da LLM por oponente: " + " × ".join(llms))
+    ax.set_title("Vitórias da LLM por oponente: " + " × ".join(map(rot, llms)))
     ax.grid(axis="y", visible=False)
     salvar_fig(fig, "grafico_llms_desfecho.png", geral=True)
 
@@ -299,6 +308,7 @@ def grafico_quem_comeca(partidas, llm, rel):
     p["comecou"] = quem_comeca(p, adv)
     tab = pd.crosstab(p["comecou"], p["resultado"])
     teste = est.teste_independencia(tab)
+    est.registrar(llm, "quem começa x resultado", teste["p"])
     cor_esq = {"LLM": "#922b21", adv: jog.cor(jog.HUMANO if adv == "Pessoa" else jog.ALGORITMO)}
 
     fig, ax = plt.subplots(figsize=(8.5, 5.5))
@@ -358,10 +368,11 @@ def aprendizado(j, llm, rel):
             ax.legend(fontsize=8, loc="upper right", framealpha=0.85)
         rho_t, p_t = zip(*[est.spearman(g["ordem"], g[c]) for c, *_ in METRICAS_APRENDIZADO])
         for (col, *_), rho, p in zip(METRICAS_APRENDIZADO, rho_t, p_t):
+            est.registrar(llm, f"aprendizado ({col}): {nome_op(op)}", p)
             linhas.append({"llm": llm, "oponente": op, "postura": "todas", "metrica": col,
                            "partidas": len(g), "rho_spearman": rho, "p": p})
         axes[-1].set_xlabel("Ordem da partida no confronto (1 = primeira; a memória entre partidas vai crescendo)")
-        fig.suptitle(f"{llm} × {nome_op(op)}: evolução ao longo das partidas\n"
+        fig.suptitle(f"{rot(llm)} × {nome_op(op)}: evolução ao longo das partidas\n"
                      f"linha = média móvel (janela = n/5, entre 3 e 20 partidas); ρ = Spearman com a ordem"
                      + aviso_amostra(n_max), fontsize=10.5)
         fig.tight_layout()
@@ -389,7 +400,7 @@ def aprendizado(j, llm, rel):
     fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(oponentes) + 2))
     sns.heatmap(valores.astype(float), annot=anot.values, fmt="", cmap="RdYlGn", vmin=-0.5, vmax=0.5,
                 center=0, linewidths=0.5, cbar_kws={"label": "tendência (ρ orientado)"}, ax=ax)
-    ax.set_title(f"{llm}: a LLM melhora ao longo das partidas?\n"
+    ax.set_title(f"{rot(llm)}: a LLM melhora ao longo das partidas?\n"
                  "verde = melhora, vermelho = piora; * p<0,05  ** p<0,01  *** p<0,001", fontsize=10.5)
     plt.setp(ax.get_xticklabels(), rotation=0, fontsize=8.5)
     salvar_fig(fig, "grafico_aprendizado_resumo.png", llm=llm)
@@ -451,7 +462,7 @@ def grafico_llms_tipos(tipos, llms, n_comuns):
                 continue
             vals = linha.iloc[0][categorias].astype(float).values
             ys = np.arange(len(categorias)) + (k - (len(llms) - 1) / 2) * altura
-            ax.barh(ys, vals, height=altura * 0.92, color=cor_llm(llm, llms), label=llm)
+            ax.barh(ys, vals, height=altura * 0.92, color=cor_llm(llm, llms), label=rot(llm))
             for yy, v in zip(ys, vals):
                 if v > 0:
                     ax.text(v + 0.5, yy, est.num(v, 1 if v >= 1 else 2), va="center", fontsize=6.5)
@@ -463,7 +474,7 @@ def grafico_llms_tipos(tipos, llms, n_comuns):
     axes[0][0].set_yticklabels(categorias)
     axes[0][0].invert_yaxis()
     axes[0][-1].legend(loc="lower right", fontsize=9)
-    fig.suptitle(f"Tipos de jogada: {' × '.join(llms)}  —  média dos {n_comuns} confrontos que todas já jogaram "
+    fig.suptitle(f"Tipos de jogada: {' × '.join(map(rot, llms))}  —  média dos {n_comuns} confrontos que todas já jogaram "
                  "(cada confronto pesa igual)", fontsize=11)
     fig.tight_layout()
     salvar_fig(fig, "grafico_llms_tipos_jogada.png", geral=True)
@@ -482,12 +493,18 @@ METRICAS_QUALIDADE = [
 
 def comparar_qualidade(j, comuns, llms, rel):
     sub = _no_comum(j, comuns)
-    linhas = []
+    linhas, linhas_pares = [], []
     fig, axes = plt.subplots(2, 4, figsize=(15, 7.5))
     axes = axes.ravel()
     for ax, (col, rotulo, fator) in zip(axes, METRICAS_QUALIDADE):
         grupos = {l: sub[sub["llm"] == l][col] * fator for l in llms}
-        p = est.mann_whitney(*grupos.values()) if len(llms) == 2 else math.nan
+        # Com 3+ LLMs, Mann-Whitney par a par (a correção de Holm cuida da multiplicidade).
+        pares = {(a, b): est.registrar("Comparação entre LLMs", f"{rotulo}: {a} x {b}",
+                                       est.mann_whitney(grupos[a], grupos[b]))
+                 for i, a in enumerate(llms) for b in llms[i + 1:]}
+        p = next(iter(pares.values())) if len(pares) == 1 else math.nan
+        for (a, b), p_par in pares.items():
+            linhas_pares.append({"metrica": rotulo, "llm_a": a, "llm_b": b, "p_mann_whitney": p_par})
         for k, llm in enumerate(llms):
             m, lo, hi = est.media_ic(grupos[llm])
             ax.bar(k, m, color=cor_llm(llm, llms), width=0.65)
@@ -497,26 +514,30 @@ def comparar_qualidade(j, comuns, llms, rel):
             linhas.append({"metrica": rotulo, "llm": llm, "partidas": int(grupos[llm].notna().sum()),
                            "media": m, "ic95_inf": lo, "ic95_sup": hi, "p_mann_whitney": p})
         ax.set_xticks(range(len(llms)))
-        ax.set_xticklabels(llms, fontsize=9)
-        ax.set_title(f"{rotulo}\n{est.fmt_p(p)}", fontsize=9.5)
+        ax.set_xticklabels([rot(l).replace(" ", "\n", 1) for l in llms], fontsize=9)
+        ax.set_title(f"{rotulo}\n{est.fmt_p(p) if len(pares) == 1 else 'p par a par no relatório'}", fontsize=9.5)
         ax.margins(y=0.25)
     axes[-1].axis("off")
     ops = sorted({nome_op(o) for o, _ in comuns})
-    n_por_llm = ", ".join(f"{l}: {int((sub['llm'] == l).sum())} partidas" for l in llms)
+    n_por_llm = ", ".join(f"{rot(l)}: {int((sub['llm'] == l).sum())} partidas" for l in llms)
     axes[-1].text(0, 0.95, "Confrontos em comum:\n" + "\n".join(f"• {o}" for o in ops) +
                   f"\n\n{n_por_llm}\n\nbarra preta: IC 95% (bootstrap)\np: Mann-Whitney entre as LLMs",
                   va="top", fontsize=9, transform=axes[-1].transAxes)
-    fig.suptitle(f"{' × '.join(llms)} nos mesmos confrontos", fontsize=12)
+    fig.suptitle(f"{' × '.join(map(rot, llms))} nos mesmos confrontos", fontsize=12)
     fig.tight_layout()
     salvar_fig(fig, "grafico_llms_qualidade.png", geral=True)
     tab = pd.DataFrame(linhas)
     salvar_csv(tab, "comparacao_llms_qualidade.csv", geral=True)
+    pares = pd.DataFrame(linhas_pares)
+    salvar_csv(pares, "comparacao_llms_qualidade_pares.csv", geral=True)
 
     rel.add(None, f"3) {' x '.join(llms)} NOS {len(comuns)} CONFRONTOS EM COMUM ({n_por_llm})")
     for rotulo, g in tab.groupby("metrica", sort=False):
         valores = "  |  ".join(f"{r.llm}: {est.num(r.media, 1)} [{est.num(r.ic95_inf, 1)}-{est.num(r.ic95_sup, 1)}]"
                                for r in g.itertuples())
-        rel.add(None, f"  {rotulo:32s} {valores}   ({est.fmt_p(g['p_mann_whitney'].iloc[0])})")
+        ps = ", ".join(f"{r.llm_a} x {r.llm_b}: {est.fmt_p(r.p_mann_whitney)}"
+                       for r in pares[pares["metrica"] == rotulo].itertuples())
+        rel.add(None, f"  {rotulo:32s} {valores}   ({ps})")
     rel.add(None)
 
 
@@ -541,6 +562,8 @@ def estilo_postura(tax, tab_desf, llm, rel):
     tab = pd.crosstab(d["postura"], d["categoria"]).reindex(index=ordem_p, columns=colunas, fill_value=0)
     teste = est.teste_independencia(tab)
     teste_imp = est.teste_independencia(pd.crosstab(d["postura"], d["impacto"]))
+    est.registrar(llm, "postura x tipo de jogada", teste["p"])
+    est.registrar(llm, "postura x impacto do lance", teste_imp["p"])
     res = est.residuos_ajustados(tab)
     pct = tab.div(tab.sum(axis=1), axis=0) * 100
 
@@ -548,6 +571,8 @@ def estilo_postura(tax, tab_desf, llm, rel):
     for op, g in d.groupby("oponente"):
         t_cat = est.teste_independencia(pd.crosstab(g["postura"], g["categoria"]))
         t_imp = est.teste_independencia(pd.crosstab(g["postura"], g["impacto"]))
+        est.registrar(llm, f"postura x tipo de jogada: {nome_op(op)}", t_cat["p"])
+        est.registrar(llm, f"postura x impacto do lance: {nome_op(op)}", t_imp["p"])
         dsf = tab_desf[(tab_desf["llm"] == llm) & (tab_desf["oponente"] == op) & (tab_desf["postura"] == "todas")]
         por_op.append({"oponente": op, "lances": len(g),
                        "v_cramer_tipo": t_cat["v_cramer"], "p_tipo": t_cat["p"],
@@ -798,7 +823,7 @@ def grafico_llms_justificativa(tax, comuns, llms):
     for k, llm in enumerate(llms):
         t = tab[tab["llm"] == llm].set_index("alegacao").reindex(nomes)
         ys = np.arange(len(nomes)) + (k - (len(llms) - 1) / 2) * altura
-        ax.barh(ys, t["pct_coerencia"], height=altura * 0.9, color=cor_llm(llm, llms), label=llm)
+        ax.barh(ys, t["pct_coerencia"], height=altura * 0.9, color=cor_llm(llm, llms), label=rot(llm))
         ax.errorbar(t["pct_coerencia"], ys, xerr=est.barra_erro(t["pct_coerencia"], t["ic95_inf"], t["ic95_sup"]),
                     fmt="none", ecolor="black", capsize=2, lw=0.8)
         for yy, (_, r) in zip(ys, t.iterrows()):
@@ -809,7 +834,7 @@ def grafico_llms_justificativa(tax, comuns, llms):
     ax.set_xlim(0, 112)
     ax.set_xlabel("% das alegações confirmadas pelo tabuleiro (IC 95%)")
     ax.legend(loc="lower right")
-    ax.set_title(f"Coerência da justificativa: {' × '.join(llms)} (confrontos em comum)")
+    ax.set_title(f"Coerência da justificativa: {' × '.join(map(rot, llms))} (confrontos em comum)")
     salvar_fig(fig, "grafico_llms_justificativa.png", geral=True)
 
 
@@ -918,13 +943,13 @@ def grafico_llms_material(curvas, comuns, llms):
     for llm in llms:
         s = curva[curva["llm"] == llm]
         n = c[c["llm"] == llm][["sessao", "partida"]].drop_duplicates().shape[0]
-        ax.plot(s["lance"], s["media"], color=cor_llm(llm, llms), lw=2, label=f"{llm} (n={n})")
+        ax.plot(s["lance"], s["media"], color=cor_llm(llm, llms), lw=2, label=f"{rot(llm)} (n={n})")
         ax.fill_between(s["lance"], s["inf"], s["sup"], color=cor_llm(llm, llms), alpha=0.15, lw=0)
     ax.axhline(0, color="black", lw=0.8)
     ax.set_xlabel("lance da partida")
     ax.set_ylabel("saldo de material (LLM − adversário, peões)")
     ax.legend()
-    ax.set_title(f"Saldo de material ao longo da partida: {' × '.join(llms)} (confrontos em comum)")
+    ax.set_title(f"Saldo de material ao longo da partida: {' × '.join(map(rot, llms))} (confrontos em comum)")
     salvar_fig(fig, "grafico_llms_material.png", geral=True)
 
 
@@ -944,6 +969,7 @@ def tempo_qualidade(j, llm, rel):
             ax.scatter(s[x].clip(upper=limite), s[col], s=10, alpha=0.45, color=COR_POSTURA[postura],
                        label=ROTULO_POSTURA[postura], lw=0)
         rho, p = est.spearman(d[x], d[col])
+        est.registrar(llm, f"tempo x {rotulo}", p)
         textos.append(f"{rotulo}: ρ = {est.num(rho, 2)} ({est.fmt_p(p)})")
         ax.set_title(f"ρ = {est.num(rho, 2)}, {est.fmt_p(p)}", fontsize=10)
         ax.set_xlabel("tempo médio por lance na partida (s, sem retentativas)")
@@ -954,6 +980,7 @@ def tempo_qualidade(j, llm, rel):
                 palette=COR_RESULTADO, legend=False, ax=axes[2], fliersize=2)
     grupos = [d[d["resultado"] == r][x] for r in ordem]
     p_res = est.mann_whitney(grupos[0], grupos[-1]) if len(grupos) >= 2 else math.nan
+    est.registrar(llm, "tempo nas vitórias x derrotas", p_res)
     axes[2].set_title(f"tempo por resultado ({ordem[0]} × {ordem[-1]}: {est.fmt_p(p_res)})", fontsize=10)
     axes[2].set_xlabel("")
     axes[2].set_ylabel("tempo médio por lance (s)")
@@ -966,6 +993,127 @@ def tempo_qualidade(j, llm, rel):
         rel.add(llm, f"  {t}")
     rel.add(llm, f"  tempo nas vitórias x derrotas: {est.fmt_p(p_res)}")
     rel.add(llm)
+
+
+# Linha de base: jogador aleatório (executar_referencia_aleatoria.py)
+def carregar_referencia_aleatoria() -> pd.DataFrame:
+    caminho = Path(caminhos.DADOS_PROCESSADOS) / "referencia_aleatoria" / "partidas.csv"
+    if not caminho.exists():
+        return pd.DataFrame()
+    d = pd.read_csv(caminho)
+    d["vitoria"] = d["vencedor"] == "VITORIA_ALEATORIO"
+    linhas = []
+    for op, g in d.groupby("oponente"):
+        pct, lo, hi = est.wilson(int(g["vitoria"].sum()), len(g))
+        linhas.append({"oponente": op, "partidas": len(g), "vitorias": int(g["vitoria"].sum()),
+                       "pct_vitoria": pct, "ic95_inf": lo, "ic95_sup": hi})
+    return pd.DataFrame(linhas)
+
+
+def comparar_com_aleatorio(tab_desf, ref, llms, rel):
+    t = tab_desf[(tab_desf["postura"] == "todas") & tab_desf["llm"].isin(llms)]
+    linhas = []
+    rel.add(None, "11) LLM x JOGADOR ALEATÓRIO (vitórias, posturas somadas)")
+    for r in ref.itertuples():
+        rel.add(None, f"  {nome_op(r.oponente):22s} aleatório {est.num(r.pct_vitoria, 1):>5}%  "
+                      f"[IC {est.num(r.ic95_inf, 0)}-{est.num(r.ic95_sup, 0)}%]  n={r.partidas}")
+        for llm in llms:
+            linha = t[(t["llm"] == llm) & (t["oponente"] == r.oponente)]
+            if linha.empty:
+                continue
+            l = linha.iloc[0]
+            tabela = pd.DataFrame([[l["vitorias"], l["partidas"] - l["vitorias"]],
+                                   [r.vitorias, r.partidas - r.vitorias]])
+            p = est.registrar("LLM x aleatório", f"{llm}: {nome_op(r.oponente)}",
+                              est.teste_independencia(tabela)["p"])
+            linhas.append({"llm": llm, "oponente": r.oponente, "pct_llm": l["pct_vitoria"],
+                           "pct_aleatorio": r.pct_vitoria, "p": p})
+            rel.add(None, f"      {llm:20s} {est.num(l['pct_vitoria'], 1):>5}%  ({est.fmt_p(p)})")
+    rel.add(None)
+    salvar_csv(pd.DataFrame(linhas), "comparacao_llms_aleatorio.csv", geral=True)
+
+
+# 12) Degradação descontada a dificuldade da fase (controle: jogador aleatório)
+FAIXAS_FASE = [(1, 10), (11, 20), (21, 30), (31, 40), (41, 50), (51, 60), (61, 10**6)]
+CORTE_FASE = 20
+
+
+def _faixa(n):
+    return next(f"{a}-{b}" if b < 10**6 else f">{a - 1}" for a, b in FAIXAS_FASE if a <= n <= b)
+
+
+def _lances_ruins_marcados(df):
+    return df.assign(ruim=df["lance_ruim_tipo"].notna() & (df["lance_ruim_tipo"].astype(str) != ""))
+
+
+def degradacao_vs_aleatorio(tax, llms, rel):
+    caminho = Path(caminhos.DADOS_PROCESSADOS) / "referencia_aleatoria" / "lances.csv"
+    if not caminho.exists():
+        print("   [AVISO] Sem referencia_aleatoria/lances.csv (rode executar_referencia_aleatoria.py --avaliar-lances).")
+        return
+    ref = _lances_ruins_marcados(pd.read_csv(caminho)).assign(llm="Aleatório")
+    d = tax[tax["llm"].isin(llms) & tax["jogador"].map(jog.eh_llm) & (tax["oponente"] != dp.OPONENTE_HUMANO)]
+    if "veio_de_fallback" in d.columns:
+        d = d[~d["veio_de_fallback"].astype(str).str.lower().isin(["true", "1"])]
+    d = pd.concat([_lances_ruins_marcados(d)[["llm", "oponente", "numero_lance", "ruim"]],
+                   ref[["llm", "oponente", "numero_lance", "ruim"]]])
+    d["fase"] = d["numero_lance"].map(_faixa)
+    ordem = [_faixa(a) for a, _ in FAIXAS_FASE]
+    por_fase = (d.groupby(["llm", "fase"])["ruim"].agg(pct=lambda s: 100 * s.mean(), lances="size")
+                .reset_index())
+    por_fase["fase"] = pd.Categorical(por_fase["fase"], ordem, ordered=True)
+    salvar_csv(por_fase.sort_values(["llm", "fase"]), "lances_ruins_por_fase_com_aleatorio.csv", geral=True)
+
+    def chances(s):
+        tarde, cedo = s[s["numero_lance"] > CORTE_FASE]["ruim"], s[s["numero_lance"] <= CORTE_FASE]["ruim"]
+        # +0,5 em cada célula (correção de Haldane) para nunca dividir por zero.
+        return [tarde.sum() + .5, (~tarde).sum() + .5, cedo.sum() + .5, (~cedo).sum() + .5]
+
+    rel.add(None, f"12) DEGRADAÇÃO DESCONTADA A FASE: razão de chances de lance ruim depois do lance "
+                  f"{CORTE_FASE} x antes, LLM / aleatório (1 = piora só o que a fase explica)")
+    linhas = []
+    base = d[d["llm"] == "Aleatório"]
+    for llm in llms:
+        logs, pesos = [], []
+        for op in ordenar_oponentes(d[d["llm"] == llm]["oponente"]):
+            x, y = d[(d["llm"] == llm) & (d["oponente"] == op)], base[base["oponente"] == op]
+            if x.empty or y.empty:
+                continue
+            a1, b1, c1, d1 = chances(x)
+            a2, b2, c2, d2 = chances(y)
+            logs.append(math.log(a1 * d1 / (b1 * c1)) - math.log(a2 * d2 / (b2 * c2)))
+            pesos.append(1 / sum(1 / v for v in (a1, b1, c1, d1, a2, b2, c2, d2)))
+            linhas.append({"llm": llm, "oponente": op, "razao_de_or": math.exp(logs[-1])})
+        if not logs:
+            continue
+        logs, pesos = np.array(logs), np.array(pesos)
+        m, ep = float((logs * pesos).sum() / pesos.sum()), float(pesos.sum() ** -0.5)
+        p = est.registrar("Degradação x aleatório", llm, float(2 * stats.norm.sf(abs(m / ep))))
+        linhas.append({"llm": llm, "oponente": "combinado", "razao_de_or": math.exp(m),
+                       "ic95_inf": math.exp(m - 1.96 * ep), "ic95_sup": math.exp(m + 1.96 * ep), "p": p})
+        rel.add(None, f"  {llm:16s} {est.num(math.exp(m), 2)} [IC {est.num(math.exp(m - 1.96 * ep), 2)}-"
+                      f"{est.num(math.exp(m + 1.96 * ep), 2)}]  ({est.fmt_p(p)}; {len(logs)} oponentes)")
+    rel.add(None)
+    salvar_csv(pd.DataFrame(linhas), "degradacao_descontada_fase.csv", geral=True)
+
+
+# 10) Correção de Holm para os muitos testes desta etapa
+def relatar_holm(rel):
+    tab = est.REGISTRO.tabela()
+    if tab.empty:
+        return
+    salvar_csv(tab, "testes_correcao_holm.csv", geral=True)
+    rel.add(None, "10) CORREÇÃO DE HOLM (por família de testes; p ajustado < 0,05)")
+    for familia, g in tab.groupby("familia", sort=False):
+        g = g.dropna(subset=["p"])
+        antes = g[g["significativo_sem_correcao"]]
+        depois = g[g["significativo_holm"]]
+        rel.add(None, f"  {familia}: {len(g)} testes; significativos {len(antes)} sem correção, "
+                      f"{len(depois)} com Holm")
+        for r in antes.sort_values("p").itertuples():
+            marca = "mantém" if r.significativo_holm else "PERDE"
+            rel.add(None, f"    [{marca}] {r.teste}: {est.fmt_p(r.p)} -> Holm {est.fmt_p(r.p_holm)}")
+    rel.add(None)
 
 
 def main():
@@ -987,7 +1135,7 @@ def main():
     grupos = llms + ([jog.GRUPO_HUMANOS] if len(humanas) else [])
     if len(humanas):
         quem = sorted({jog.llm_do_nome_agente(n) for n in humanas["Jogador_Pretas"]})
-        ROTULO_GRUPO[jog.GRUPO_HUMANOS] = f"{' / '.join(quem)} × pessoas"
+        ROTULO_GRUPO[jog.GRUPO_HUMANOS] = f"{' / '.join(map(desc.modelo, quem))} × pessoas"
     rel = Relatorio()
 
     print("\n[0] Cobertura das baterias")
@@ -1022,11 +1170,23 @@ def main():
     for llm in grupos:
         tempo_qualidade(j_todas, llm, rel)
 
+    print("\n[11] LLM x jogador aleatório")
+    ref = carregar_referencia_aleatoria()
+    if ref.empty:
+        print("   [AVISO] Sem dados_processados/referencia_aleatoria/partidas.csv "
+              "(rode executar_referencia_aleatoria.py).")
+    else:
+        comparar_com_aleatorio(tab_desf, ref, llms, rel)
+
+    print("\n[12] Degradação descontada a dificuldade da fase")
+    degradacao_vs_aleatorio(tax, llms, rel)
+
     print("\n[3] Comparação entre LLMs")
     if len(llms) >= 2:
         comuns = confrontos_comuns(partidas, llms)
         if comuns:
-            grafico_llms_desfecho(tab_desf[tab_desf["oponente"] != dp.OPONENTE_HUMANO], llms)
+            grafico_llms_desfecho(tab_desf[tab_desf["oponente"] != dp.OPONENTE_HUMANO], llms,
+                                  ref if not ref.empty else None)
             tipos = comparar_tipos(tax, comuns, llms)
             if not tipos.empty:
                 salvar_csv(tipos.round(3), "comparacao_llms_tipos_jogada.csv", geral=True)
@@ -1042,6 +1202,9 @@ def main():
     print("\n[8] Séries contra pessoas")
     from codigos.analise import analise_humanos
     analise_humanos.gerar(humanas, j_todas, tax, rel, rotulo=rot(jog.GRUPO_HUMANOS))
+
+    print("\n[10] Correção de Holm")
+    relatar_holm(rel)
 
     print("\n[relatórios]")
     rel.gravar()

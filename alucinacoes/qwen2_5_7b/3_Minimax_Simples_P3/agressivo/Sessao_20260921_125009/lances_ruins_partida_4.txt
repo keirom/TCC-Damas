@@ -1,0 +1,71 @@
+LANCES CLARAMENTE RUINS -- partida 4
+Sessao: qwen2_5_7b\3_Minimax_Simples_P3\agressivo\Sessao_20260921_125009
+LLM: Qwen Local | Oponente: 3_Minimax_Simples_P3
+Total: 2 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_Local_Agressivo_vs_3_Minimax_Simples_P3_4_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/2] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 19 | autor: LLM_Qwen_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [5,6] -> [4,5]
+  Custo: 4.5 peao(oes) -- este lance vale -3.5, e [5,4] -> [4,5] valia 1.0
+  O adversario captura em seguida: [4,5], [6,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Capturar uma peça adversária e criar ameaça dupla.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - - - W - - -
+2|- - - - - - - -
+3|- - W - W - W -
+4|- - - - - - - -
+5|B - - - B - B -
+6|- B - - - B - B
+7|- - B - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,5]       +1.0
+    [5,6] -> [4,7]       +0.0
+    [6,1] -> [5,2]       +0.0
+    [7,2] -> [6,3]       +0.0
+    [5,0] -> [4,1]       -1.0
+    [5,4] -> [4,3]       -3.5
+    [5,6] -> [4,5]       -3.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[2/2] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 29 | autor: LLM_Qwen_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [6,3] -> [5,4]
+  Custo: 1.0 peao(oes) -- este lance vale -6.5, e [5,6] -> [4,7] valia -5.5
+  O adversario captura em seguida: [5,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): AVANCO_POSICIONAL_SIMPLES | impacto: Não altera
+  Motivo declarado: Capturar duas peças adversárias e criar ameaça dupla.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - - - W - - -
+2|- - - - - - - -
+3|- - W - WK - - -
+4|- - - - - - - -
+5|B - - - - - B -
+6|- - - B - - - -
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,7]       -5.5
+    [5,0] -> [4,1]       -6.5
+    [5,6] -> [4,5]       -6.5
+    [6,3] -> [5,2]       -6.5
+    [6,3] -> [5,4]       -6.5  <-- jogada escolhida
+----------------------------------------------------------------------
+

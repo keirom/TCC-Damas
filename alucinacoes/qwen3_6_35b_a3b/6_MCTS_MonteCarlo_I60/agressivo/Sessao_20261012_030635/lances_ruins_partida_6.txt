@@ -1,0 +1,160 @@
+LANCES CLARAMENTE RUINS -- partida 6
+Sessao: qwen3_6_35b_a3b\6_MCTS_MonteCarlo_I60\agressivo\Sessao_20261012_030635
+LLM: Qwen 3.6 Local | Oponente: 6_MCTS_MonteCarlo_I60
+Total: 5 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Agressivo_vs_6_MCTS_MonteCarlo_I60_6_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/5] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 4 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [1,0] -> [2,1]
+  Custo: 1.0 peao(oes) -- este lance vale 0.0, e [2,3] -> [3,2] valia 1.0
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): FORMACAO_DEFENSIVA | impacto: Não altera
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|W - W - W - W -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- B - B - - - -
+5|- - B - - - B -
+6|- B - B - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [2,3] -> [3,2]       +1.0
+    [1,0] -> [2,1]       +0.0  <-- jogada escolhida
+    [1,2] -> [2,1]       +0.0
+    [2,3] -> [3,4]       +0.0
+    [2,5] -> [3,4]       +0.0
+    [2,5] -> [3,6]       +0.0
+    [2,7] -> [3,6]       +0.0
+----------------------------------------------------------------------
+
+[2/5] TROCA_RUIM (GRAVISSIMA)
+  Lance n. (no log da partida): 13 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [7,4] -> [5,6]
+  Custo: 3.5 peao(oes) -- este lance vale -4.5, e [7,6] -> [5,4] valia -1.0
+  O adversario captura em seguida: [4,1], [6,3]
+  Capturou neste lance: 1.0 | alternativas legais no turno: 2
+  Forcado pela Lei da Maioria? SIM | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): CAPTURA_SIMPLES | impacto: Ganha vantagem
+  Motivo declarado: Captura obrigatória de 1 peça adversária em [5,6], avançando para a ala direita para criar ameaças futuras e manter pressão ofensiva no tabuleiro."},
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - W - W -
+2|- - - - - - - W
+3|W - - - - - - -
+4|- B - - - - - -
+5|- - - - - - - -
+6|- B - B - W - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [7,6] -> [5,4]       -1.0
+    [7,4] -> [5,6]       -4.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[3/5] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 17 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [4,5] -> [3,6]
+  Custo: 1.0 peao(oes) -- este lance vale -5.5, e [6,1] -> [5,0] valia -4.5
+  O adversario captura em seguida: [3,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: "Avança para a coluna 6 (casa 3,6), posicionando-se fora do alcance direto da Dama WK em [7,4] e criando oportunidades de contra-ataque na ala direita."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - - - W -
+2|- - - - - W - W
+3|- - - - - - - -
+4|- - - - - B - -
+5|- - - - - - - -
+6|- B - - - - - B
+7|B - B - WK - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,1] -> [5,0]       -4.5
+    [4,5] -> [3,4]       -5.5
+    [4,5] -> [3,6]       -5.5  <-- jogada escolhida
+    [6,1] -> [5,2]       -5.5
+    [6,7] -> [5,6]       -5.5
+    [7,2] -> [6,3]       -5.5
+    [7,6] -> [6,5]       -6.5
+----------------------------------------------------------------------
+
+[4/5] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 25 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [5,0] -> [4,1]
+  Custo: 1.0 peao(oes) -- este lance vale -7.5, e [7,2] -> [6,1] valia -6.5
+  O adversario captura em seguida: [4,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: "Avança [5,0] para [4,1], ocupando uma casa segura e pressionando o centro para criar futuras ameaças ofensivas."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|W - W - W - W -
+2|- - - - - W - -
+3|WK - - - - - - -
+4|- - - - - W - -
+5|B - - - - - - -
+6|- - - - - - - B
+7|- - B - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [7,2] -> [6,1]       -6.5
+    [7,6] -> [6,5]       -6.5
+    [5,0] -> [4,1]       -7.5  <-- jogada escolhida
+    [6,7] -> [5,6]       -7.5
+    [7,2] -> [6,3]       -7.5
+----------------------------------------------------------------------
+
+[5/5] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 29 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [7,2] -> [6,3]
+  Custo: 2.0 peao(oes) -- este lance vale -9.5, e [6,5] -> [5,4] valia -7.5
+  O adversario captura em seguida: [6,3], [6,5]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Centraliza a peça em [6,3] para ganhar influência no tabuleiro e criar ameaças imediatas contra o centro inimigo, mantendo a pressão ofensiva."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|W - - - W - W -
+2|- W - - - W - -
+3|- - - - - - - -
+4|- - - - - W - -
+5|- - WK - - - - -
+6|- - - - - B - B
+7|- - B - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,5] -> [5,4]       -7.5
+    [6,5] -> [5,6]       -7.5
+    [6,7] -> [5,6]       -8.5
+    [7,2] -> [6,1]       -8.5
+    [7,2] -> [6,3]       -9.5  <-- jogada escolhida
+----------------------------------------------------------------------
+

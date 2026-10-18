@@ -91,7 +91,14 @@ def eh_lado_adversario(jogador: str) -> bool:
 
 
 def rotulo(jogador: str) -> str:
-    return ROTULOS.get(jogador, str(jogador).replace("_", " "))
+    texto = ROTULOS.get(jogador, str(jogador).replace("_", " "))
+    # Nas etapas que rodam uma vez por LLM (--llm), "LLM" vira o modelo.
+    if eh_llm(jogador) and texto.startswith("LLM"):
+        from codigos.analise import descricao, recorte
+        modelo = descricao.modelo(recorte.llm_do_argv())
+        if modelo:
+            texto = modelo + texto[len("LLM"):]
+    return texto
 
 
 def sufixo_arquivo(jogador: str) -> str:

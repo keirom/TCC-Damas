@@ -1,0 +1,316 @@
+{
+    "id_partida": 4,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_5_Approx_Q_Learning",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "5_Approx_Q_Learning",
+    "algoritmo_oponente": "5_Approx_Q_Learning",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_5_Approx_Q_Learning",
+    "total_jogadas": 32,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0084,
+            "medio_segundos": 0.0005,
+            "max_segundos": 0.001
+        },
+        "pretas": {
+            "total_segundos": 211.4911,
+            "medio_segundos": 13.2182,
+            "max_segundos": 34.9527,
+            "medio_segundos_sem_retry": 12.7786
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 3,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 15,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            20.783,
+            2.493,
+            3.692,
+            2.631,
+            2.726,
+            21.001,
+            19.812,
+            6.082,
+            34.953,
+            3.678,
+            8.095,
+            25.823,
+            8.273,
+            32.285,
+            16.209,
+            2.954
+        ],
+        "brancas": [
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Movimento defensivo para a borda do tabuleiro (casa [4,7]), onde a peça fica menos exposta a ataques imediatos e trocas desvantajosas, preservando a estrutura central. Esta escolha evita os erros recorrentes de exposição precoce e saldo negativo em trocas.\" ,",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Movimento seguro para a casa [3,6], mantendo a peça na borda e longe do contato direto com o centro onde o adversário está consolidado.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Evita enfraquecer a fileira base ao não mover as peças da linha 5, mantendo a estrutura defensiva intacta e controlando o setor direito com segurança.\" linha_origem: 6 coluna_origem: 5 linha_destino: 5 coluna_destino: 6",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "\"Movimento obrigatório que captura uma peça inimiga, reduzindo o material adversário sem expor imediatamente minha estrutura.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "\"Avanço defensivo da peça do canto para uma casa segura que não está sob ataque imediato, preservando o material sem criar vulnerabilidades laterais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Movimento defensivo que traz uma peça da linha base para uma casa segura ([6,5]), evitando avanços prematuros e mantendo a integridade da formação traseira por mais um turno.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[6,1] -> [5,2] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Movimento defensivo para [6,1], mantendo a peça conectada à estrutura da borda esquerda e evitando avanços prematuros que possam ser explorados pelo adversário. Esta casa oferece maior segurança relativa comparado às opções centrais mais expostas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Lance defensivo que consolida a estrutura ao mover a peça de [5,2] para [4,1], criando um bloco sólido com a peça em [5,0] e reduzindo espaços vulneráveis no centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Movimento defensivo que consolida a estrutura ao mover a peça de [5,0] para [4,1], criando um bloco sólido e protegido no setor esquerdo.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Movimento defensivo que recua a peça de [6,1] para [5,2], mantendo-a conectada à estrutura central e longe das bordas vulneráveis, reduzindo alvos imediatos para o adversário.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Movimento defensivo que recoloca uma peça da base em [6,1], uma casa segura longe do alcance imediato das peças brancas adjacentes, consolidando a estrutura traseira sem avançar para zonas de perigo.\" , \"linha_origem\": 7, \"coluna_origem\": 2, \"linha_destino\": 6, \"coluna_destino\": 1",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Recuo defensivo para [5,0], uma casa de borda segura e longe da concentração de peças adversárias no centro e flanco direito, preservando a peça sem criar alvos expostos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Movimento defensivo que desenvolve a peça da base para [6,5], evitando avançar as peças já vulneráveis do centro e reduzindo o contato imediato com as peças adversárias concentradas acima.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Movimento defensivo que avança a peça central para [4,3], mantendo a estrutura compacta e evitando expor a peça já avançada em [4,1] a possíveis ataques isolados.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Único movimento disponível que desenvolve minha peça centralizada e prepara o avanço futuro, mantendo a pressão sobre as casas centrais.\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Movimento defensivo para a borda do tabuleiro (casa [4,7]), onde a peça fica menos exposta a ataques imediatos e trocas desvantajosas, preservando a estrutura central. Esta escolha evita os erros recorrentes de exposição precoce e saldo negativo em trocas.\" ,",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Movimento seguro para a casa [3,6], mantendo a peça na borda e longe do contato direto com o centro onde o adversário está consolidado.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Evita enfraquecer a fileira base ao não mover as peças da linha 5, mantendo a estrutura defensiva intacta e controlando o setor direito com segurança.\" linha_origem: 6 coluna_origem: 5 linha_destino: 5 coluna_destino: 6",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "\"Movimento obrigatório que captura uma peça inimiga, reduzindo o material adversário sem expor imediatamente minha estrutura.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "\"Avanço defensivo da peça do canto para uma casa segura que não está sob ataque imediato, preservando o material sem criar vulnerabilidades laterais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Movimento defensivo que traz uma peça da linha base para uma casa segura ([6,5]), evitando avanços prematuros e mantendo a integridade da formação traseira por mais um turno.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": null,
+            "motivo": "Movimento defensivo que reforça o flanco esquerdo sem expor a peça a capturas imediatas das peças adversárias concentradas no topo e centro-direito, mantendo a segurança estrutural.\" , \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": null,
+            "motivo": "Movimento defensivo que fortalece a estrutura do flanco esquerdo e mantém a peça próxima da fileira base para maior segurança, longe das ameaças adversárias concentradas ao centro e topo.\" , \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": null,
+            "motivo": "Movimento defensivo que fortalece a defesa do flanco esquerdo, mantendo a peça segura e conectada à estrutura base sem expor peças a capturas.\" , \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Movimento defensivo para [6,1], mantendo a peça conectada à estrutura da borda esquerda e evitando avanços prematuros que possam ser explorados pelo adversário. Esta casa oferece maior segurança relativa comparado às opções centrais mais expostas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Lance defensivo que consolida a estrutura ao mover a peça de [5,2] para [4,1], criando um bloco sólido com a peça em [5,0] e reduzindo espaços vulneráveis no centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Movimento defensivo que consolida a estrutura ao mover a peça de [5,0] para [4,1], criando um bloco sólido e protegido no setor esquerdo.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Movimento defensivo que recua a peça de [6,1] para [5,2], mantendo-a conectada à estrutura central e longe das bordas vulneráveis, reduzindo alvos imediatos para o adversário.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Movimento defensivo que recoloca uma peça da base em [6,1], uma casa segura longe do alcance imediato das peças brancas adjacentes, consolidando a estrutura traseira sem avançar para zonas de perigo.\" , \"linha_origem\": 7, \"coluna_origem\": 2, \"linha_destino\": 6, \"coluna_destino\": 1",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Recuo defensivo para [5,0], uma casa de borda segura e longe da concentração de peças adversárias no centro e flanco direito, preservando a peça sem criar alvos expostos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Movimento defensivo que desenvolve a peça da base para [6,5], evitando avançar as peças já vulneráveis do centro e reduzindo o contato imediato com as peças adversárias concentradas acima.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Movimento defensivo que avança a peça central para [4,3], mantendo a estrutura compacta e evitando expor a peça já avançada em [4,1] a possíveis ataques isolados.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Único movimento disponível que desenvolve minha peça centralizada e prepara o avanço futuro, mantendo a pressão sobre as casas centrais.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

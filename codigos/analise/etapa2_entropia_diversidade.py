@@ -34,6 +34,7 @@ def saida(nome, **kwargs):
 
 from codigos.analise import impacto_jogadas as imp  # noqa: E402
 from codigos.analise import graficos_impacto as gimp  # noqa: E402
+from codigos.analise import descricao as desc
 caminho_csv = saida('taxonomia_por_lance.csv')
 
 df = pd.read_csv(caminho_csv)
@@ -146,7 +147,7 @@ def plotar_linhas_por_grupo(jogador_alvo, nome_arquivo, titulo):
     fig.tight_layout()
 
     caminho = saida(nome_arquivo, jogador=jogador_alvo)
-    fig.savefig(caminho, dpi=300, bbox_inches='tight')
+    desc.salvar(fig, caminho, dpi=300, bbox_inches='tight')
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho}')
 
@@ -216,7 +217,7 @@ def plotar_grade_algoritmo_vs(jogador_llm, nome_arquivo):
 
     fig.tight_layout(rect=[0, 0, 1, 1])
     caminho_vs = saida(nome_arquivo, jogador=jogador_llm)
-    fig.savefig(caminho_vs, dpi=300, bbox_inches='tight')
+    desc.salvar(fig, caminho_vs, dpi=300, bbox_inches='tight')
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho_vs}')
 
@@ -385,7 +386,7 @@ def gerar_saidas_por_confronto():
                              fontsize=13, fontweight='bold')
                 ax.grid(alpha=0.3)
                 fig.tight_layout()
-                fig.savefig(saida('grafico_entropia_blocos.png',
+                desc.salvar(fig, saida('grafico_entropia_blocos.png',
                                              oponente=oponente, jogador=jogador),
                             dpi=300, bbox_inches='tight')
                 plt.close(fig)

@@ -1,0 +1,294 @@
+{
+    "id_partida": 7,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_4_Minimax_AlphaBeta_P5",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "4_Minimax_AlphaBeta_P5",
+    "algoritmo_oponente": "4_Minimax_AlphaBeta_P5",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_4_Minimax_AlphaBeta_P5",
+    "total_jogadas": 30,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 3.2211,
+            "medio_segundos": 0.2147,
+            "max_segundos": 0.7355
+        },
+        "pretas": {
+            "total_segundos": 231.1392,
+            "medio_segundos": 15.4093,
+            "max_segundos": 44.5226,
+            "medio_segundos_sem_retry": 16.0804
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 2,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 15,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            31.949,
+            2.692,
+            12.109,
+            22.955,
+            3.012,
+            2.333,
+            2.428,
+            36.821,
+            3.337,
+            14.507,
+            2.513,
+            2.86,
+            43.088,
+            44.523,
+            6.014
+        ],
+        "brancas": [
+            0.315,
+            0.186,
+            0.438,
+            0.005,
+            0.059,
+            0.338,
+            0.162,
+            0.735,
+            0.265,
+            0.096,
+            0.571,
+            0.024,
+            0.011,
+            0.013,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Move a peça da ponta direita para a borda oposta (coluna 7), onde fica mais segura e longe do foco inicial de ataque branco no centro. Esta jogada evita abrir buracos na estrutura central ou nas colunas internas, reduzindo o risco de penetração adversária imediata e mantendo a coesão das peças restantes.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "\"A captura é obrigatória; este lance remove a peça adversária em [3,6] que ameaçava meu flanco direito, aproximando minha peça da área central de forma segura.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Este lance move uma peça para uma casa ([5,6]) que não está imediatamente sob ataque direto do adversário, reforçando a defesa da borda direita sem expor a nova posição. Ele evita os erros anteriores de mover peças para casas capturáveis ou deixar diagonais desprotegidas.\" , \"linha_origem\": 6, \"coluna_origem\": 7, \"linha_destino\": 5, \"coluna_destino\": 6",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "A captura é obrigatória; removo a peça central W[4,5] que era o pivô de ataque. O destino [3,4] não pode ser imediatamente recapturado pois não há peça branca em [4,3], tornando-o relativamente seguro.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "\"Captura obrigatória que remove a peça W[4,5], reduzindo o ataque do adversário e mantendo a integridade da formação defensiva.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[7,6] -> [6,7]",
+            "motivo": "Movimento defensivo que mantém a estrutura da base sem expor a peça a contra-ataques imediatos, evitando criar alvos fáceis para o adversário. Diferente de outros lances, este não destampa diagonais críticas nem avança prematuramente para zonas perigosas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Movimento defensivo que mantém a integridade da fileira traseira (linha 6) sem expor a peça a ataques imediatos, evitando criar fraquezas na estrutura. As outras opções avançam demais ou destapam diagonais para o adversário.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este movimento posiciona a peça na casa [4,1], que não é imediatamente atacável pelas peças adversárias próximas, evitando o risco de exposição a capturas imediatas (como ocorreria ao mover para [5,6]). Mantém uma estrutura compacta e segura no flanco esquerdo sem avançar excessivamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "\"Captura obrigatória pela regra da maioria; elimina a peça W[3,2] e avança para [2,3], removendo um adversário do tabuleiro.\" , linha_origem: 4 coluna_origem: 1 linha_destino: 2 coluna_destino: 3",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Movimento defensivo que avança a peça para [5,2] mantendo-a fora da linha de ataque direta da dama adversária WK[7,6], fortalecendo o centro sem criar vulnerabilidades imediatas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Movimento defensivo que mantém a peça em [7,4] fora da zona de controle imediato da dama WK[1,4], preservando o material e evitando exposições desnecessárias. As outras opções avançam para casas onde podem ser mais facilmente alvo ou desorganizam a estrutura defensiva atual.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Conecta as peças da base fortalecendo a formação defensiva e evita avanços desnecessários para zonas vulneráveis ao controle da dama adversária.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este movimento posiciona a peça em [4,1], uma casa segura longe do alcance direto da dama adversária (que está bloqueada pela peça em [6,3]). Consolida a defesa central sem remover o bloqueador estratégico e evita avançar para zonas expostas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Move a peça para uma casa adjacente à dama adversária, onde ela está segura contra captura imediata (sem ponte), e evita deslocar peças centrais da minha formação defensiva que poderiam ser mais críticas ou expostas em linhas de tiro futuras.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Movimento defensivo que mantém a peça mais próxima da borda esquerda, uma zona geralmente mais segura contra ataques de dama centralizada, ao invés de avançar para o centro [6,3] onde fica mais exposta.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Move a peça da ponta direita para a borda oposta (coluna 7), onde fica mais segura e longe do foco inicial de ataque branco no centro. Esta jogada evita abrir buracos na estrutura central ou nas colunas internas, reduzindo o risco de penetração adversária imediata e mantendo a coesão das peças restantes.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "\"A captura é obrigatória; este lance remove a peça adversária em [3,6] que ameaçava meu flanco direito, aproximando minha peça da área central de forma segura.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Este lance move uma peça para uma casa ([5,6]) que não está imediatamente sob ataque direto do adversário, reforçando a defesa da borda direita sem expor a nova posição. Ele evita os erros anteriores de mover peças para casas capturáveis ou deixar diagonais desprotegidas.\" , \"linha_origem\": 6, \"coluna_origem\": 7, \"linha_destino\": 5, \"coluna_destino\": 6",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "A captura é obrigatória; removo a peça central W[4,5] que era o pivô de ataque. O destino [3,4] não pode ser imediatamente recapturado pois não há peça branca em [4,3], tornando-o relativamente seguro.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "\"Captura obrigatória que remove a peça W[4,5], reduzindo o ataque do adversário e mantendo a integridade da formação defensiva.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[7,6] -> [6,7]",
+            "motivo": "Movimento defensivo que mantém a estrutura da base sem expor a peça a contra-ataques imediatos, evitando criar alvos fáceis para o adversário. Diferente de outros lances, este não destampa diagonais críticas nem avança prematuramente para zonas perigosas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Movimento defensivo que mantém a integridade da fileira traseira (linha 6) sem expor a peça a ataques imediatos, evitando criar fraquezas na estrutura. As outras opções avançam demais ou destapam diagonais para o adversário.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este movimento posiciona a peça na casa [4,1], que não é imediatamente atacável pelas peças adversárias próximas, evitando o risco de exposição a capturas imediatas (como ocorreria ao mover para [5,6]). Mantém uma estrutura compacta e segura no flanco esquerdo sem avançar excessivamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "\"Captura obrigatória pela regra da maioria; elimina a peça W[3,2] e avança para [2,3], removendo um adversário do tabuleiro.\" , linha_origem: 4 coluna_origem: 1 linha_destino: 2 coluna_destino: 3",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Movimento defensivo que avança a peça para [5,2] mantendo-a fora da linha de ataque direta da dama adversária WK[7,6], fortalecendo o centro sem criar vulnerabilidades imediatas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Movimento defensivo que mantém a peça em [7,4] fora da zona de controle imediato da dama WK[1,4], preservando o material e evitando exposições desnecessárias. As outras opções avançam para casas onde podem ser mais facilmente alvo ou desorganizam a estrutura defensiva atual.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Conecta as peças da base fortalecendo a formação defensiva e evita avanços desnecessários para zonas vulneráveis ao controle da dama adversária.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este movimento posiciona a peça em [4,1], uma casa segura longe do alcance direto da dama adversária (que está bloqueada pela peça em [6,3]). Consolida a defesa central sem remover o bloqueador estratégico e evita avançar para zonas expostas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Move a peça para uma casa adjacente à dama adversária, onde ela está segura contra captura imediata (sem ponte), e evita deslocar peças centrais da minha formação defensiva que poderiam ser mais críticas ou expostas em linhas de tiro futuras.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": null,
+            "motivo": "Movimento defensivo que mantém a peça mais próxima da segurança das bordas e do canto, reduzindo o alcance tático do inimigo comparado ao avanço para o centro [6,3].\" , \"linha_origem\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 15,
+            "jogada": null,
+            "motivo": "Movimento defensivo que mantém a peça mais próxima da segurança das bordas e do canto, reduzindo o alcance tático do inimigo comparado ao avanço para o centro [6,3].\" , \"linha_origem\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Movimento defensivo que mantém a peça mais próxima da borda esquerda, uma zona geralmente mais segura contra ataques de dama centralizada, ao invés de avançar para o centro [6,3] onde fica mais exposta.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

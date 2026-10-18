@@ -9,10 +9,12 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 from codigos import caminhos
+from codigos.analise import graficos_impacto as gimp
 from codigos.analise import jogadores as jog
 from codigos.analise.categorias_jogadas import (
     CATEGORIAS_DETALHADAS, GRUPOS_RADAR, CATEGORIAS_DE_ALUCINACAO, ORDEM_CATEGORIAS_DETALHADAS,
 )
+from codigos.analise import descricao as desc
 
 # Abaixo disto, a % de um jogador num radar é ruído (um lance vale 10%+).
 MIN_LANCES = 10
@@ -93,55 +95,28 @@ def montar_tabela(df_lances: pd.DataFrame) -> pd.DataFrame:
 
 
 # 2) Desenho
-def _fmt(valor) -> str:
-    # Abaixo de 1%, uma casa decimal mostraria "0,0%" para algo que existe.
-    casas = 2 if 0 < valor < 1 else 1
-    return f"{valor:.{casas}f}".replace(".", ",")
-
-
-def _desenhar_painel(ax, eixos, maximos, linhas, titulo):
-    """`linhas` = lista de (rótulo, cor, valores em %). Cada eixo é
-    normalizado pelo seu máximo (`maximos`). Vértice em 0% fica sem número:
-    os rótulos de zero se empilhavam no centro e escondiam os demais."""
+def _desenhar_painel(ax, eixos, maximo, linhas, titulo):
+    """`linhas` = lista de (rótulo, cor, valores em %). Todos os eixos do
+    painel na mesma escala em %, com os anéis numerados (`escala_radial`)."""
     n = len(eixos)
     angulos = np.linspace(0, 2 * np.pi, n, endpoint=False).tolist()
     ax.set_theta_offset(np.pi / 2)
     ax.set_theta_direction(-1)
-
-    # Os números de cada linha saem para um LADO do eixo (perpendicular a
-    # ele): empurrar para cima/baixo fazia dois valores próximos no eixo
-    # vertical caírem um em cima do outro.
-    lados = np.linspace(1, -1, len(linhas)) if len(linhas) > 1 else [0]
-    for (rotulo, cor, valores), lado in zip(linhas, lados):
-        r = [min(v / m, 1.0) if m > 0 else 0.0 for v, m in zip(valores, maximos)]
-        ax.plot(angulos + angulos[:1], r + r[:1], color=cor, linewidth=2, label=rotulo)
-        ax.fill(angulos + angulos[:1], r + r[:1], color=cor, alpha=0.30)
-        for ang, raio, valor in zip(angulos, r, valores):
-            if valor == 0:
-                continue
-            na_tela = np.pi / 2 - ang       # ângulo do eixo na tela (theta_offset/direction acima)
-            dx, dy = -np.sin(na_tela) * 26 * lado, np.cos(na_tela) * 12 * lado
-            ax.annotate(f"{_fmt(valor)}%", (ang, raio), xytext=(dx, dy), textcoords="offset points",
-                        ha="center", va="center", fontsize=9, color=cor, fontweight="bold",
-                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
-
-    escala_unica = len(set(maximos)) == 1
+    for rotulo, cor, valores in linhas:
+        ax.plot(angulos + angulos[:1], valores + valores[:1], color=cor, linewidth=2, label=rotulo)
+        ax.fill(angulos + angulos[:1], valores + valores[:1], color=cor, alpha=0.15)
     ax.set_xticks(angulos)
-    ax.set_xticklabels(eixos if escala_unica else
-                       [f"{e}\n(borda = {_fmt(m)}%)" for e, m in zip(eixos, maximos)], fontsize=10)
-    ax.tick_params(axis="x", pad=24)
-    ax.set_ylim(0, 1.12)
-    ax.set_yticks([0.25, 0.5, 0.75, 1.0])
-    ax.set_yticklabels([])
+    ax.set_xticklabels(eixos, fontsize=11)
+    ax.tick_params(axis="x", pad=14)
+    gimp.escala_radial(ax, maximo * 1.05, angulo_rotulos=180 / n, rotulo=None, fonte=10)
     ax.set_title(titulo, fontsize=13, fontweight="bold", pad=30)
     ax.legend(fontsize=9, loc="upper right", bbox_to_anchor=(1.32, 1.15))
 
 
-# Só confrontos com pelo menos isto de lances definem a borda dos eixos: as
-# séries contra pessoas têm ~20-30 lances por postura, e um único lance raro
-# ali (uma promoção, um garfo) virava a borda e achatava todos os confrontos
-# contra algoritmos. Um valor acima da borda fica encostado nela, com o
-# número real escrito ao lado.
+# Só confrontos com pelo menos isto de lances definem a escala dos painéis:
+# as séries contra pessoas têm ~20-30 lances por postura, e um único lance
+# raro ali (uma promoção, um garfo) esticava a escala de todos os confrontos
+# contra algoritmos. Se um valor passar dela, só aquele painel se estende.
 MIN_LANCES_ESCALA = 100
 
 
@@ -183,20 +158,19 @@ def radar_confronto(tabela, oponente, postura, jogador_llm, maximos, saida) -> s
         if adversario and not eh_aluc:
             linhas.append(linha(adversario, eixos))
         linhas.append(linha(jogador_llm, eixos))
-        _desenhar_painel(ax, eixos, [maximos[e] for e in eixos], linhas,
-                         titulo_grupo + (" (só a LLM)" if eh_aluc else ""))
+        maximo = max([maximos[e] for e in eixos] + [v for _, _, vals in linhas for v in vals])
+        _desenhar_painel(ax, eixos, maximo, linhas, titulo_grupo + (" (só a LLM)" if eh_aluc else ""))
 
     fig.suptitle(f"{nome_limpo_oponente(oponente)} x {jog.rotulo(jogador_llm)}: os 13 tipos de jogada",
                  fontsize=17, fontweight="bold")
     fig.text(0.5, 0.008,
-             "Valores = % dos lances do jogador em que a categoria aparece (os eixos não somam 100%). "
-             "Jogadas: cada eixo tem escala própria, igual em todos os confrontos desta LLM\n"
-             "(valor acima da borda fica encostado nela). Alucinações: mesma escala nos três eixos; "
-             "algoritmos e pessoas não alucinam. Vértice sem número = 0%.",
+             "Escala dos anéis = % dos lances do jogador em que a categoria aparece (os eixos não somam 100%). "
+             "Em cada painel, todos os eixos usam a mesma escala,\n"
+             "igual em todos os confrontos desta LLM. Alucinações: algoritmos e pessoas não alucinam.",
              ha="center", fontsize=10, color="#555555")
     fig.tight_layout(rect=[0, 0.035, 1, 0.95], h_pad=4.0, w_pad=6.0)
     caminho = saida("grafico_radar_tipos.png", oponente=oponente, jogador=jogador_llm)
-    fig.savefig(caminho, dpi=300)
+    desc.salvar(fig, caminho, dpi=300)
     plt.close(fig)
     return caminho
 

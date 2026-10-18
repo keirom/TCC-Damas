@@ -36,6 +36,14 @@ PADRAO_OPONENTE = {
 INICIO_TURNO_UNICO = datetime(2026, 9, 15, 16, 52)
 INICIO_Q_LEARNING_CONGELADO = datetime(2026, 9, 30, 16, 57)
 
+# Confrontos com partidas em turno único que receberam memória herdada das
+# partidas em modo conversa, já arquivadas (descrito na monografia). A auditoria
+# não cobra deles partidas ou memória anteriores ao turno único.
+EXCECOES_MODO_CONVERSA = {
+    ("gemini_2_5_flash", "1_Guloso_Material"),
+    ("gemini_2_5_flash", "2_Guloso_Heuristico"),
+}
+
 
 def descrever(agente_llm, agente_oponente, limite_lances):
     protocolo = {"limite_lances": limite_lances}
@@ -82,9 +90,10 @@ def _instante_da_sessao(pasta):
         return None
 
 
-def auditar(llms=("gemini", "qwen_local", "qwen_3_6_local")):
+def auditar(llms=("gemini_2_5_flash", "qwen2_5_7b", "qwen3_6_35b_a3b")):
     """Lista o que, já em disco, está fora do protocolo. Devolve o número de problemas."""
     problemas = []
+    excecoes = 0
     raiz = Path(caminhos.BATERIA_DE_TESTES)
     for llm in llms:
         for sessao in sorted((raiz / llm).glob("*/*/Sessao_*")):
@@ -96,7 +105,10 @@ def auditar(llms=("gemini", "qwen_local", "qwen_3_6_local")):
                 continue
             rotulo = f"{llm}/{oponente}/{sessao.parent.name}/{sessao.name} ({n} partida(s))"
             if instante and instante < INICIO_TURNO_UNICO:
-                problemas.append(f"{rotulo}: anterior ao turno único")
+                if (llm, oponente) in EXCECOES_MODO_CONVERSA:
+                    excecoes += n
+                else:
+                    problemas.append(f"{rotulo}: anterior ao turno único")
             if oponente == "5_Approx_Q_Learning" and instante and instante < INICIO_Q_LEARNING_CONGELADO:
                 problemas.append(f"{rotulo}: Q-Learning ainda aprendendo")
             for dados in sessao.glob("*_dados.json"):
@@ -107,6 +119,8 @@ def auditar(llms=("gemini", "qwen_local", "qwen_3_6_local")):
         memorias = Path(caminhos.DADOS_PROCESSADOS) / "memoria" / llm
         for arquivo in sorted(memorias.glob("*/*.json")):
             oponente = arquivo.parent.name
+            if (llm, oponente) in EXCECOES_MODO_CONVERSA:
+                continue
             corte = INICIO_Q_LEARNING_CONGELADO if oponente == "5_Approx_Q_Learning" else INICIO_TURNO_UNICO
             antigas = [p for p in json.load(open(arquivo, encoding="utf-8")).get("partidas", [])
                        if datetime.fromisoformat(p["quando"]) < corte]
@@ -115,6 +129,9 @@ def auditar(llms=("gemini", "qwen_local", "qwen_3_6_local")):
                                  f"{len(antigas)} partida(s) de antes do protocolo atual")
     for p in problemas:
         print("FORA DO PADRÃO:", p)
+    if excecoes:
+        print(f"{excecoes} partida(s) em modo conversa mantidas por exceção: "
+              + ", ".join(f"{llm}/{op}" for llm, op in sorted(EXCECOES_MODO_CONVERSA)))
     print(f"{len(problemas)} problema(s) de protocolo encontrados." if problemas
           else "Tudo no mesmo protocolo.")
     return len(problemas)

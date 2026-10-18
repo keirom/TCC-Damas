@@ -1,0 +1,362 @@
+{
+    "id_partida": 8,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_5_Approx_Q_Learning",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "5_Approx_Q_Learning",
+    "algoritmo_oponente": "5_Approx_Q_Learning",
+    "quem_comecou": "5_Approx_Q_Learning",
+    "vencedor": "VITORIA_LLM",
+    "total_jogadas": 40,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0101,
+            "medio_segundos": 0.0005,
+            "max_segundos": 0.0011
+        },
+        "pretas": {
+            "total_segundos": 130.7385,
+            "medio_segundos": 6.5369,
+            "max_segundos": 22.3503,
+            "medio_segundos_sem_retry": 6.3716
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 1,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 20,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            7.604,
+            10.993,
+            2.729,
+            2.896,
+            3.302,
+            15.803,
+            2.891,
+            3.127,
+            3.098,
+            3.383,
+            4.582,
+            5.112,
+            3.026,
+            2.866,
+            9.679,
+            3.576,
+            5.276,
+            3.485,
+            22.35,
+            14.961
+        ],
+        "brancas": [
+            0.001,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 2,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este movimento centraliza a peça de forma segura, evitando expor a peça nas bordas (como faria com [5,0]) ou avançar para zonas sob ataque direto das damas brancas. Mantém a estrutura defensiva compacta sem criar alvos imediatos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 4,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este lance consolida a estrutura defensiva interna ao mover uma peça para [4,1], uma casa segura no momento, fortalecendo a conexão entre as peças da esquerda e evitando expor qualquer peão prematuramente nas linhas de frente onde o adversário pode gerar ataques. Mantém a formação compacta e reduz riscos de isolamento.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 6,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança uma peça da fileira base para o centro, fortalecendo a estrutura defensiva sem expor a peça a capturas imediatas ou criar fraquezas nas bordas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 8,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Consolida a defesa central sem avançar demais, mantendo a estrutura segura e bloqueando o avanço direto das brancas na coluna 2.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 10,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Centraliza a peça de forma segura, evitando expor peças nas bordas ou recuar desnecessariamente, mantendo a estrutura defensiva coesa contra o avanço branco.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 12,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Remove a peça vulnerável da borda (5,0) para uma posição central e mais segura (4,1), fortalecendo a conexão com as peças do meio-tabuleiro e reduzindo o risco de ataques laterais. Este movimento prioriza a integridade estrutural sobre o avanço agressivo.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 14,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A regra de Damas Brasileiras exige que eu execute a captura obrigatória disponível contra a peça adversária em [3,2]. Como este é o único lance legal permitido nesta rodada, devo executá-lo para não perder por desistência.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 16,
+            "jogada": "[4,1] -> [0,1]",
+            "motivo": "\"A peça em [4,1] deve capturar as peças adversárias e avançar para a linha de promoção (0,1), tornando-se uma dama. A rota alternativa ([4,5]) terminaria em posição inferior sem promover, enquanto esta captura simultânea resolve a obrigatoriedade e ganha material estratégico crucial com segurança relativa na nova fileira.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 18,
+            "jogada": "[0,1] -> [4,5]",
+            "motivo": "\"A peça BK em [0,1] executa a captura obrigatória de duas peças brancas (em [2,3] e [4,5]), terminando na casa segura [4,5]. Este lance reduz o material adversário e mantém nossa dama ativa no centro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 20,
+            "jogada": "[4,5] -> [0,1]",
+            "motivo": "\"A regra exige a captura obrigatória disponível; mover para [0,1] elimina uma peça adversária e promove a dama, aumentando o controle posicional com segurança.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 22,
+            "jogada": "[0,1] -> [4,5]",
+            "motivo": "A peça BK em [0,1] executa a captura obrigatória de duas peças brancas (em [2,3] e [4,5]), terminando em [4,5] para manter a pressão ofensiva. No entanto, o movimento direto para [4,5] é ilegal pois não há peça intermediária clara no caminho diagonal simples sem pular duas casas vazias; analisando as diagonais: de (0,1) para (4,5) são 4 linhas e 4 colunas, pulando (1,2), (2,3), (3,4). Se houver...",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 24,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "\"Move a peça de [5,2] para uma posição mais segura e conectada à estrutura defensiva principal em [4,1], evitando avanços prematuros que isolariam a peça ou a exporiam a ataques. Esta jogada mantém a coesão da formação preta sem criar fraquezas imediatas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 26,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "\"Realoca a peça do canto vulnerável para o centro da formação defensiva, melhorando sua mobilidade e conexão com as peças aliadas sem se expor à captura imediata.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 28,
+            "jogada": "[6,5] -> [4,3]",
+            "motivo": "\"A captura é obrigatória; ao tomar a peça em [5,4], o lance elimina uma ameaça adversária sem expor as peças restantes.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 30,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Realoca a peça da base para uma casa central ([6,5]), obstruindo avanços inimigos e conectando-se melhor à defesa sem expor a peça a capturas imediatas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 32,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança para o centro ([5,4]) fortalecendo a estrutura defensiva e restringindo os movimentos adversários, sem expor a peça nas bordas como fazem as outras opções legais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 34,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "A peça em [4,1] executa uma captura dupla obrigatória de duas peças brancas (em [3,2] e [2,3]), promovendo-se imediatamente a dama ao chegar na linha 0. Esta jogada é vantajosa porque elimina material adversário sem expor minha peça a contra-ataques imediatos, mantendo a segurança da formação defensiva.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 36,
+            "jogada": "[4,3] -> [0,7]",
+            "motivo": "\"A captura obrigatória leva a peça à promoção imediata em [0,7], transformando-a em dama e expandindo o controle defensivo sobre o tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 38,
+            "jogada": "[0,7] -> [2,5]",
+            "motivo": "A dama avança de [0,7] para [2,5], assumindo uma posição central dominante que controla diagonais críticas sem ficar exposta a contra-ataques imediatos da única peça adversária em [3,4]. Este lance consolida o controle do tabuleiro mantendo a segurança da peça valiosa.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 40,
+            "jogada": "[0,5] -> [2,3]",
+            "motivo": "A captura elimina a única pedra restante do adversário (em [1,4]), encerrando a partida com uma vitória imediata e segura para as Pretas.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este movimento centraliza a peça de forma segura, evitando expor a peça nas bordas (como faria com [5,0]) ou avançar para zonas sob ataque direto das damas brancas. Mantém a estrutura defensiva compacta sem criar alvos imediatos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este lance consolida a estrutura defensiva interna ao mover uma peça para [4,1], uma casa segura no momento, fortalecendo a conexão entre as peças da esquerda e evitando expor qualquer peão prematuramente nas linhas de frente onde o adversário pode gerar ataques. Mantém a formação compacta e reduz riscos de isolamento.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança uma peça da fileira base para o centro, fortalecendo a estrutura defensiva sem expor a peça a capturas imediatas ou criar fraquezas nas bordas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Consolida a defesa central sem avançar demais, mantendo a estrutura segura e bloqueando o avanço direto das brancas na coluna 2.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Centraliza a peça de forma segura, evitando expor peças nas bordas ou recuar desnecessariamente, mantendo a estrutura defensiva coesa contra o avanço branco.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Remove a peça vulnerável da borda (5,0) para uma posição central e mais segura (4,1), fortalecendo a conexão com as peças do meio-tabuleiro e reduzindo o risco de ataques laterais. Este movimento prioriza a integridade estrutural sobre o avanço agressivo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A regra de Damas Brasileiras exige que eu execute a captura obrigatória disponível contra a peça adversária em [3,2]. Como este é o único lance legal permitido nesta rodada, devo executá-lo para não perder por desistência.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[4,1] -> [0,1]",
+            "motivo": "\"A peça em [4,1] deve capturar as peças adversárias e avançar para a linha de promoção (0,1), tornando-se uma dama. A rota alternativa ([4,5]) terminaria em posição inferior sem promover, enquanto esta captura simultânea resolve a obrigatoriedade e ganha material estratégico crucial com segurança relativa na nova fileira.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[0,1] -> [4,5]",
+            "motivo": "\"A peça BK em [0,1] executa a captura obrigatória de duas peças brancas (em [2,3] e [4,5]), terminando na casa segura [4,5]. Este lance reduz o material adversário e mantém nossa dama ativa no centro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[4,5] -> [0,1]",
+            "motivo": "\"A regra exige a captura obrigatória disponível; mover para [0,1] elimina uma peça adversária e promove a dama, aumentando o controle posicional com segurança.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[0,1] -> [4,5]",
+            "motivo": "A peça BK em [0,1] executa a captura obrigatória de duas peças brancas (em [2,3] e [4,5]), terminando em [4,5] para manter a pressão ofensiva. No entanto, o movimento direto para [4,5] é ilegal pois não há peça intermediária clara no caminho diagonal simples sem pular duas casas vazias; analisando as diagonais: de (0,1) para (4,5) são 4 linhas e 4 colunas, pulando (1,2), (2,3), (3,4). Se houver...",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "\"Move a peça de [5,2] para uma posição mais segura e conectada à estrutura defensiva principal em [4,1], evitando avanços prematuros que isolariam a peça ou a exporiam a ataques. Esta jogada mantém a coesão da formação preta sem criar fraquezas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "\"Realoca a peça do canto vulnerável para o centro da formação defensiva, melhorando sua mobilidade e conexão com as peças aliadas sem se expor à captura imediata.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,5] -> [4,3]",
+            "motivo": "\"A captura é obrigatória; ao tomar a peça em [5,4], o lance elimina uma ameaça adversária sem expor as peças restantes.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": null,
+            "motivo": "Realoca a peça da base para uma casa central ([6,5]), obstruindo avanços inimigos e conectando-se melhor à defesa, evitando expor peças da linha de base sem necessidade.\", \"linha_origem\": 7, \"coluna_origem\": 6, \"linha_destino\": 6, \"coluna_destino\": 5",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Realoca a peça da base para uma casa central ([6,5]), obstruindo avanços inimigos e conectando-se melhor à defesa sem expor a peça a capturas imediatas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança para o centro ([5,4]) fortalecendo a estrutura defensiva e restringindo os movimentos adversários, sem expor a peça nas bordas como fazem as outras opções legais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "A peça em [4,1] executa uma captura dupla obrigatória de duas peças brancas (em [3,2] e [2,3]), promovendo-se imediatamente a dama ao chegar na linha 0. Esta jogada é vantajosa porque elimina material adversário sem expor minha peça a contra-ataques imediatos, mantendo a segurança da formação defensiva.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[4,3] -> [0,7]",
+            "motivo": "\"A captura obrigatória leva a peça à promoção imediata em [0,7], transformando-a em dama e expandindo o controle defensivo sobre o tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[0,7] -> [2,5]",
+            "motivo": "A dama avança de [0,7] para [2,5], assumindo uma posição central dominante que controla diagonais críticas sem ficar exposta a contra-ataques imediatos da única peça adversária em [3,4]. Este lance consolida o controle do tabuleiro mantendo a segurança da peça valiosa.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[0,5] -> [2,3]",
+            "motivo": "A captura elimina a única pedra restante do adversário (em [1,4]), encerrando a partida com uma vitória imediata e segura para as Pretas.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

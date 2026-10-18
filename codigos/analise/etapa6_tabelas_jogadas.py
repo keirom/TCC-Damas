@@ -12,6 +12,7 @@ if str(RAIZ) not in sys.path:
 from codigos import caminhos  # noqa: E402
 from codigos.analise import jogadores as jog  # noqa: E402
 from codigos.analise import recorte  # noqa: E402
+from codigos.analise import descricao as desc  # noqa: E402
 
 # Esta etapa roda UMA VEZ POR LLM (ver codigos/analise/recorte.py). O
 # `executar_analises.py` cuida do laço; rodando o script na mão, use
@@ -95,7 +96,7 @@ def _grafico_barras(df_melted: pd.DataFrame, ordem_x: list, titulo_legenda: str,
     plt.ylabel('Porcentagem (%)', fontsize=18, fontweight='bold')
     plt.legend(title=titulo_legenda, bbox_to_anchor=(0.1, 1), loc='upper left', fontsize=14, title_fontsize=14)
     plt.tight_layout()
-    plt.savefig(caminho_saida, dpi=300)
+    desc.salvar(plt.gcf(), caminho_saida, dpi=300)
     plt.close()
 
 
@@ -124,12 +125,12 @@ def _grafico_radar(df_categorias: pd.DataFrame, titulo_legenda: str, caminho_sai
 
     ax.set_xticks(angulos[:-1])
     ax.set_xticklabels(categorias, fontsize=12)
-    ax.set_ylabel('Porcentagem (%)', fontsize=11, labelpad=25)
+    gimp.escala_radial(ax, float(df_categorias[categorias].to_numpy().max()) * 1.05, rotulo='Porcentagem (%)')
     ax.set_title('', fontsize=15, fontweight='bold', pad=20)
     ax.legend(title=titulo_legenda, loc='upper right', bbox_to_anchor=(1.35, 1.1), fontsize=11)
 
     plt.tight_layout()
-    plt.savefig(caminho_saida, dpi=300)
+    desc.salvar(plt.gcf(), caminho_saida, dpi=300)
     plt.close()
     return True
 

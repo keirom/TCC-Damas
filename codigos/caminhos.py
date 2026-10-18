@@ -162,12 +162,30 @@ PASTA_SEM_CONFRONTO = "_geral"
 PASTA_TODOS_OS_OPONENTES = "_todos_os_oponentes"
 
 
+# Pastas que levam o nome completo do modelo em vez do rótulo, que continua o
+# mesmo nos gráficos e textos ("Qwen 3.6 Local").
+# Nome da pasta de cada LLM: o modelo e o tamanho, e não o rótulo, que só
+# distinguia os modelos enquanto havia um de cada tipo. Vale tanto para o
+# rótulo quanto para a chave do provedor (a memória usa a chave).
+PASTA_POR_ROTULO = {
+    "gemini": "gemini_2_5_flash",
+    "qwen_local": "qwen2_5_7b",
+    "qwen_3_6_local": "qwen3_6_35b_a3b",
+    "qwen36_local": "qwen3_6_35b_a3b",
+    "qwen_3_6_raciocinio": "qwen3_6_35b_a3b_raciocinio",
+    "qwen36_local_raciocinio": "qwen3_6_35b_a3b_raciocinio",
+    "qwen3_14b_local": "qwen3_14b",
+    "llama_3_1_8b_local": "llama3_1_8b",
+    "llama31_local": "llama3_1_8b",
+}
+
+
 def pasta_do_llm(llm) -> str:
     """Rótulo ou chave do provedor -> nome de pasta (ex.: "Qwen Local" ->
-    "qwen_local"). É o primeiro nível da separação, tanto na
+    "qwen2_5_7b"). É o primeiro nível da separação, tanto na
     `bateria_de_testes/` quanto nos gráficos e tabelas."""
     limpo = re.sub(r"[^0-9A-Za-z]+", "_", str(llm)).strip("_").lower()
-    return limpo or "llm_desconhecida"
+    return PASTA_POR_ROTULO.get(limpo, limpo) or "llm_desconhecida"
 
 
 def pasta_do_oponente(oponente) -> str:

@@ -1,0 +1,360 @@
+{
+    "id_partida": 3,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_4_Minimax_AlphaBeta_P5",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "4_Minimax_AlphaBeta_P5",
+    "algoritmo_oponente": "4_Minimax_AlphaBeta_P5",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_4_Minimax_AlphaBeta_P5",
+    "total_jogadas": 36,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 1.9312,
+            "medio_segundos": 0.1073,
+            "max_segundos": 0.3075
+        },
+        "pretas": {
+            "total_segundos": 92.5686,
+            "medio_segundos": 5.1427,
+            "max_segundos": 28.0548,
+            "medio_segundos_sem_retry": 4.8876
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 4,
+        "movimento_ilegal": 1,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 18,
+        "justificativas_ausentes_ou_vazias": 3
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            5.236,
+            3.001,
+            2.802,
+            2.339,
+            2.572,
+            3.013,
+            2.888,
+            28.055,
+            3.815,
+            11.12,
+            3.1,
+            3.264,
+            5.775,
+            3.432,
+            3.351,
+            3.042,
+            2.972,
+            2.792
+        ],
+        "brancas": [
+            0.157,
+            0.158,
+            0.177,
+            0.307,
+            0.246,
+            0.095,
+            0.204,
+            0.042,
+            0.068,
+            0.142,
+            0.003,
+            0.02,
+            0.021,
+            0.12,
+            0.119,
+            0.009,
+            0.041,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"O movimento ocupa a diagonal central controlando o tabuleiro sem expor a peça na linha base. Mantém a estrutura defensiva intacta, evitando vulnerabilidades nas bordas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "A jogada [5,6] -> [4,7] é a mais segura porque move uma peça para a borda lateral, longe do centro onde as peças brancas estão concentradas e ativas (como o branco em 3,6). Isso evita expor a peça a capturas imediatas ou criar fraquezas na estrutura defensiva central, alinhando-se com a postura cautelosa.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A captura é obrigatória pela regra da maioria, sendo esta a única jogada legal disponível. Ao eliminar a peça adversária em [3,2], reduzimos o ataque do oponente no centro e mantemos a integridade defensiva sem expor peças críticas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "O movimento [6,3] -> [5,4] conecta as peças da base, fortalecendo a estrutura defensiva central e evitando expor peças isoladas que poderiam ser capturadas. Esta opção é mais segura do que mover para as bordas (4,1 ou 5,6), onde as peças ficariam mais vulneráveis aos ataques diagonais das brancas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "A jogada [5,0] -> [4,1] é a mais segura porque conecta a peça à defesa central sem criar vulnerabilidades imediatas nas bordas, ao contrário das outras opções que expõem peças ou enfraquecem a estrutura base.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "A jogada [6,5] -> [5,6] é a mais segura porque avança uma peça lateral para conectar-se à defesa sem criar vulnerabilidades no centro ou expor peças a contra-ataques imediatos. Ela mantém a integridade da formação defensiva e reduz o risco de capturas sequenciais do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "A jogada [7,4] -> [6,5] é a mais segura porque conecta uma peça da base à fileira intermediária sem criar vulnerabilidades imediatas nas bordas ou no centro, mantendo a formação coesa e reduzindo riscos de captura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "A jogada [7,2] -> [6,3] é a mais segura porque conecta a peça da base à linha intermediária sem expor a peça a capturas imediatas e mantém a estrutura defensiva traseira intacta.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "O lance [7,0]->[6,1] é a escolha mais segura porque traz uma peça da base para trás sem expor casas críticas ou criar fraquezas estruturais, alinhando-se à postura defensiva de manter a formação compacta e evitar ataques laterais. As outras opções envolvem avanços que podem ser explorados pelo adversário.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "O lance [5,2]->[4,3] é a escolha mais segura porque centraliza a peça sem expô-la a capturas imediatas da dama adversária em WK (linha 5), mantendo a estrutura defensiva coesa e evitando criar alvos vulneráveis nas laterais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "A jogada [6,3] -> [5,2] é a escolha mais segura porque conecta a peça à defesa sem expô-la a capturas imediatas, evitando criar vulnerabilidades nas fileiras posteriores e mantendo a estrutura defensiva coesa contra o avanço adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "A jogada [5,6] -> [3,4] é obrigatória pois só existe essa captura legal disponível. Ela remove uma peça adversária importante (WK), reduzindo a pressão ofensiva inimiga e eliminando o risco imediato de ser capturado por ela no próximo turno, além de manter sua peça ativa sem expor outras unidades críticas da defesa.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "O lance [4,3] -> [5,4] é inválido; escolho [6,5]->[5,4] que avança para casa central protegida pela peça em [5,2], mantendo a estrutura defensiva e evitando expor peças nas bordas ou diagonais vulneráveis. Esta jogada reduz as opções de ataque do adversário sem criar novos alvos.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O lance [7,6]->[6,5] é a opção mais defensiva porque avança uma peça da base para uma casa central sem expor outras peças à captura e mantém a estrutura coesa contra os ataques do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "O movimento [4,3] -> [3,2] é a opção mais segura porque desloca uma peça vulnerável para uma posição lateral menos exposta, evitando que ela fique presa ou seja capturada pelo adversário em futuras jogadas, enquanto as outras opções (como avançar com [6,5]) deixariam peças críticas em diagonais de tiro livre.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[3,2] -> [2,1]",
+            "motivo": "A jogada [3,2] -> [2,1] é a escolha mais segura porque retira uma peça crítica da fileira de defesa para longe da dama inimiga (WK) no canto inferior, evitando que ela seja capturada em lances subsequentes e mantendo a integridade da estrutura defensiva.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "O movimento [6,7] -> [5,6] é a escolha mais segura porque mantém a peça na fileira lateral protegida pela borda do tabuleiro, evitando expô-la ao centro onde a dama adversária (WK em [7,2]) exerce maior controle e risco de captura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "O movimento [6,5] -> [5,4] é preferível porque mantém as peças mais conectadas no centro, facilitando a defesa mútua e evitando deixar a peça em [5,6] isolada e vulnerável na borda do tabuleiro.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"O movimento ocupa a diagonal central controlando o tabuleiro sem expor a peça na linha base. Mantém a estrutura defensiva intacta, evitando vulnerabilidades nas bordas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "A jogada [5,6] -> [4,7] é a mais segura porque move uma peça para a borda lateral, longe do centro onde as peças brancas estão concentradas e ativas (como o branco em 3,6). Isso evita expor a peça a capturas imediatas ou criar fraquezas na estrutura defensiva central, alinhando-se com a postura cautelosa.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "A captura é obrigatória pela regra da maioria, sendo esta a única jogada legal disponível. Ao eliminar a peça adversária em [3,2], reduzimos o ataque do oponente no centro e mantemos a integridade defensiva sem expor peças críticas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "O movimento [6,3] -> [5,4] conecta as peças da base, fortalecendo a estrutura defensiva central e evitando expor peças isoladas que poderiam ser capturadas. Esta opção é mais segura do que mover para as bordas (4,1 ou 5,6), onde as peças ficariam mais vulneráveis aos ataques diagonais das brancas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "A jogada [5,0] -> [4,1] é a mais segura porque conecta a peça à defesa central sem criar vulnerabilidades imediatas nas bordas, ao contrário das outras opções que expõem peças ou enfraquecem a estrutura base.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "A jogada [6,5] -> [5,6] é a mais segura porque avança uma peça lateral para conectar-se à defesa sem criar vulnerabilidades no centro ou expor peças a contra-ataques imediatos. Ela mantém a integridade da formação defensiva e reduz o risco de capturas sequenciais do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "A jogada [7,4] -> [6,5] é a mais segura porque conecta uma peça da base à fileira intermediária sem criar vulnerabilidades imediatas nas bordas ou no centro, mantendo a formação coesa e reduzindo riscos de captura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "A jogada [7,2] -> [6,3] é a mais segura porque conecta a peça da base à linha intermediária sem expor a peça a capturas imediatas e mantém a estrutura defensiva traseira intacta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "O lance [7,0]->[6,1] é a escolha mais segura porque traz uma peça da base para trás sem expor casas críticas ou criar fraquezas estruturais, alinhando-se à postura defensiva de manter a formação compacta e evitar ataques laterais. As outras opções envolvem avanços que podem ser explorados pelo adversário.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": null,
+            "motivo": "A jogada [5,2]->[4,3] centraliza a peça de forma segura, fortalecendo o bloqueio do meio-tabuleiro sem expor a peça ou destapar diagonais vulneráveis para as peças da base. É mais conservador que mover para as laterais ([4,1], [4,5]) onde há maior risco de contato com a dama adversária.\", \"linha_origem\": 5, \"coluna_origem\": 2, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "O lance [5,2]->[4,3] é a escolha mais segura porque centraliza a peça sem expô-la a capturas imediatas da dama adversária em WK (linha 5), mantendo a estrutura defensiva coesa e evitando criar alvos vulneráveis nas laterais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "A jogada [6,3] -> [5,2] é a escolha mais segura porque conecta a peça à defesa sem expô-la a capturas imediatas, evitando criar vulnerabilidades nas fileiras posteriores e mantendo a estrutura defensiva coesa contra o avanço adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "A jogada [5,6] -> [3,4] é obrigatória pois só existe essa captura legal disponível. Ela remove uma peça adversária importante (WK), reduzindo a pressão ofensiva inimiga e eliminando o risco imediato de ser capturado por ela no próximo turno, além de manter sua peça ativa sem expor outras unidades críticas da defesa.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[4,3] -> [5,4]",
+            "motivo": "O lance [4,3] -> [5,4] é a escolha mais segura porque centraliza a peça em uma casa protegida pela estrutura defensiva das peças em [6,5] e [5,2], evitando expor o material em bordas ou diagonais vulneráveis. Esta jogada evita os erros anteriores de deixar peças capturáveis sem contrapartida imediata.\"",
+            "aceita": false,
+            "erro": "O movimento sugerido não é geometricamente válido ou o destino está ocupado."
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "O lance [4,3] -> [5,4] é inválido; escolho [6,5]->[5,4] que avança para casa central protegida pela peça em [5,2], mantendo a estrutura defensiva e evitando expor peças nas bordas ou diagonais vulneráveis. Esta jogada reduz as opções de ataque do adversário sem criar novos alvos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O lance [7,6]->[6,5] é a opção mais defensiva porque avança uma peça da base para uma casa central sem expor outras peças à captura e mantém a estrutura coesa contra os ataques do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "O movimento [4,3] -> [3,2] é a opção mais segura porque desloca uma peça vulnerável para uma posição lateral menos exposta, evitando que ela fique presa ou seja capturada pelo adversário em futuras jogadas, enquanto as outras opções (como avançar com [6,5]) deixariam peças críticas em diagonais de tiro livre.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[3,2] -> [2,1]",
+            "motivo": "A jogada [3,2] -> [2,1] é a escolha mais segura porque retira uma peça crítica da fileira de defesa para longe da dama inimiga (WK) no canto inferior, evitando que ela seja capturada em lances subsequentes e mantendo a integridade da estrutura defensiva.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "O movimento [6,7] -> [5,6] é a escolha mais segura porque mantém a peça na fileira lateral protegida pela borda do tabuleiro, evitando expô-la ao centro onde a dama adversária (WK em [7,2]) exerce maior controle e risco de captura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "O movimento [6,5] -> [5,4] é preferível porque mantém as peças mais conectadas no centro, facilitando a defesa mútua e evitando deixar a peça em [5,6] isolada e vulnerável na borda do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

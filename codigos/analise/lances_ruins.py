@@ -96,6 +96,20 @@ def lances_legais(board, cor: int) -> list:
     return saida
 
 
+def caracteristicas(board, cor: int) -> dict:
+    """O que torna a posição difícil, na vez de `cor`."""
+    legais = lances_legais(board, cor)
+    minhas, dele = board.contar_pecas(cor), board.contar_pecas(_cor_oposta(cor))
+    return {
+        "n_legais": len(legais),
+        "captura_obrigatoria": bool(legais and legais[0]["capturadas"]),
+        "pecas_total": len(minhas) + len(dele),
+        "saldo_material": saldo_material(board, cor),
+        "damas_proprias": sum(1 for x in minhas if x.king),
+        "damas_adversarias": sum(1 for x in dele if x.king),
+    }
+
+
 def _capturas(lances: list) -> list:
     return [m for m in lances if m["capturadas"]]
 

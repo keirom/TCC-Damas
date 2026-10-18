@@ -3,8 +3,23 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import ticker
 
 from codigos.analise import impacto_jogadas as imp
+from codigos.analise import descricao as desc
+
+
+def escala_radial(ax, maximo, angulo_rotulos=22.5, rotulo="Porcentagem dos lances (%)", fonte=11):
+    """Escala de todos os radares: anéis em valores redondos, numerados ao
+    longo de um raio, com o último anel cobrindo o maior valor."""
+    marcas = [m for m in ticker.MaxNLocator(nbins=6, steps=[1, 2, 2.5, 5, 10]).tick_values(0, max(maximo, 1))
+              if m > 0]
+    ax.set_ylim(0, marcas[-1])
+    ax.set_yticks(marcas)
+    ax.set_yticklabels([f"{m:g}".replace(".", ",") for m in marcas], fontsize=fonte)
+    ax.set_rlabel_position(angulo_rotulos)
+    if rotulo:
+        ax.set_ylabel(rotulo, fontsize=10, labelpad=28)
 
 
 def grafico_barras(tabela_pct: pd.DataFrame, titulo: str, caminho: str,
@@ -42,7 +57,7 @@ def grafico_barras(tabela_pct: pd.DataFrame, titulo: str, caminho: str,
     ax.legend(title="Impacto do lance", fontsize=10, title_fontsize=10)
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return True
 
@@ -74,13 +89,11 @@ def grafico_radar(tabela_pct: pd.DataFrame, titulo_legenda: str, caminho: str,
 
     ax.set_xticks(angulos[:-1])
     ax.set_xticklabels(eixos, fontsize=12)
-    ax.set_ylabel("Porcentagem dos lances (%)", fontsize=10, labelpad=25)
-    limite_superior = max(60.0, float(tabela_pct.to_numpy().max()) * 1.15)
-    ax.set_ylim(0, limite_superior)
+    escala_radial(ax, max(60.0, float(tabela_pct.to_numpy().max()) * 1.05))
     ax.legend(title=titulo_legenda, loc="upper right", bbox_to_anchor=(1.35, 1.1), fontsize=10)
 
     fig.tight_layout()
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return True
 
@@ -128,7 +141,7 @@ def grafico_por_bloco(df_lances: pd.DataFrame, coluna_bloco: str, titulo: str,
         ax.annotate(f"n={int(n)}", (x, 98), ha="center", fontsize=8, color="#555555")
 
     fig.tight_layout()
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return True
 
@@ -173,6 +186,6 @@ def heatmap_transicao(normalizada: pd.DataFrame, titulo: str, caminho: str,
 
     fig.colorbar(imagem, ax=ax, label="Probabilidade de transição (normalizada por linha)")
     fig.tight_layout()
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return True

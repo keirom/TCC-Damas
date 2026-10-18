@@ -17,6 +17,7 @@ if str(RAIZ) not in sys.path:
 from codigos import caminhos  # noqa: E402
 from codigos.analise import jogadores as jog  # noqa: E402
 from codigos.analise import recorte  # noqa: E402
+from codigos.analise import descricao as desc
 
 # Esta etapa roda UMA VEZ POR LLM (ver codigos/analise/recorte.py). O
 # `executar_analises.py` cuida do laço; rodando o script na mão, use
@@ -118,7 +119,7 @@ def plotar_boxplot_algoritmo_vs(jogador_llm, nome_arquivo):
     ax.legend(handles[:2], labels[:2], title=None, fontsize=10, loc='upper left')
     fig.tight_layout()
     caminho = saida(nome_arquivo, jogador=jogador_llm)
-    fig.savefig(caminho, dpi=300, bbox_inches='tight')
+    desc.salvar(fig, caminho, dpi=300, bbox_inches='tight')
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho}')
 
@@ -153,7 +154,7 @@ def plotar_boxplot_individual(jogador_alvo, nome_arquivo, titulo, xlabel):
     ax.set_title(titulo, fontsize=14, fontweight='bold')
     fig.tight_layout()
     caminho = saida(nome_arquivo, jogador=jogador_alvo)
-    fig.savefig(caminho, dpi=300, bbox_inches='tight')
+    desc.salvar(fig, caminho, dpi=300, bbox_inches='tight')
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho}')
 
@@ -219,7 +220,7 @@ def plotar_boxplot_do_confronto(oponente, jogador_llm) -> bool:
     ax.set_title(f'Diversidade das jogadas -- {nome_legivel(oponente)}',
                  fontsize=13, fontweight='bold')
     fig.tight_layout()
-    fig.savefig(saida('boxplot_entropia.png', oponente=oponente,
+    desc.salvar(fig, saida('boxplot_entropia.png', oponente=oponente,
                                  jogador=jogador_llm),
                 dpi=300, bbox_inches='tight')
     plt.close(fig)

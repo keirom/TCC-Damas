@@ -62,6 +62,7 @@ def saida(nome, **kwargs):
     return caminhos.arquivo(nome, llm=LLM_ALVO, **kwargs)
 
 from codigos.analise import impacto_jogadas as imp  # noqa: E402
+from codigos.analise import descricao as desc
 caminho_csv = saida('taxonomia_por_lance.csv')
 
 df = pd.read_csv(caminho_csv)
@@ -150,7 +151,7 @@ def gerar_grade_por_jogador(jogador: str, nome_arquivo: str, titulo_geral: str, 
     fig.suptitle(titulo_geral, fontsize=16, fontweight='bold')
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     caminho = saida(nome_arquivo, jogador=jogador)
-    fig.savefig(caminho, dpi=300)
+    desc.salvar(fig, caminho, dpi=300)
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho}')
 
@@ -198,7 +199,7 @@ def gerar_grade_vs(jogador_llm, nome_arquivo):
                  fontsize=16, fontweight='bold')
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     caminho_vs = saida(nome_arquivo, jogador=jogador_llm)
-    fig.savefig(caminho_vs, dpi=300)
+    desc.salvar(fig, caminho_vs, dpi=300)
     plt.close(fig)
     print(f'[OK] Gráfico salvo em: {caminho_vs}')
 
@@ -221,7 +222,7 @@ formatar_eixo_categorias(ax, 'Comparação geral: distribuição dos tipos de jo
 ax.legend(title='Algoritmo', fontsize=9, bbox_to_anchor=(1.02, 1), loc='upper left')
 fig.tight_layout()
 caminho_geral = saida('densidade_comparativa_geral.png')
-fig.savefig(caminho_geral, dpi=300)
+desc.salvar(fig, caminho_geral, dpi=300)
 plt.close(fig)
 print(f'[OK] Gráfico salvo em: {caminho_geral}')
 
@@ -329,7 +330,7 @@ def densidade_impacto(sub_df: pd.DataFrame, titulo: str, caminho: str,
     ax.set_title(titulo, fontsize=13, fontweight='bold')
     ax.legend(title='Impacto do lance', fontsize=10, title_fontsize=10)
     fig.tight_layout()
-    fig.savefig(caminho, dpi=300, bbox_inches='tight')
+    desc.salvar(fig, caminho, dpi=300, bbox_inches='tight')
     plt.close(fig)
     return True
 
@@ -366,7 +367,7 @@ for jogador_alvo in jog.jogadores_presentes(df):
             ax, f'{jog.rotulo(jogador_alvo)} vs {nome_limpo_oponente(oponente)} '
                 f'(n={len(sub)} lances)')
         fig.tight_layout()
-        fig.savefig(saida('densidade_jogadas.png', oponente=oponente,
+        desc.salvar(fig, saida('densidade_jogadas.png', oponente=oponente,
                                      jogador=jogador_alvo),
                     dpi=300, bbox_inches='tight')
         plt.close(fig)

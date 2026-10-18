@@ -180,6 +180,14 @@ class LLMAdversarialAgent:
         "perday", "per day", "per-day", "daily", "por dia",
     )
 
+    # Chave que nunca vai funcionar com este modelo (conta nova sem acesso ao
+    # modelo, chave inválida ou revogada). Com várias chaves, ela sai do
+    # rodízio como uma chave sem cota, em vez de gastar retentativas.
+    MARCADORES_CHAVE_INUTILIZAVEL = (
+        "no longer available", "api_key_invalid", "api key not valid",
+        "invalid auth key", "permission_denied",
+    )
+
     def __init__(self, provider_key, cor, api_key=None, model_name=None,
                  postura=posturas.MODERADO, nome_oponente=None, base_url=None):
         if cor not in (PRETO, BRANCO):
@@ -288,6 +296,7 @@ class LLMAdversarialAgent:
         # Índices de chaves de API que já estouraram a cota DIÁRIA nesta
         # execução -- não adianta voltar a elas antes de amanhã.
         self._chaves_sem_cota_diaria = set()
+        self._chaves_inutilizaveis = set()
 
         # Memória DESTA partida para o modo "turno_unico": a lista
         # cronológica dos lances dos DOIS lados (ver
@@ -475,7 +484,7 @@ class LLMAdversarialAgent:
             return ""
         return self.memoria.texto_para_prompt() + "\n\n"
 
-    def _texto_turno_unico(self, game_controller, tabuleiro_str, movs_legais):
+    def _texto_turno_unico(self, game_controller, tabuleiro_str, movs_legais, com_lista=True):
         """Prompt autocontido do modo "turno_unico"."""
         resumo = prompt_turno.resumo_da_partida(
             self._eventos_da_partida,
@@ -490,6 +499,7 @@ class LLMAdversarialAgent:
             texto_resumo_partida=resumo,
             tabuleiro_ascii=tabuleiro_str,
             movs_legais=movs_legais,
+            com_lista=com_lista,
         )
 
     def _registrar_resposta_do_adversario(self, game_controller):
@@ -689,7 +699,11 @@ class LLMAdversarialAgent:
         eh_cota = ("429" in msg or "resource_exhausted" in msg or "quota" in msg)
         return eh_cota and any(marca in msg for marca in self.MARCADORES_COTA_DIARIA)
 
-    def _rotacionar_para_chave_com_cota(self):
+    def _eh_chave_inutilizavel(self, erro):
+        msg = str(erro).lower()
+        return len(self.api_keys) > 1 and any(m in msg for m in self.MARCADORES_CHAVE_INUTILIZAVEL)
+
+    def _rotacionar_para_chave_com_cota(self, motivo="a anterior ficou sem uso"):
         """Vai para a próxima chave que ainda NÃO estourou a cota diária.
         Devolve False quando todas já estouraram (ou só existe uma chave,
         e ela é a que estourou)."""
@@ -698,9 +712,10 @@ class LLMAdversarialAgent:
             # a troca de chave em si -- anunciar cada passo poluiria o log
             # justamente quando todas já estouraram.
             self.rotacionar_chave_api(silencioso=True)
-            if self.indice_chave_atual not in self._chaves_sem_cota_diaria:
+            if (self.indice_chave_atual not in self._chaves_sem_cota_diaria
+                    and self.indice_chave_atual not in self._chaves_inutilizaveis):
                 print(f"   [ROTAÇÃO API] {self.provider_label} -> chave no índice "
-                      f"[{self.indice_chave_atual}] (a anterior estourou a cota do dia).")
+                      f"[{self.indice_chave_atual}] ({motivo}).")
                 return True
         return False
 
@@ -958,17 +973,26 @@ class LLMAdversarialAgent:
                 # a sua própria cota diária, então vale tentar todas -- o que
                 # limita este caminho é o número de chaves, não o orçamento
                 # de retentativas (que existe para indisponibilidade).
-                if self._eh_cota_diaria(e):
-                    self._chaves_sem_cota_diaria.add(self.indice_chave_atual)
-                    print(f"   [COTA DIÁRIA] {self.provider_label}: a chave de índice "
-                          f"{self.indice_chave_atual} esgotou a cota do dia "
-                          f"({len(self._chaves_sem_cota_diaria)}/{len(self.api_keys)} "
-                          f"chave(s) esgotada(s)).")
+                cota_diaria = self._eh_cota_diaria(e)
+                if cota_diaria or self._eh_chave_inutilizavel(e):
+                    if cota_diaria:
+                        self._chaves_sem_cota_diaria.add(self.indice_chave_atual)
+                        print(f"   [COTA DIÁRIA] {self.provider_label}: a chave de índice "
+                              f"{self.indice_chave_atual} esgotou a cota do dia "
+                              f"({len(self._chaves_sem_cota_diaria)}/{len(self.api_keys)} "
+                              f"chave(s) esgotada(s)).")
+                    else:
+                        self._chaves_inutilizaveis.add(self.indice_chave_atual)
+                        print(f"   [CHAVE SEM ACESSO] {self.provider_label}: a chave de índice "
+                              f"{self.indice_chave_atual} não serve para {self.model_name} e saiu "
+                              f"do rodízio ({len(self._chaves_inutilizaveis)}/{len(self.api_keys)}). "
+                              f"Erro: {str(e)[:120]}")
                     if not self._rotacionar_para_chave_com_cota():
                         raise CotaDiariaEsgotada(
-                            f"Cota diária esgotada em todas as {len(self.api_keys)} "
-                            f"chave(s) de {self.provider_label} ({self.model_name}). "
-                            f"Último erro: {e}"
+                            f"Nenhuma chave de {self.provider_label} ({self.model_name}) utilizável: "
+                            f"{len(self._chaves_sem_cota_diaria)} sem cota do dia e "
+                            f"{len(self._chaves_inutilizaveis)} sem acesso ao modelo, "
+                            f"de {len(self.api_keys)}. Último erro: {e}"
                         )
                     continue  # chave nova, sem espera: tenta de novo já
 
@@ -985,7 +1009,10 @@ class LLMAdversarialAgent:
                       f"(chave índice {self.indice_chave_atual}) falhou: {e}")
                 print(f"   [RETENTATIVA] {tentativas_infra}/{max_infra_erro} -- "
                       f"aguardando {espera:.0f}s antes de tentar de novo.")
-                self.rotacionar_chave_api()
+                if self._chaves_sem_cota_diaria or self._chaves_inutilizaveis:
+                    self._rotacionar_para_chave_com_cota(motivo="falha/limite")
+                else:
+                    self.rotacionar_chave_api()
                 time.sleep(espera)
                 # mensagem_pendente continua a mesma -> reenviada na próxima volta.
 

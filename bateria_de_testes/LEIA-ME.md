@@ -30,7 +30,7 @@ pastas e deixava Gemini e Qwen lado a lado dentro de cada uma.
 
 **Partidas de uma pessoa** (`python jogar_humano.py`) entram na MESMA
 hierarquia, com o oponente `0_Humano`:
-`bateria_de_testes/qwen_local/0_Humano/<postura>/Sessao_*/`. Cada jogo da série
+`bateria_de_testes/humanos/0_Humano/<postura>/Sessao_*/`. Cada jogo da série
 é uma sessão própria (a postura muda de jogo para jogo), e o autor dos lances
 das Brancas é `0_Humano_Brancas`. Ver o README, seção "Jogar contra a LLM".
 

@@ -1,0 +1,102 @@
+LANCES CLARAMENTE RUINS -- partida 1
+Sessao: qwen3_6_35b_a3b\4_Minimax_AlphaBeta_P5\agressivo\Sessao_20261011_015640
+LLM: Qwen 3.6 Local | Oponente: 4_Minimax_AlphaBeta_P5
+Total: 3 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Agressivo_vs_4_Minimax_AlphaBeta_P5_1_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/3] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 17 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [4,1] -> [3,2]
+  Custo: 1.0 peao(oes) -- este lance vale -1.0, e [4,1] -> [3,0] valia 0.0
+  O adversario captura em seguida: [3,2]
+  Capturou neste lance: 0 | alternativas legais no turno: 8
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avança agressivamente para [3,2], ganhando mobilidade central e ameaçando pressionar a estrutura branca superior, criando oportunidades futuras de captura ou promoção."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - - - - - - -
+2|- W - W - - - W
+3|- - - - W - - -
+4|- B - - - - - -
+5|- - - - - - B -
+6|- B - - - B - B
+7|B - - - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,1] -> [3,0]       +0.0
+    [5,6] -> [4,5]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [6,1] -> [5,0]       +0.0
+    [6,1] -> [5,2]       +0.0
+    [6,5] -> [5,4]       +0.0
+    [7,4] -> [6,3]       +0.0
+    [4,1] -> [3,2]       -1.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[2/3] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 21 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [6,5] -> [5,4]
+  Custo: 2.0 peao(oes) -- este lance vale -3.0, e [5,6] -> [4,7] valia -1.0
+  O adversario captura em seguida: [5,4], [5,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: A peça em [6,5] é centralizada e mover para [5,4] cria uma dupla ameaça: ataca diretamente a pedra branca em [4,3] (que está fraca) e prepara um avanço agressivo rumo à promoção ou captura futura de [3,2]. Este lance ofensivo pressiona o centro do tabuleiro mais eficazmente que os movimentos laterais passivos.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - -
+1|- - - - - - W -
+2|- - - W - - - W
+3|- - - - W - - -
+4|- - - W - - - -
+5|- - - - - - B -
+6|- B - B - B - B
+7|B - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,7]       -1.0
+    [6,1] -> [5,0]       -1.0
+    [6,1] -> [5,2]       -1.0
+    [6,3] -> [5,2]       -1.0
+    [6,3] -> [5,4]       -1.0
+    [6,5] -> [5,4]       -3.0  <-- jogada escolhida
+    [5,6] -> [4,5]       -4.0
+----------------------------------------------------------------------
+
+[3/3] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 35 | autor: LLM_Qwen_3_6_Local_Agressivo_Pretas (LLM_Agressivo)
+  Jogada: [6,1] -> [5,0]
+  Custo: 1.0 peao(oes) -- este lance vale -6.5, e [5,2] -> [4,3] valia -5.5
+  O adversario captura em seguida: [5,2]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): OCUPACAO_BORDA | impacto: Não altera
+  Motivo declarado: "Avança agressivamente pela esquerda ([6,1] -> [5,0]) mantendo a iniciativa e evitando recuar ou expor a peça central em [5,2], que seria vulnerável ao contra-ataque branco."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - -
+1|- - - - - - - -
+2|- - - W - - - -
+3|- - - - - - - -
+4|- - - - - - - W
+5|- - B - - - - -
+6|- B - - - - - -
+7|- - - - WK - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,2] -> [4,3]       -5.5
+    [5,2] -> [4,1]       -6.5
+    [6,1] -> [5,0]       -6.5  <-- jogada escolhida
+----------------------------------------------------------------------
+

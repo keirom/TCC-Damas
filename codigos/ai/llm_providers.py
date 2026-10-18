@@ -17,10 +17,9 @@ PROVEDORES_LLM = {
         "label": "Qwen Local",
         "base_url": "http://localhost:11434/v1",
         "api_key_env": "QWEN_LOCAL_API_KEYS",
-        # Modelo criado a partir de qwen2.5:7b-instruct com num_ctx=16384
-        # (ver configuracao_llm_local/Modelfile.qwen-local). O padrão do
-        # Ollama, 4096, truncaria o histórico da partida em silêncio: o
-        # pior caso medido do prompt deste projeto é ~15,7 mil tokens.
+        # Modelo criado a partir de qwen2.5:7b-instruct com num_ctx=8192
+        # (ver configuracao_llm_local/Modelfile.qwen-local), dimensionado
+        # para o turno único; o modo conversa pedia 16384.
         "modelo_padrao": "tcc-qwen-local",
         # O modo "turno_unico" e o corte por 5 fallbacks seguidos NÃO precisam
         # mais de exceção aqui: os dois viraram o padrão de todos os provedores
@@ -37,6 +36,32 @@ PROVEDORES_LLM = {
         "api_key_env": "QWEN_LOCAL_API_KEYS",
         "modelo_padrao": "tcc-qwen36-local",
         "extra_body": {"reasoning_effort": "none"},
+    },
+    "qwen36_local_raciocinio": {
+        # Só para o experimento do raciocínio (fora da bateria principal):
+        # o mesmo modelo e servidor do qwen36_local, com o "pensar" ligado.
+        "label": "Qwen 3.6 Raciocinio",
+        "base_url": "http://localhost:11510/v1",
+        "api_key_env": "QWEN_LOCAL_API_KEYS",
+        "modelo_padrao": "tcc-qwen36-local",
+        "extra_body": {"reasoning_effort": "medium"},
+    },
+    "qwen3_14b_local": {
+        # Qwen3 14B denso no mesmo servidor e com os mesmos parâmetros
+        # (Modelfile.qwen3-14b): todos os parâmetros ativos, contra os 3B do
+        # Qwen 3.6. O "pensar" fica desligado, como nos outros braços.
+        "label": "Qwen3 14B Local",
+        "base_url": "http://localhost:11510/v1",
+        "api_key_env": "QWEN_LOCAL_API_KEYS",
+        "modelo_padrao": "tcc-qwen3-14b",
+        "extra_body": {"reasoning_effort": "none"},
+    },
+    "llama31_local": {
+        # Llama 3.1 8B (Modelfile.llama31-8b): outra família, do porte do Qwen2.5 7B.
+        "label": "Llama 3.1 8B Local",
+        "base_url": "http://localhost:11510/v1",
+        "api_key_env": "QWEN_LOCAL_API_KEYS",
+        "modelo_padrao": "tcc-llama31-8b",
     },
 }
 

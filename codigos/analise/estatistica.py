@@ -170,6 +170,47 @@ def binomial(sucessos, n, p0):
     return float(stats.binomtest(int(sucessos), int(n), p0).pvalue)
 
 
+# Muitos testes: correção de Holm-Bonferroni dentro de cada família
+def holm(pvalores):
+    """p-valores ajustados por Holm (controla a chance de QUALQUER falso
+    positivo na família); NaN continua NaN e fica fora da contagem."""
+    p = pd.Series(pvalores, dtype=float)
+    validos = p.dropna().sort_values()
+    ajustados = (validos * np.arange(len(validos), 0, -1)).cummax().clip(upper=1.0)
+    return ajustados.reindex(p.index)
+
+
+class RegistroTestes:
+    """Junta os testes de hipótese de uma etapa para corrigir por Holm.
+    Família = um conjunto de perguntas lido em conjunto (uma LLM, a
+    comparação entre LLMs, as pessoas...)."""
+
+    def __init__(self):
+        self.linhas = []
+
+    def add(self, familia, teste, p, **extra):
+        self.linhas.append({"familia": familia, "teste": teste, "p": p, **extra})
+
+    def tabela(self):
+        df = pd.DataFrame(self.linhas)
+        if df.empty:
+            return df
+        df["p"] = pd.to_numeric(df["p"], errors="coerce")
+        df["testes_na_familia"] = df.groupby("familia")["p"].transform(lambda s: s.notna().sum())
+        df["p_holm"] = df.groupby("familia")["p"].transform(holm)
+        df["significativo_sem_correcao"] = df["p"] < 0.05
+        df["significativo_holm"] = df["p_holm"] < 0.05
+        return df
+
+
+REGISTRO = RegistroTestes()
+
+
+def registrar(familia, teste, p, **extra):
+    REGISTRO.add(familia, teste, p, **extra)
+    return p
+
+
 # Formatação (vírgula decimal, como no texto do TCC)
 def num(valor, casas=1):
     if valor is None or (isinstance(valor, float) and math.isnan(valor)):

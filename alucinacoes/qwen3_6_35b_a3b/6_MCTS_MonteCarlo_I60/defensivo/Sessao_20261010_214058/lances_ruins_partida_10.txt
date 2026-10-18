@@ -1,0 +1,68 @@
+LANCES CLARAMENTE RUINS -- partida 10
+Sessao: qwen3_6_35b_a3b\6_MCTS_MonteCarlo_I60\defensivo\Sessao_20261010_214058
+LLM: Qwen 3.6 Local | Oponente: 6_MCTS_MonteCarlo_I60
+Total: 2 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_Qwen_3_6_Local_Defensivo_vs_6_MCTS_MonteCarlo_I60_10_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/2] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 42 | autor: LLM_Qwen_3_6_Local_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [4,5] -> [3,4]
+  Custo: 2.0 peao(oes) -- este lance vale -2.0, e [5,4] -> [4,3] valia 0.0
+  O adversario captura em seguida: [3,4], [5,4]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: "A captura é obrigatória e esta jogada remove uma peça adversária em [2,3], reduzindo o material do adversário. O movimento para [3,4] mantém a peça em posição segura, conectada à estrutura defensiva central."
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - -
+1|- - - - - - W -
+2|- - - - - W - W
+3|W - - - - - - -
+4|- - - - - B - B
+5|- - W - B - B -
+6|- - - - - - - -
+7|- - - - B - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,3]       +0.0
+    [7,4] -> [6,5]       +0.0
+    [4,5] -> [3,4]       -2.0  <-- jogada escolhida
+    [4,5] -> [3,6]       -2.0
+    [7,4] -> [6,3]       -2.5
+    [4,7] -> [3,6]       -3.0
+----------------------------------------------------------------------
+
+[2/2] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 44 | autor: LLM_Qwen_3_6_Local_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [4,7] -> [3,6]
+  Custo: 2.0 peao(oes) -- este lance vale -4.0, e [5,6] -> [4,5] valia -2.0
+  O adversario captura em seguida: [5,6], [3,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: A peça em [4,7] é perigosa isolada. Movê-la para [3,6] conecta-a à estrutura defensiva central ([5,6]), reduzindo riscos de captura e mantendo a coesão do flanco direito sem expor peças desnecessariamente.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - -
+1|- - - - - - W -
+2|- - - - - - - W
+3|W - - - - - - -
+4|- - - - - - - B
+5|- - W - - - B -
+6|- - - - - W - -
+7|- - - - B - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,5]       -2.0
+    [4,7] -> [3,6]       -4.0  <-- jogada escolhida
+    [7,4] -> [6,3]       -4.5
+----------------------------------------------------------------------
+

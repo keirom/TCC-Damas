@@ -15,8 +15,10 @@ from codigos import caminhos
 from codigos.ai import posturas
 from codigos.analise import alluvial, estatistica as est, jogadores as jog
 from codigos.humano import niveis, questionarios
+from codigos.analise import descricao as desc
 
 GRUPO = jog.GRUPO_HUMANOS
+FAMILIA = "Pessoas"
 POSTURAS = list(posturas.ORDEM_POSTURAS)
 NIVEIS = list(niveis.ORDEM_NIVEIS)
 NAO_PERCEBI = "nao_percebi"
@@ -135,7 +137,7 @@ def carregar(pasta=None):
 # ---------------------------------------------------------------------------
 def _salvar(fig, nome):
     caminho = caminhos.arquivo(nome, llm=GRUPO)
-    fig.savefig(caminho, dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminho, dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"   [OK] {caminhos.relativo(caminho)}")
 
@@ -258,6 +260,7 @@ def _barras_resultado(ax, jogos, coluna, ordem, rotulos, titulo, rel, nome_rel):
         rel.add(GRUPO, f"  {nome_rel} {rotulos[i]}: LLM venceu {est.num(v, 1)}% [IC {est.num(lo, 0)}-"
                        f"{est.num(hi, 0)}%] de {len(g)} jogos ({pessoas} pessoas).")
     teste = est.teste_independencia(pd.crosstab(jogos[coluna], jogos["resultado"]))
+    est.registrar(FAMILIA, f"{coluna} x resultado do jogo", teste["p"])
     ax.set_yticks(range(len(ordem)))
     ax.set_yticklabels(rotulos)
     ax.invert_yaxis()
@@ -333,6 +336,7 @@ def grafico_placar(series, rel, rotulo):
     tab = pd.crosstab(s["dominio"].map(_rot_nivel), s["vencedor"])
     ordem_esq = [_rot_nivel(n) for n in NIVEIS if _rot_nivel(n) in tab.index]
     teste = est.teste_independencia(tab)
+    est.registrar(FAMILIA, "domínio x vencedor da série", teste["p"])
     alluvial.desenhar(ax2, tab, {_rot_nivel(n): COR_NIVEL[n] for n in NIVEIS}, ordem_esq=ordem_esq,
                       ordem_dir=[r for r in ("LLM", "Empate", "Pessoa") if r in tab.columns],
                       rotulo_esq="Domínio da pessoa", rotulo_dir="Quem venceu a série")
@@ -382,6 +386,7 @@ def grafico_evolucao_serie(jogos, rel, rotulo):
             ax.annotate(f"n={r.n}", (r.x, 0), xycoords=("data", "axes fraction"), ha="center", va="bottom",
                         fontsize=7, color="#555555")
         rho, p = est.spearman(j["jogo_n"], j[col])
+        est.registrar(FAMILIA, f"jogo da série x {col}", p)
         ax.set_title(f"{rot}\nρ = {est.num(rho, 2)} ({est.fmt_p(p)})", fontsize=9.5)
         ax.set_xlabel("jogo da série")
         ax.set_xticks(range(1, int(j["jogo_n"].max()) + 1))
@@ -424,7 +429,7 @@ def grafico_percepcao(pares, series, rel, rotulo):
     acertos = int((pares["postura_real"] == pares["estilo_percebido"]).sum())
     n = len(pares)
     pct, lo, hi = est.wilson(acertos, n)
-    p = est.binomial(acertos, n, 1 / 3)
+    p = est.registrar(FAMILIA, "identificação da postura acima do acaso", est.binomial(acertos, n, 1 / 3))
     linha_pct = tab.div(tab.sum(axis=1), axis=0) * 100
     anot = tab.astype(str) + "\n(" + linha_pct.map(lambda v: est.num(v, 0)) + "%)"
 
@@ -533,7 +538,8 @@ def grafico_avaliacao_por_grupo(depois, series, rel, rotulo):
     p_por_bloco = {}
     for col, nome, ordem, rot in blocos:
         for k, _ in itens:
-            p_por_bloco[(col, k)] = est.kruskal([d[d[col] == v][k] for v in ordem])
+            p_por_bloco[(col, k)] = est.registrar(f"{FAMILIA}: questionário por perfil", f"{col} x {k}",
+                                                  est.kruskal([d[d[col] == v][k] for v in ordem]))
         for v in ordem:
             colunas.append(f"{nome}\n{rot(v)}")
             g = d[d[col] == v]
@@ -600,6 +606,7 @@ def grafico_correlacoes(depois, series, rel, rotulo):
             if j >= i:
                 continue
             r, p = est.spearman(d[a], d[b])
+            est.registrar(f"{FAMILIA}: correlações do questionário", f"{na} x {nb}", p)
             rho.loc[na, nb] = r
             anot.loc[na, nb] = f"{est.num(r, 2)}{est.estrelas(p)}" if pd.notna(r) else ""
     fig, ax = plt.subplots(figsize=(12, 9.5))
@@ -639,7 +646,8 @@ def grafico_tempo(lances, jogos, rel, rotulo):
     axes[0].set_xticklabels([_rot_nivel(n) for n in ordem])
     axes[0].set_xlabel("domínio em damas da pessoa")
     axes[0].set_ylabel("segundos por lance")
-    p_dom = est.kruskal([lances[(lances["quem"] == "Pessoa") & (lances["dominio"] == n)]["segundos"] for n in ordem])
+    p_dom = est.registrar(FAMILIA, "tempo da pessoa x domínio", est.kruskal(
+        [lances[(lances["quem"] == "Pessoa") & (lances["dominio"] == n)]["segundos"] for n in ordem]))
     axes[0].set_title(f"Tempo por lance (pessoa entre domínios: {est.fmt_p(p_dom)})", fontsize=10)
 
     l = lances.copy()
@@ -651,6 +659,7 @@ def grafico_tempo(lances, jogos, rel, rotulo):
         axes[1].plot(r.index, r["mediana"], color=cor, lw=2, marker="o", ms=3, label=quem)
         axes[1].fill_between(r.index, r["q1"], r["q3"], color=cor, alpha=0.15, lw=0)
     rho, p = est.spearman(l[l["quem"] == "Pessoa"]["lance_do_lado"], l[l["quem"] == "Pessoa"]["segundos"])
+    est.registrar(FAMILIA, "tempo da pessoa x lance do jogo", p)
     axes[1].set_xlabel("lance do lado no jogo (blocos de 5)")
     axes[1].set_ylabel("segundos por lance (mediana; faixa = quartis)")
     axes[1].legend(fontsize=8.5)
@@ -660,6 +669,7 @@ def grafico_tempo(lances, jogos, rel, rotulo):
     if pj["jogo_n"].nunique() >= 2:
         sns.boxplot(data=pj, x="jogo_n", y="segundos", color=COR_PESSOA, ax=axes[2], fliersize=2)
         rho2, p2 = est.spearman(pj["jogo_n"], pj["segundos"])
+        est.registrar(FAMILIA, "tempo da pessoa x jogo da série", p2)
         axes[2].set_title(f"Pessoa ao longo da série (ρ = {est.num(rho2, 2)}, {est.fmt_p(p2)})", fontsize=10)
         axes[2].set_xlabel("jogo da série")
         axes[2].set_ylabel("mediana de segundos por lance no jogo")
@@ -701,12 +711,14 @@ def grafico_tempo_qualidade(lances, tax, rel, rotulo):
     ordem = [i for i in IMPACTOS if i in set(m["impacto"])]
     sns.boxplot(data=m, x="impacto", y="segundos", order=ordem, hue="impacto", hue_order=ordem,
                 palette=COR_IMPACTO, legend=False, ax=axes[0], showfliers=False)
-    p_imp = est.kruskal([m[m["impacto"] == i]["segundos"] for i in ordem])
+    p_imp = est.registrar(FAMILIA, "tempo da pessoa x impacto do lance",
+                          est.kruskal([m[m["impacto"] == i]["segundos"] for i in ordem]))
     axes[0].set_title(f"Tempo × impacto do lance da pessoa ({est.fmt_p(p_imp)})", fontsize=10)
     axes[0].set_xlabel("")
     axes[0].set_ylabel("segundos que a pessoa pensou")
     sns.boxplot(data=m, x="lance_ruim", y="segundos", order=[False, True], color=COR_PESSOA, ax=axes[1], showfliers=False)
-    p_ruim = est.mann_whitney(m[m["lance_ruim"]]["segundos"], m[~m["lance_ruim"]]["segundos"])
+    p_ruim = est.registrar(FAMILIA, "tempo da pessoa x lance ruim",
+                           est.mann_whitney(m[m["lance_ruim"]]["segundos"], m[~m["lance_ruim"]]["segundos"]))
     axes[1].set_xticks([0, 1])
     axes[1].set_xticklabels(["lance normal", "lance claramente ruim"])
     axes[1].set_xlabel("")
@@ -764,7 +776,8 @@ def grafico_duracao(series, jogos, j_todas, rel, rotulo):
         sns.boxplot(data=base, x="contra", y=col, order=["algoritmos", "pessoas"], hue="contra",
                     hue_order=["algoritmos", "pessoas"], palette={"algoritmos": jog.cor(jog.ALGORITMO), "pessoas": COR_PESSOA},
                     legend=False, ax=axes[2], showfliers=False)
-        p = est.mann_whitney(base[base["contra"] == "pessoas"][col], base[base["contra"] == "algoritmos"][col])
+        p = est.registrar(FAMILIA, "tempo da LLM: pessoas x algoritmos",
+                          est.mann_whitney(base[base["contra"] == "pessoas"][col], base[base["contra"] == "algoritmos"][col]))
         axes[2].set_xlabel(f"{' / '.join(llm_humanos)} jogando contra")
         axes[2].set_ylabel("tempo médio da LLM por lance na partida (s)")
         axes[2].set_title(f"Tempo da LLM: baterias × pessoas ({est.fmt_p(p)})\n"
@@ -831,7 +844,7 @@ def grafico_pessoas_x_algoritmos(j_todas, jogos, rel, rotulo):
                         palette=dict(zip(ordem, cores)), legend=False, ax=ax, showfliers=False)
         pess = base[base["adversario"] == "Pessoas"][col]
         alg = base[base["adversario"] != "Pessoas"][col]
-        p = est.mann_whitney(pess, alg)
+        p = est.registrar(FAMILIA, f"pessoas x algoritmos: {col}", est.mann_whitney(pess, alg))
         ax.set_title(f"{rot}\npessoas × algoritmos: {est.fmt_p(p)}", fontsize=9.5)
         ax.set_xticks(range(len(ordem)))
         ax.set_xticklabels(ordem, rotation=35, ha="right", fontsize=8)
@@ -839,7 +852,7 @@ def grafico_pessoas_x_algoritmos(j_todas, jogos, rel, rotulo):
         ax.set_ylabel("")
         linhas.append({"metrica": col, "media_pessoas": pess.mean(), "media_algoritmos": alg.mean(),
                        "n_pessoas": int(pess.notna().sum()), "n_algoritmos": int(alg.notna().sum()), "p_mann_whitney": p})
-    fig.suptitle(f"{' / '.join(llms)}: contra os algoritmos (baterias) e contra as pessoas — por partida", fontsize=12)
+    fig.suptitle(f"{' / '.join(map(desc.modelo, llms))}: contra os algoritmos (baterias) e contra as pessoas — por partida", fontsize=12)
     fig.tight_layout()
     _salvar(fig, "grafico_llms_pessoas_x_algoritmos.png")
     tab = pd.DataFrame(linhas)
@@ -901,7 +914,7 @@ def grafico_pessoas_jogam_como(tax, jogos, rel):
     ax2.invert_yaxis()
     ax2.set_xlabel("lances claramente ruins (%)")
     ax2.set_title("Lances ruins do adversário da LLM", fontsize=10.5)
-    fig.suptitle(f"Contra {' / '.join(llms)}: as pessoas jogam parecido com qual algoritmo?", fontsize=12)
+    fig.suptitle(f"Contra {' / '.join(map(desc.modelo, llms))}: as pessoas jogam parecido com qual algoritmo?", fontsize=12)
     fig.tight_layout()
     _salvar(fig, "grafico_llms_pessoas_jogam_como.png")
     _csv(imp.round(2).assign(lances_ruins_pct=ruins.round(2), lances=n).reset_index(), "comparacao_lances_pessoas_x_algoritmos.csv")

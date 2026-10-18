@@ -1,0 +1,338 @@
+{
+    "id_partida": 2,
+    "confronto": "LLM_Qwen_3_6_Local_Defensivo_vs_1_Guloso_Material",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Defensivo",
+    "jogador_brancas": "1_Guloso_Material",
+    "algoritmo_oponente": "1_Guloso_Material",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_LLM",
+    "total_jogadas": 35,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0093,
+            "medio_segundos": 0.0005,
+            "max_segundos": 0.0011
+        },
+        "pretas": {
+            "total_segundos": 129.0155,
+            "medio_segundos": 7.1675,
+            "max_segundos": 30.2968,
+            "medio_segundos_sem_retry": 6.1184
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 1,
+        "movimento_ilegal": 1,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 18,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            3.953,
+            30.297,
+            2.348,
+            2.054,
+            25.632,
+            2.604,
+            2.077,
+            2.624,
+            2.785,
+            3.767,
+            5.489,
+            3.456,
+            2.987,
+            24.5,
+            2.685,
+            5.477,
+            3.553,
+            2.726
+        ],
+        "brancas": [
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance evita criar uma cadeia de trocas desvantajosas nas bordas, mantendo o centro sólido e reduzindo as opções de ataque do adversário. É a opção mais segura que protege a estrutura sem expor peças capturáveis na resposta imediata.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Este lance traz uma peça da base para o centro (coluna 4), fortalecendo o controle do tabuleiro e bloqueando avanços adversários, sem expor a peça a capturas imediatas ou criar fraquezas nas bordas. É mais ativo que manter a defesa estática na linha de base, mas mais seguro que levar peças para as bordas (como [5,6]->[4,7]).",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance mantém a peça em uma casa segura da base (coluna 1), reforçando a estrutura defensiva e evitando expor peças ao centro onde o adversário tem vantagem numérica. É mais cauteloso que avançar para colunas centrais ou bordas vulneráveis.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[4,1] -> [4,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 2 peças é obrigatória pela regra da maioria. A peça avança através do centro para capturar duas adversárias, reduzindo o material inimigo sem expor a peça imediatamente.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Este lance move a peça segura para a extremidade inferior esquerda, mantendo-a longe do contato direto com o adversário e preservando a integridade da estrutura defensiva sem criar alvos fáceis ou iniciar trocas de risco.\", \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 0}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "\"Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria. Ao alcançar a linha de promoção, a peça se torna dama, aumentando significativamente seu poder defensivo e controle do tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "\"Este lance captura obrigatoriamente 2 peças brancas, reduzindo o material inimigo e removendo potenciais ameaças de ataque.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria. O movimento elimina um peão adversário, reduzindo seu material e limitando suas opções ofensivas futuras.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "Promove uma pedra à dama imediatamente, garantindo maior controle e segurança contra as peças adversárias remanescentes do que mover a outra peça para a linha de fundo.\" , \"linha_origem\": 4, \"coluna_origem\": 1, \"linha_destino\": 0, \"coluna_destino\": 5}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[0,5] -> [1,6]",
+            "motivo": "A Dama move-se para [1,6], uma casa segura na fileira superior que evita contato direto com as peças inimigas e preserva sua vantagem material sem expor a peça a contra-ataques imediatos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[1,6] -> [0,5]",
+            "motivo": "Promove a peça à dama imediatamente, garantindo maior controle do tabuleiro e segurança tática superior às peças comuns. Este é o lance mais estratégico disponível nesta rodada.\" , \"linha_origem\": 1, \"coluna_origem\": 6, \"linha_destino\": 0, \"coluna_destino\": 5",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "\"Este lance captura obrigatoriamente 1 peça branca (a da casa [3,2]), reduzindo o material inimigo conforme as regras. Ao eliminar esta peça, diminuímos a pressão ofensiva adversária e mantemos nossa estrutura defensiva sólida.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "Centraliza a dama após a captura, maximizando seu alcance tático e afastando-a das bordas onde o adversário tem peças próximas ([0,7]), reduzindo riscos de encurralamento.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[2,3] -> [0,1]",
+            "motivo": "Promove a pedra à dama imediatamente, garantindo maior controle e segurança contra as peças adversárias restantes, já que não há captura obrigatória e esta promoção é mais valiosa taticamente do que movimentos simples.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "\"Move a Dama para uma posição mais segura na borda, mantendo controle sem expor a peça de alto valor ao contato direto com as peças adversárias restantes.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Executa a captura obrigatória avançando para uma posição mais ativa no tabuleiro, pressionando o centro e reduzindo o material inimigo com segurança.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "\"Captura obrigatória a peça em [1,6] e promove imediatamente a pedra à dama (BK), aumentando drasticamente o controle do tabuleiro e a segurança tática.\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance evita criar uma cadeia de trocas desvantajosas nas bordas, mantendo o centro sólido e reduzindo as opções de ataque do adversário. É a opção mais segura que protege a estrutura sem expor peças capturáveis na resposta imediata.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Este lance traz uma peça da base para o centro (coluna 4), fortalecendo o controle do tabuleiro e bloqueando avanços adversários, sem expor a peça a capturas imediatas ou criar fraquezas nas bordas. É mais ativo que manter a defesa estática na linha de base, mas mais seguro que levar peças para as bordas (como [5,6]->[4,7]).",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance mantém a peça em uma casa segura da base (coluna 1), reforçando a estrutura defensiva e evitando expor peças ao centro onde o adversário tem vantagem numérica. É mais cauteloso que avançar para colunas centrais ou bordas vulneráveis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[4,1] -> [4,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 2 peças é obrigatória pela regra da maioria. A peça avança através do centro para capturar duas adversárias, reduzindo o material inimigo sem expor a peça imediatamente.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": "Este lance move a peça para a extremidade inferior esquerda, mantendo-a longe do centro onde o adversário tem pressão e evitando criar alvos fáceis ou iniciar trocas desvantajosas prematuramente, alinhando-se à postura defensiva de preservar material.\"}, \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 0",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Este lance move a peça segura para a extremidade inferior esquerda, mantendo-a longe do contato direto com o adversário e preservando a integridade da estrutura defensiva sem criar alvos fáceis ou iniciar trocas de risco.\", \"linha_origem\": 6, \"coluna_origem\": 1, \"linha_destino\": 5, \"coluna_destino\": 0}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "\"Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria. Ao alcançar a linha de promoção, a peça se torna dama, aumentando significativamente seu poder defensivo e controle do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "\"Este lance captura obrigatoriamente 2 peças brancas, reduzindo o material inimigo e removendo potenciais ameaças de ataque.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "Este é o único lance legal disponível pois a captura de 1 peça é obrigatória pela regra da maioria. O movimento elimina um peão adversário, reduzindo seu material e limitando suas opções ofensivas futuras.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "Promove uma pedra à dama imediatamente, garantindo maior controle e segurança contra as peças adversárias remanescentes do que mover a outra peça para a linha de fundo.\" , \"linha_origem\": 4, \"coluna_origem\": 1, \"linha_destino\": 0, \"coluna_destino\": 5}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[0,5] -> [4,7]",
+            "motivo": "A Dama atinge [4,7], uma casa segura na extremidade que evita contato direto com as peças inimigas e preserva sua vantagem material sem expor a peça a contra-ataques imediatos.",
+            "aceita": false,
+            "erro": "O movimento sugerido não é geometricamente válido ou o destino está ocupado."
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[0,5] -> [1,6]",
+            "motivo": "A Dama move-se para [1,6], uma casa segura na fileira superior que evita contato direto com as peças inimigas e preserva sua vantagem material sem expor a peça a contra-ataques imediatos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[1,6] -> [0,5]",
+            "motivo": "Promove a peça à dama imediatamente, garantindo maior controle do tabuleiro e segurança tática superior às peças comuns. Este é o lance mais estratégico disponível nesta rodada.\" , \"linha_origem\": 1, \"coluna_origem\": 6, \"linha_destino\": 0, \"coluna_destino\": 5",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "\"Este lance captura obrigatoriamente 1 peça branca (a da casa [3,2]), reduzindo o material inimigo conforme as regras. Ao eliminar esta peça, diminuímos a pressão ofensiva adversária e mantemos nossa estrutura defensiva sólida.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[4,1] -> [2,3]",
+            "motivo": "Centraliza a dama após a captura, maximizando seu alcance tático e afastando-a das bordas onde o adversário tem peças próximas ([0,7]), reduzindo riscos de encurralamento.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[2,3] -> [0,1]",
+            "motivo": "Promove a pedra à dama imediatamente, garantindo maior controle e segurança contra as peças adversárias restantes, já que não há captura obrigatória e esta promoção é mais valiosa taticamente do que movimentos simples.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "\"Move a Dama para uma posição mais segura na borda, mantendo controle sem expor a peça de alto valor ao contato direto com as peças adversárias restantes.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Executa a captura obrigatória avançando para uma posição mais ativa no tabuleiro, pressionando o centro e reduzindo o material inimigo com segurança.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "\"Captura obrigatória a peça em [1,6] e promove imediatamente a pedra à dama (BK), aumentando drasticamente o controle do tabuleiro e a segurança tática.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}

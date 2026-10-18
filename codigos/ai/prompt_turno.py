@@ -161,7 +161,7 @@ def secao(titulo, corpo):
 
 
 def montar_prompt(*, cor, postura_label, postura_estilo, texto_memoria_entre_partidas,
-                  texto_resumo_partida, tabuleiro_ascii, movs_legais):
+                  texto_resumo_partida, tabuleiro_ascii, movs_legais, com_lista=True):
     pedra, dama = SIMBOLOS[cor]
     pedra_adv, dama_adv = SIMBOLOS[outra_cor(cor)]
     lista, n_opcoes = formatar_lances_legais(movs_legais, cor)
@@ -177,6 +177,19 @@ def montar_prompt(*, cor, postura_label, postura_estilo, texto_memoria_entre_par
         "(Lei da Maioria). A lista de lances legais que você recebe no fim "
         "desta mensagem já aplica essas regras."
     )
+    if not com_lista:
+        # Variante só do experimento sem a lista (experimentos/variantes):
+        # o modelo deduz os lances legais pelo tabuleiro.
+        regras = regras.replace(
+            "A lista de lances legais que você recebe no fim desta mensagem já "
+            "aplica essas regras.",
+            "Não há lista de lances: deduza pelo tabuleiro quais lances são legais.")
+        regras += (
+            f"\nMovimento: as suas pedras andam uma casa na diagonal em direção à linha "
+            f"{LINHA_PROMOCAO[cor]} e capturam para a frente e para trás, saltando "
+            "sobre a peça adversária para a casa vazia logo depois dela; as damas andam e "
+            "capturam qualquer número de casas na diagonal. Uma captura pode continuar "
+            "em sequência com a mesma peça; informe só a casa de origem e a casa final.")
 
     tarefa = (
         f"1. Escolha EXATAMENTE UM dos {n_opcoes} lances numerados da lista "
@@ -191,6 +204,19 @@ def montar_prompt(*, cor, postura_label, postura_estilo, texto_memoria_entre_par
         "depois copie a origem e o destino do item escolhido, exatamente como "
         "estão na lista."
     )
+    if not com_lista:
+        tarefa = (
+            "1. Escolha EXATAMENTE UM lance legal, olhando o TABULEIRO ATUAL e "
+            "respeitando a captura obrigatória e a Lei da Maioria.\n"
+            "2. IGNORE, como opção de jogada, qualquer coordenada que apareça no "
+            "resumo da partida ou na memória de partidas anteriores: aquilo é "
+            "passado, o tabuleiro já mudou e esses lances podem não ser mais "
+            "possíveis.\n"
+            f"3. Decida seguindo a sua postura {postura_label}.\n"
+            "4. Chame a ferramenta mover_peca. Preencha primeiro o campo motivo "
+            "(1 a 2 frases: o que o lance captura, ameaça, protege ou prepara) e "
+            "depois informe a origem e o destino do lance."
+        )
 
     partes = [
         secao("REGRAS", regras),
@@ -202,11 +228,12 @@ def montar_prompt(*, cor, postura_label, postura_estilo, texto_memoria_entre_par
     partes.extend([
         secao("RESUMO DESTA PARTIDA (passado -- já aconteceu)", texto_resumo_partida),
         secao("TABULEIRO ATUAL", tabuleiro_ascii),
-        secao("LANCES LEGAIS AGORA (a única fonte válida de jogadas)",
-              f"Captura obrigatória nesta rodada: {'SIM' if obrigatoria else 'não'}"
-              + QUEBRA + lista),
-        secao("SUA TAREFA", tarefa),
     ])
+    if com_lista:
+        partes.append(secao("LANCES LEGAIS AGORA (a única fonte válida de jogadas)",
+                            f"Captura obrigatória nesta rodada: {'SIM' if obrigatoria else 'não'}"
+                            + QUEBRA + lista))
+    partes.append(secao("SUA TAREFA", tarefa))
     return (QUEBRA * 2).join(partes)
 
 

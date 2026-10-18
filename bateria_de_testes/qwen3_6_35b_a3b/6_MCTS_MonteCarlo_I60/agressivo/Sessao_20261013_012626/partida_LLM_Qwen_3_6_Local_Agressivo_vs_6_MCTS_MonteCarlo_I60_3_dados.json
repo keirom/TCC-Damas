@@ -1,0 +1,399 @@
+{
+    "id_partida": 3,
+    "confronto": "LLM_Qwen_3_6_Local_Agressivo_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Agressivo",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 44,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 7.612,
+            "medio_segundos": 0.346,
+            "max_segundos": 0.5999
+        },
+        "pretas": {
+            "total_segundos": 119.2607,
+            "medio_segundos": 5.4209,
+            "max_segundos": 31.3721,
+            "medio_segundos_sem_retry": 5.5426
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 2,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 22,
+        "justificativas_ausentes_ou_vazias": 1
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            4.455,
+            3.527,
+            2.817,
+            2.686,
+            3.117,
+            3.646,
+            3.235,
+            3.562,
+            3.421,
+            3.505,
+            3.503,
+            31.372,
+            7.16,
+            3.402,
+            14.589,
+            4.987,
+            4.473,
+            3.887,
+            3.613,
+            3.296,
+            2.242,
+            2.764
+        ],
+        "brancas": [
+            0.6,
+            0.559,
+            0.53,
+            0.55,
+            0.502,
+            0.473,
+            0.459,
+            0.456,
+            0.44,
+            0.403,
+            0.384,
+            0.388,
+            0.346,
+            0.318,
+            0.294,
+            0.26,
+            0.223,
+            0.201,
+            0.174,
+            0.018,
+            0.029,
+            0.003
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance centraliza a peça controlando o núcleo do tabuleiro, ampliando seu alcance futuro para ambas as diagonais (esquerda e direita) enquanto restringe o avanço das brancas no centro. É muito superior aos lances laterais que deixam a peça passiva ou exposta nas bordas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Avança agressivamente pela ala direita, ocupando o canto [4,7] para pressionar a borda do tabuleiro e limitar as opções de manobra das brancas neste setor. É um movimento ofensivo que busca ganhar espaço sem comprometer imediatamente outras peças.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Avança uma peça central para uma casa segura (controlada por outra pedra), expandindo o controle sobre o tabuleiro e preparando ataques futuros sem expor a peça a capturas imediatas, ao contrário de movimentos na ala esquerda que são mais restritos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança agressivamente uma peça do meio para o centro (5,4), aumentando o controle territorial e criando ameaças potenciais de captura futura contra as peças brancas na fileira 3 e 2.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "Captura obrigatória de peça inimiga em [4,5] (implícita), reduzindo a densidade defensiva adversária e ocupando [3,6], um ponto estratégico que restringe os contragolpes possíveis do oponente na ala direita.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "\"A jogada cria um garfo (dupla ameaça) sobre as peças W em [4,5] e [6,5], forçando o adversário a uma resposta passiva enquanto avança para posição ativa no centro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça da ala esquerda para o centro (4,1), ocupando uma casa estratégica que bloqueia as linhas de avanço das peças brancas e prepara futuras ameaças ofensivas sem expor a peça imediatamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "\"Avança para uma posição ofensiva que pressiona o flanco direito e cria novas ameaças futuras, em vez de recuar ou jogar passivamente.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para o centro (4,3), ameaçando a estrutura adversária e preparando uma futura promoção, enquanto mantém a peça segura por outras unidades da ala esquerda.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Avança agressivamente uma peça da base para o centro (6,5), ocupando uma casa estratégica que controla diagonais importantes e se integra ao ataque, em vez de isolar as peças laterais.\"}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança agressivamente para o centro (5,4), ocupando uma casa estratégica que pressiona o flanco adversário e prepara ataques futuros, em vez de lances passivos.\" , linha_origem: 6, coluna_origem: 5, linha_destino: 5, coluna_destino: 4",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "A captura é obrigatória e elimina uma peça adversária (W em [4,5]), permitindo que minha peça avance para a zona de promoção e mantendo a pressão ofensiva no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[3,6] -> [2,7]",
+            "motivo": "Avança a peça para o canto superior direito (2,7), ameaçando promoção futura e controlando uma casa estratégica sem expor a peça a capturas imediatas. Este movimento mantém a pressão ofensiva e limita as opções do adversário.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[2,7] -> [4,5]",
+            "motivo": "\"A captura é obrigatória e elimina uma peça adversária (W em [3,6]), permitindo que minha peça avance para o centro (4,5) mantendo pressão ofensiva no tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Avança para o centro (5,2), ocupando uma casa estratégica de controle sem expor a peça imediatamente, preparando contra-ataques no flanco esquerdo.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça para a linha 5, ocupando o centro (5,4) e pressionando as peças brancas adjacentes, preparando um avanço futuro em direção à dama.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 4}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"Avança agressivamente para a coluna central (4,3), ocupando uma casa estratégica que pressiona o meio do tabuleiro e cria ameaças futuras de captura ou promoção.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "\"Captura obrigatória da peça W em [6,5], eliminando um oponente e ganhando material imediato. É a única jogada que gera ação direta neste turno.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 37,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança uma pedra lateralmente para se conectar com as outras peças no setor esquerdo, criando um grupo mais coeso e dificultando que o adversário capture peças isoladas. Este lance reforça a estrutura ofensiva sem expor a peça em áreas críticas como faria [5,2]->[4,3].\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 39,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para o centro (4,3), ameaçando a peça branca em [3,4] e criando uma base mais ativa que os movimentos laterais ou de recuo.\" , \"linha_origem\": 5, \"coluna_origem\": 2, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 41,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avança para [6,3] controlando uma coluna central e mantendo pressão ofensiva sem expor a peça lateralmente ao ataque da dama inimiga em [7,0], evitando o erro de exposição recorrente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 43,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para [5,4], ocupando o centro do tabuleiro e ameaçando a peça branca em [6,5] com captura imediata na próxima jogada (se ela não se mover), forçando o adversário a reagir. É mais ativo que recuar para [5,2].\"",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este lance centraliza a peça controlando o núcleo do tabuleiro, ampliando seu alcance futuro para ambas as diagonais (esquerda e direita) enquanto restringe o avanço das brancas no centro. É muito superior aos lances laterais que deixam a peça passiva ou exposta nas bordas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Avança agressivamente pela ala direita, ocupando o canto [4,7] para pressionar a borda do tabuleiro e limitar as opções de manobra das brancas neste setor. É um movimento ofensivo que busca ganhar espaço sem comprometer imediatamente outras peças.\" , \"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 4, \"coluna_destino\": 7",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Avança uma peça central para uma casa segura (controlada por outra pedra), expandindo o controle sobre o tabuleiro e preparando ataques futuros sem expor a peça a capturas imediatas, ao contrário de movimentos na ala esquerda que são mais restritos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança agressivamente uma peça do meio para o centro (5,4), aumentando o controle territorial e criando ameaças potenciais de captura futura contra as peças brancas na fileira 3 e 2.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "Captura obrigatória de peça inimiga em [4,5] (implícita), reduzindo a densidade defensiva adversária e ocupando [3,6], um ponto estratégico que restringe os contragolpes possíveis do oponente na ala direita.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "\"A jogada cria um garfo (dupla ameaça) sobre as peças W em [4,5] e [6,5], forçando o adversário a uma resposta passiva enquanto avança para posição ativa no centro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça da ala esquerda para o centro (4,1), ocupando uma casa estratégica que bloqueia as linhas de avanço das peças brancas e prepara futuras ameaças ofensivas sem expor a peça imediatamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "\"Avança para uma posição ofensiva que pressiona o flanco direito e cria novas ameaças futuras, em vez de recuar ou jogar passivamente.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para o centro (4,3), ameaçando a estrutura adversária e preparando uma futura promoção, enquanto mantém a peça segura por outras unidades da ala esquerda.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Avança agressivamente uma peça da base para o centro (6,5), ocupando uma casa estratégica que controla diagonais importantes e se integra ao ataque, em vez de isolar as peças laterais.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "\"Avança agressivamente para o centro (5,4), ocupando uma casa estratégica que pressiona o flanco adversário e prepara ataques futuros, em vez de lances passivos.\" , linha_origem: 6, coluna_origem: 5, linha_destino: 5, coluna_destino: 4",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "A captura é obrigatória e elimina uma peça adversária (W em [4,5]), permitindo que minha peça avance para a zona de promoção e mantendo a pressão ofensiva no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[3,6] -> [2,7]",
+            "motivo": "Avança a peça para o canto superior direito (2,7), ameaçando promoção futura e controlando uma casa estratégica sem expor a peça a capturas imediatas. Este movimento mantém a pressão ofensiva e limita as opções do adversário.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[2,7] -> [4,5]",
+            "motivo": "\"A captura é obrigatória e elimina uma peça adversária (W em [3,6]), permitindo que minha peça avance para o centro (4,5) mantendo pressão ofensiva no tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Avança para o centro (5,2), ocupando uma casa estratégica de controle sem expor a peça imediatamente, preparando contra-ataques no flanco esquerdo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": "Avança agressivamente para o centro (5,4), ocupando uma casa estratégica que pressiona o flanco adversário e prepara terreno para futuras capturas ou promoções.\" , \"linha_origem\": 6",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça para a linha 5, ocupando o centro (5,4) e pressionando as peças brancas adjacentes, preparando um avanço futuro em direção à dama.\" , \"linha_origem\": 6, \"coluna_origem\": 3, \"linha_destino\": 5, \"coluna_destino\": 4}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"Avança agressivamente para a coluna central (4,3), ocupando uma casa estratégica que pressiona o meio do tabuleiro e cria ameaças futuras de captura ou promoção.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "\"Captura obrigatória da peça W em [6,5], eliminando um oponente e ganhando material imediato. É a única jogada que gera ação direta neste turno.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança uma pedra lateralmente para se conectar com as outras peças no setor esquerdo, criando um grupo mais coeso e dificultando que o adversário capture peças isoladas. Este lance reforça a estrutura ofensiva sem expor a peça em áreas críticas como faria [5,2]->[4,3].\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para o centro (4,3), ameaçando a peça branca em [3,4] e criando uma base mais ativa que os movimentos laterais ou de recuo.\" , \"linha_origem\": 5, \"coluna_origem\": 2, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Avança para [6,3] controlando uma coluna central e mantendo pressão ofensiva sem expor a peça lateralmente ao ataque da dama inimiga em [7,0], evitando o erro de exposição recorrente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para [5,4], ocupando o centro do tabuleiro e ameaçando a peça branca em [6,5] com captura imediata na próxima jogada (se ela não se mover), forçando o adversário a reagir. É mais ativo que recuar para [5,2].\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": []
+}
