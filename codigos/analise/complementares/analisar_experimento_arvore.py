@@ -50,8 +50,8 @@ CAMPOS = ["variante", "jogo", "pasta_llm", "oponente", "lance_no", "modo", "fall
           "escolha_minimax", "escolha_llm", "perda_jogada", "perda_media_acaso", "perdas_raizes"]
 COR = {"bateria": "#9a9a96", "primeira": "#c98a1a", "llm": "#7b3fa0", "minimax": "#2a78d6", "melhor": "#2e9d5b"}
 ORDEM_GRAFICO = ["arvore_p1", "arvore_p2", "arvore", "arvore_material"]
-ROTULO_CURTO = {"arvore_p1": "profundidade\n1", "arvore_p2": "profundidade\n2", "arvore": "6 meios-lances\n(notas da LLM)",
-                "arvore_material": "6 meios-lances\n(notas pelo\nmaterial)"}
+ROTULO_CURTO = {"arvore_p1": "profund. 1", "arvore_p2": "profund. 2", "arvore": "profund. 6\nnotas da LLM",
+                "arvore_material": "profund. 6\nnotas pelo\nmaterial"}
 FASES = [("lances 1 a 20", 1, 20), ("lances 21 a 40", 21, 40), ("lances 41 a 60", 41, 60), ("lance 61 em diante", 61, 999)]
 COR_VARIANTE = {"arvore": "#2a78d6", "arvore_p2": "#5fa8e8", "arvore_p1": "#a9cdf0", "arvore_material": "#2e9d5b"}
 
