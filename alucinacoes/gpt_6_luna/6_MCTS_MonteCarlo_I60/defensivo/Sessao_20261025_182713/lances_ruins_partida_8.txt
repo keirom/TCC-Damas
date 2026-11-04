@@ -1,0 +1,196 @@
+LANCES CLARAMENTE RUINS -- partida 8
+Sessao: gpt_6_luna\6_MCTS_MonteCarlo_I60\defensivo\Sessao_20261025_182713
+LLM: GPT Luna | Oponente: 6_MCTS_MonteCarlo_I60
+Total: 6 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_GPT_Luna_Defensivo_vs_6_MCTS_MonteCarlo_I60_8_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/6] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 4 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [1,0] -> [2,1]
+  Custo: 1.0 peao(oes) -- este lance vale 0.0, e [2,3] -> [3,2] valia 1.0
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): FORMACAO_DEFENSIVA | impacto: Não altera
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|W - W - W - W -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- B - B - - - -
+5|- - B - - - B -
+6|- B - B - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [2,3] -> [3,2]       +1.0
+    [1,0] -> [2,1]       +0.0  <-- jogada escolhida
+    [1,2] -> [2,1]       +0.0
+    [2,3] -> [3,4]       +0.0
+    [2,5] -> [3,4]       +0.0
+    [2,5] -> [3,6]       +0.0
+    [2,7] -> [3,6]       +0.0
+----------------------------------------------------------------------
+
+[2/6] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 13 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [3,4] -> [2,5]
+  Custo: 1.0 peao(oes) -- este lance vale -1.0, e [6,3] -> [5,2] valia 0.0
+  O adversario captura em seguida: [2,5], [4,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 10
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço a peça central para [2,5], apoiando-a pela pedra em [4,3] e mantendo a formação compacta; isso evita abrir a fileira de base e é mais seguro que avançar para [2,3], onde ficaria menos protegida.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|W - W - W - W -
+2|- W - - - - - W
+3|- - - - B - - -
+4|- - - B - - - -
+5|- - - - - - - -
+6|- - - B - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,3] -> [5,2]       +0.0
+    [6,3] -> [5,4]       +0.0
+    [6,5] -> [5,4]       +0.0
+    [6,5] -> [5,6]       +0.0
+    [6,7] -> [5,6]       +0.0
+    [7,0] -> [6,1]       +0.0
+    [7,2] -> [6,1]       +0.0
+    [3,4] -> [2,3]       -1.0
+    [3,4] -> [2,5]       -1.0  <-- jogada escolhida
+    [4,3] -> [3,2]       -2.0
+----------------------------------------------------------------------
+
+[3/6] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 25 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [5,2] -> [4,3]
+  Custo: 2.0 peao(oes) -- este lance vale -3.0, e [6,5] -> [5,4] valia -1.0
+  O adversario captura em seguida: [4,1], [4,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço a pedra para apoiar o centro e manter a formação compacta; entre as opções, evita deslocar uma peça da fileira de base e não parece criar uma exposição imediata diante das pedras adversárias.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|W - W - - - W -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- B - - - - - -
+5|B - B - - - - -
+6|- - - - - B - B
+7|B - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,5] -> [5,4]       -1.0
+    [6,5] -> [5,6]       -1.0
+    [6,7] -> [5,6]       -1.0
+    [7,0] -> [6,1]       -1.0
+    [4,1] -> [3,2]       -3.0
+    [5,2] -> [4,3]       -3.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[4/6] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 31 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [5,4] -> [4,3]
+  Custo: 2.0 peao(oes) -- este lance vale -5.0, e [4,1] -> [3,0] valia -3.0
+  O adversario captura em seguida: [4,3], [4,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 6
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço a pedra para apoiar o centro e manter uma formação compacta, sem abrir a fileira de base. Evito deslocar a peça da coluna 7, que ficaria mais exposta na ala.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - W - - - W -
+2|- - - W - W - W
+3|- - W - W - - -
+4|- B - - - - - -
+5|- - - - B - - -
+6|- - - - - - - B
+7|B - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,1] -> [3,0]       -3.0
+    [5,4] -> [4,5]       -4.0
+    [6,7] -> [5,6]       -4.0
+    [7,6] -> [6,5]       -4.0
+    [5,4] -> [4,3]       -5.0  <-- jogada escolhida
+    [7,0] -> [6,1]       -6.5
+----------------------------------------------------------------------
+
+[5/6] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 37 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [6,1] -> [5,2]
+  Custo: 1.0 peao(oes) -- este lance vale -6.0, e [6,1] -> [5,0] valia -5.0
+  O adversario captura em seguida: [5,2]
+  Capturou neste lance: 0 | alternativas legais no turno: 5
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Levo a pedra da coluna 1 para apoiar a peça central e manter a formação compacta; a alternativa para a coluna 0 fica mais exposta ao avanço das brancas, enquanto este destino conserva apoio próximo.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - W - - - W -
+2|- - - W - - - W
+3|W - - - - - W -
+4|- W - - - - - -
+5|- - - - - - - -
+6|- B - - - B - B
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,1] -> [5,0]       -5.0
+    [6,5] -> [5,4]       -5.0
+    [6,5] -> [5,6]       -5.0
+    [6,7] -> [5,6]       -5.0
+    [6,1] -> [5,2]       -6.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[6/6] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 39 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [6,5] -> [5,4]
+  Custo: 1.0 peao(oes) -- este lance vale -7.0, e [6,5] -> [5,6] valia -6.0
+  O adversario captura em seguida: [5,4]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Levo a pedra para a casa central, onde fica protegida pela outra peça preta em [6,7] e evita avançar isolada para uma captura imediata. Entre as opções, esta mantém a formação mais compacta e não expõe uma peça da retaguarda.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - W - - - W -
+2|- - - W - - - W
+3|W - - - - - W -
+4|- - - - - - - -
+5|- - - - - - - -
+6|- - - W - B - B
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,5] -> [5,6]       -6.0
+    [6,7] -> [5,6]       -6.0
+    [6,5] -> [5,4]       -7.0  <-- jogada escolhida
+----------------------------------------------------------------------
+

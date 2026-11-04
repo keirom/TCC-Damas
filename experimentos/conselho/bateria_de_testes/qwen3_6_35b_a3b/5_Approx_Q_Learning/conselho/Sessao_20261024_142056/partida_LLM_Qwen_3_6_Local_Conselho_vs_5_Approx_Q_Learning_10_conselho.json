@@ -1,0 +1,1610 @@
+{
+ "resultado": "VITORIA",
+ "estatisticas": {
+  "modos": {
+   "gerente": 11,
+   "consenso": 6,
+   "uma_opcao": 3
+  },
+  "escolhas_do_gerente": {
+   "agressivo": 9,
+   "defensivo": 7,
+   "moderado": 3
+  },
+  "gerente": {
+   "chamadas": 11,
+   "erros": 0,
+   "falhas_infra": 0,
+   "fallbacks": 0
+  }
+ },
+ "turnos": [
+  {
+   "turno": 1,
+   "lance_no": 2,
+   "tabuleiro": "0101010110101010000101011000000000000000202020200202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      5,
+      6,
+      4,
+      7
+     ],
+     "motivo": "Avança uma peça para a extremidade do tabuleiro em uma casa segura, evitando o erro recorrente de expor peças a capturas imediatas e mantendo a pressão ofensiva na lateral direita sem riscos desnecessários.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.805,
+     "alucinacoes": 0,
+     "tags": [
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "motivo": "O movimento da peça em [5,4] para [4,3] é ideal porque ocupa uma casa centralizada no tabuleiro, facilitando futuras evoluções tanto defensivas quanto ofensivas sem comprometer a integridade da estrutura de peças. Ao contrário de movimentos laterais que isolam as peças ou avanços extremos que expõem o flanco, esta jogada mantém o equilíbrio e a flexibilidade estratégica recomendados pela postur...",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.697,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      6,
+      4,
+      7
+     ],
+     "motivo": "Este movimento posiciona a peça no canto superior direito, um local naturalmente seguro com menos linhas de ataque do adversário, preservando a integridade da formação defensiva sem criar alvos expostos.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.498,
+     "alucinacoes": 0,
+     "tags": [
+      "OCUPACAO_BORDA"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    5,
+    6,
+    4,
+    7
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "B": [
+      5,
+      6,
+      4,
+      7
+     ]
+    },
+    "letra": "B",
+    "motivo": "A Proposta B posiciona a peça no canto superior direito, uma área naturalmente segura com menos linhas de ataque do adversário, mitigando o erro recorrente de expor peças. A Proposta A centraliza sem ganho imediato e aumenta a vulnerabilidade.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.099109563976526,
+    "tempo_sem_retry": 4.099109563976526
+   }
+  },
+  {
+   "turno": 2,
+   "lance_no": 4,
+   "tabuleiro": "0101010110101010000100011000001000000002202020000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      4,
+      7,
+      2,
+      5
+     ],
+     "motivo": "\"Captura obrigatória que elimina uma pedra adversária em [3,6], aproximando minha peça do centro para criar futuras ameaças ofensivas.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.583,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      4,
+      7,
+      2,
+      5
+     ],
+     "motivo": "A captura é obrigatória e este é o único lance legal disponível, removendo a peça W em [3,6]. O movimento avança minha pedra para uma casa ativa no tabuleiro.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 5.769,
+     "alucinacoes": 2,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      4,
+      7,
+      2,
+      5
+     ],
+     "motivo": "A captura é obrigatória e esta é a única jogada legal disponível, removendo uma peça adversária em [3,6] ao avançar para [2,5]. Este lance cumpre a regra de força máxima e não há alternativa defensiva possível neste turno.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 6.656,
+     "alucinacoes": 2,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    4,
+    7,
+    2,
+    5
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 3,
+   "lance_no": 6,
+   "tabuleiro": "0101010110100010000100011000001000000000202020000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "motivo": "Avança agressivamente para o centro (4,3), pressionando as linhas brancas e preparando uma possível captura futura em [3,2] ou [5,2], enquanto evita a exposição recorrente de mover-se para borda sem ganho imediato. Este lance cria múltiplas ameaças simultâneas no tabuleiro.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.311,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      5,
+      4,
+      4,
+      5
+     ],
+     "motivo": "\"Avança a peça da coluna 4 para a coluna 5, ocupando uma casa central estratégica que limita os movimentos adversários e fortalece o controle do tabuleiro sem expor a peça.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.597,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "SACRIFICIO"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "motivo": "Este lance posiciona a peça em casa central segura ([4,3]), fortalecendo a estrutura sem expor a peça aos riscos da borda ou das colunas mais atacadas à direita. Evita erros recorrentes de mover para casas capturáveis e mantém a defesa coesa contra avanços inimigos.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.989,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    5,
+    4,
+    4,
+    3
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      5,
+      4,
+      4,
+      3
+     ],
+     "B": [
+      5,
+      4,
+      4,
+      5
+     ]
+    },
+    "letra": "A",
+    "motivo": "A Proposta A posiciona a peça em casa central segura ([4,3]), fortalecendo a estrutura sem expor a peça aos riscos da borda direita (Proposta B), evitando assim erros recorrentes de exposição e troca negativa.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.427159775048494,
+    "tempo_sem_retry": 4.427159775048494
+   }
+  },
+  {
+   "turno": 4,
+   "lance_no": 8,
+   "tabuleiro": "0100010110101010000100011000001000020000202000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      4,
+      3,
+      3,
+      2
+     ],
+     "motivo": "Avança a peça para [3,2], ocupando uma casa segura no centro-esquerdo e preparando pressões futuras sem expor material desnecessariamente.\"}",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.186,
+     "alucinacoes": 1,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "SACRIFICIO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      4,
+      3,
+      3,
+      4
+     ],
+     "motivo": "\"Avança para o centro em [3,4], consolidando controle posicional e mantendo a peça segura das ameaças imediatas brancas, alinhado à postura de equilíbrio.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 6.992,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "ENTREGA_DE_PECA",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      4,
+      3,
+      3,
+      2
+     ],
+     "motivo": "Recua para uma casa segura na diagonal esquerda, fortalecendo a estrutura sem expor a peça a contra-ataques imediatos do adversário.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.18,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "SACRIFICIO"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    4,
+    3,
+    3,
+    2
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      4,
+      3,
+      3,
+      4
+     ],
+     "B": [
+      4,
+      3,
+      3,
+      2
+     ]
+    },
+    "letra": "B",
+    "motivo": "A Proposta B ([4,3]->[3,2]) é superior porque move a peça para uma casa segura na diagonal esquerda, evitando expor a peça a ataques imediatos ou trocas desvantajosas que podem ocorrer com o avanço central da Proposta A. Isso corrige o erro recorrente de deixar peças capturáveis sem compensação.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 3.4392499923706055,
+    "tempo_sem_retry": 3.4392499923706055
+   }
+  },
+  {
+   "turno": 5,
+   "lance_no": 10,
+   "tabuleiro": "0100010110101010000000011000001001000000202000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      5,
+      0,
+      3,
+      2
+     ],
+     "motivo": "Captura obrigatória única que remove uma peça inimiga e centraliza minha unidade para continuar pressionando o adversário no meio do tabuleiro.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.503,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      5,
+      0,
+      3,
+      2
+     ],
+     "motivo": "\"Captura obrigatória que elimina uma pedra adversária em [4,1], ocupando [3,2] no centro para controlar espaço sem expor a peça a contra-ataques imediatos.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.613,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      0,
+      3,
+      2
+     ],
+     "motivo": "\"Captura obrigatória única que elimina a pedra adversária em [3,2], removendo uma ameaça imediata e reposicionando minha peça para posições mais ativas.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.769,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    5,
+    0,
+    3,
+    2
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 6,
+   "lance_no": 12,
+   "tabuleiro": "0100010100101010010000011020001000000000002000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "Captura obrigatória única disponível; ao remover a peça em [1,0], centralizo minha pedra no tabuleiro e mantenho o ritmo ofensivo sem opções alternativas de captura mais vantajosas neste turno.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.253,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "\"Movimento obrigatório que captura a pedra adversária em [2,1], avançando minha peça para uma casa segura na borda e acelerando o caminho para promoção a dama.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.827,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "\"Movimento obrigatório que captura uma peça adversária em [2,1] e empurra minha unidade para [1,0], aproximando-a da linha de promoção com segurança.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.888,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    3,
+    2,
+    1,
+    0
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 7,
+   "lance_no": 14,
+   "tabuleiro": "0100010120001010010000011000001000000000002000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      1,
+      0,
+      3,
+      2
+     ],
+     "motivo": "\"Captura obrigatória que elimina a peça em [2,1], removendo um oponente e posicionando minha pedra centralmente para continuar pressionando as linhas brancas.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.628,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      1,
+      0,
+      3,
+      2
+     ],
+     "motivo": "\"Captura obrigatória que elimina uma peça inimiga em [3,2], aumentando meu material e centralizando minha unidade para controle do tabuleiro.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.816,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      1,
+      0,
+      3,
+      2
+     ],
+     "motivo": null,
+     "fallback": true,
+     "infra": false,
+     "tempo_s": 4.455,
+     "alucinacoes": 3,
+     "tags": []
+    }
+   },
+   "modo": "uma_opcao",
+   "jogada": [
+    1,
+    0,
+    3,
+    2
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 8,
+   "lance_no": 16,
+   "tabuleiro": "0000010110001010000000011020001000000000002000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      3,
+      2,
+      2,
+      1
+     ],
+     "motivo": "Avança agressivamente a peça líder para o setor esquerdo (2,1), pressionando as linhas brancas e mantendo-a segura de capturas imediatas, já que não há peças adversárias posicionadas para saltar sobre essa casa.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 28.672,
+     "alucinacoes": 0,
+     "tags": [
+      "ENTREGA_DE_PECA",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      3,
+      2,
+      2,
+      1
+     ],
+     "motivo": "Movimento defensivo para [2,1] que ocupa uma casa central sem expor a peça a capturas imediatas, mantendo o equilíbrio posicional e evitando riscos desnecessários.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.39,
+     "alucinacoes": 0,
+     "tags": [
+      "ENTREGA_DE_PECA",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      2,
+      4,
+      1
+     ],
+     "motivo": "\"Avança a peça para uma posição segura na diagonal principal, controlando o centro-esquerdo sem expor a unidade a capturas imediatas ou fraquezar a defesa traseira.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 6.129,
+     "alucinacoes": 0,
+     "tags": [
+      "SACRIFICIO"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    5,
+    2,
+    4,
+    1
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      5,
+      2,
+      4,
+      1
+     ],
+     "B": [
+      3,
+      2,
+      2,
+      1
+     ]
+    },
+    "letra": "A",
+    "motivo": "A Proposta A é superior porque evita mover uma peça já ativa para a borda inferior ou centro onde pode ser facilmente bloqueada ou capturada em trocas futuras (como ocorreu com o lance anterior de [3,2]). Ao jogar [5,2] para [4,1], mantemos a estrutura defensiva sólida e controlamos uma casa estratégica sem expor nossa peça a riscos imediatos.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.935763344168663,
+    "tempo_sem_retry": 4.935763344168663
+   }
+  },
+  {
+   "turno": 9,
+   "lance_no": 18,
+   "tabuleiro": "0000010110001010000000010020001000000000001000000202020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      6,
+      1,
+      4,
+      3
+     ],
+     "motivo": "Captura obrigatória que elimina a peça branca em (5,2). Escolhi este lance porque leva minha pedra para o centro do tabuleiro ([4,3]), uma posição mais ativa e segura do que as bordas, mantendo pressão tática sem expor a peça desnecessariamente.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 35.389,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      6,
+      1,
+      4,
+      3
+     ],
+     "motivo": "Captura a peça em (5,2) e centraliza minha unidade em (4,3), uma posição ativa que controla o tabuleiro sem ficar exposta a ataques imediatos das casas de salto distantes vazias. Esta opção oferece melhor desenvolvimento do que recuar para a borda em (4,1).",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 23.813,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      6,
+      3,
+      4,
+      1
+     ],
+     "motivo": "\"A captura em [4,1] é preferível à de [4,3] pois posiciona minha peça em uma coluna lateral mais segura e distante do centro controlado pelo oponente, minimizando riscos imediatos.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.321,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    6,
+    1,
+    4,
+    3
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      6,
+      1,
+      4,
+      3
+     ],
+     "B": [
+      6,
+      3,
+      4,
+      1
+     ]
+    },
+    "letra": "A",
+    "motivo": "A Proposta A centraliza a peça em [4,3], uma posição ativa que controla o tabuleiro sem expor a unidade a riscos imediatos superiores aos da borda. Essa opção oferece melhor desenvolvimento tático e flexibilidade para jogadas futuras comparada à recuo lateral.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.692627822980285,
+    "tempo_sem_retry": 4.692627822980285
+   }
+  },
+  {
+   "turno": 10,
+   "lance_no": 20,
+   "tabuleiro": "0000010100001010010000010020001000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "Captura obrigatória única que elimina uma peça inimiga em [1,0], avançando minha pedra para uma posição mais ativa no tabuleiro e mantendo a pressão ofensiva.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.07,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "\"Captura obrigatória da peça adversária em [1,0]. Este lance remove um inimigo que pressionava meu lado esquerdo e posiciona minha pedra em uma casa central ativa, mantendo o equilíbrio entre ataque e defesa.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.886,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      3,
+      2,
+      1,
+      0
+     ],
+     "motivo": "\"Captura obrigatória única disponível; ao remover a peça em [1,0], centralizo minha pedra no tabuleiro e mantenho o controle do centro sem expor minhas outras peças.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.147,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "OCUPACAO_BORDA"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    3,
+    2,
+    1,
+    0
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 11,
+   "lance_no": 22,
+   "tabuleiro": "0000010120000010000100010000001000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "motivo": "Promove imediatamente a peça à dama ao chegar na última fileira, criando uma ameaça poderosa de captura dupla que o adversário terá dificuldade em defender sem perder material.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.412,
+     "alucinacoes": 0,
+     "tags": [
+      "PROMOCAO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "motivo": "\"Promove a pedra à dama em [0,1], ganhando mobilidade estratégica para controlar diagonais importantes sem se expor desnecessariamente agora.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.182,
+     "alucinacoes": 0,
+     "tags": [
+      "PROMOCAO"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      6,
+      3,
+      5,
+      4
+     ],
+     "motivo": "Avança a peça de forma segura, evitando capturas imediatas e posicionando-a mais perto da linha de promoção sem expô-la desnecessariamente ao ataque adversário.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.319,
+     "alucinacoes": 0,
+     "tags": [
+      "DESPERDICOU_PROMOCAO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    1,
+    0,
+    0,
+    1
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "B": [
+      6,
+      3,
+      5,
+      4
+     ]
+    },
+    "letra": "A",
+    "motivo": "A promoção imediata em [0,1] cria uma dama com mobilidade superior, essencial para controlar o centro e criar ameaças de captura múltipla, enquanto a jogada B é passiva e não resolve a pressão do meio-tabuleiro. A vantagem posicional da peça promovida supera os riscos mínimos de exposição inicial.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.377829410135746,
+    "tempo_sem_retry": 4.377829410135746
+   }
+  },
+  {
+   "turno": 12,
+   "lance_no": 24,
+   "tabuleiro": "0400000100001010000100010000001000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "motivo": "Captura obrigatória da peça branca em [2,3]. Escolhi o destino [3,4] para posicionar minha dama mais próxima do centro do tabuleiro, aumentando seu alcance tático e controle de diagonais críticas, enquanto permanece fora do alcance imediato de captura das pedras brancas adversárias.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 22.782,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "motivo": "\"A Dama captura a peça inimiga e ocupa a casa central [3,4], maximizando seu controle sobre o tabuleiro e mobilidade futura, sendo estrategicamente superior às opções laterais.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 7.005,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "motivo": null,
+     "fallback": true,
+     "infra": false,
+     "tempo_s": 40.674,
+     "alucinacoes": 3,
+     "tags": []
+    }
+   },
+   "modo": "uma_opcao",
+   "jogada": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 13,
+   "lance_no": 26,
+   "tabuleiro": "0000000100000010000100010000401000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      3,
+      4,
+      0,
+      1
+     ],
+     "motivo": "Promove imediatamente à dama ao capturar em [0,1], criando uma peça poderosa que controla diagonais críticas e ameaça as peças brancas isoladas no tabuleiro. Este lance é superior a [1,2] pois transforma minha pedra na peça mais valiosa do jogo agora.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.553,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      3,
+      4,
+      1,
+      2
+     ],
+     "motivo": "Escolhi esta rota de captura porque posiciona a dama em [1,2], uma casa central e segura, protegida pelas peças da minha linha inferior, evitando o erro recorrente de deixar a peça exposta na borda. Este movimento mantém o controle do tabuleiro sem riscos desnecessários.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.498,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      3,
+      4,
+      0,
+      1
+     ],
+     "motivo": "\"A captura para [0,1] é preferível porque posiciona a dama em uma casa segura na borda, evitando que ela fique exposta a contra-ataques como ocorreria no destino [1,2].\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.108,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    3,
+    4,
+    0,
+    1
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      3,
+      4,
+      1,
+      2
+     ],
+     "B": [
+      3,
+      4,
+      0,
+      1
+     ]
+    },
+    "letra": "B",
+    "motivo": "A Proposta B promove imediatamente à dama, maximizando o poder de controle e as opções táticas futuras. A promoção é um recurso estratégico valioso que não deve ser ignorado em favor de um posicionamento menor na casa [1,2].",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.441272787749767,
+    "tempo_sem_retry": 4.441272787749767
+   }
+  },
+  {
+   "turno": 14,
+   "lance_no": 28,
+   "tabuleiro": "0400000100000000000001010000001000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "A dama avança para o canto inferior direito ([5,6]), maximizando seu controle sobre as diagonais e ameaçando peças inimigas no flanco direito, forçando uma reorganização defensiva passiva do adversário. Este movimento evita linhas centrais congestionadas e prepara pressões futuras nos cantos.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.978,
+     "alucinacoes": 0,
+     "tags": [
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "motivo": "Posiciona a dama no centro do tabuleiro para controlar diagonais-chave e manter influência estratégica sem avançar agressivamente ou se expor desnecessariamente.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 5.505,
+     "alucinacoes": 0,
+     "tags": [
+      "CONTROLE_CENTRO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "motivo": "Avança uma peça da base para casa segura ([6,1]), fortalecendo a estrutura defensiva traseira e evitando deixar peças isoladas no canto inferior, sem expô-la a capturas imediatas das peças brancas.",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 32.04,
+     "alucinacoes": 0,
+     "tags": [
+      "ABERTURA_FILEIRA_BASE",
+      "DUPLO_CANTO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    0,
+    1,
+    5,
+    6
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "B": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "C": [
+      0,
+      1,
+      3,
+      4
+     ]
+    },
+    "letra": "B",
+    "motivo": "A Proposta B posiciona a dama em casa segura e ativa no flanco direito, longe do perigo imediato das peças adversárias concentradas à esquerda, mantendo vantagem posicional sem riscos desnecessários. As outras opções expõem peças ou movem para áreas de menor influência estratégica.\"",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.862523609772325,
+    "tempo_sem_retry": 4.862523609772325
+   }
+  },
+  {
+   "turno": 15,
+   "lance_no": 30,
+   "tabuleiro": "0000000000000010000001010000001000020000000000400002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      5,
+      6,
+      0,
+      1
+     ],
+     "motivo": "Posiciona a dama na linha de base do adversário (linha 0), maximizando seu controle sobre as diagonais superiores e ameaçando penetrar ainda mais no território inimigo ou bloquear promoções brancas futuras. É um movimento profundo que exerce pressão máxima sem riscos imediatos de captura.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 44.196,
+     "alucinacoes": 0,
+     "tags": [
+      "AVANCO_POSICIONAL_SIMPLES"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "motivo": "Este lance desenvolve a peça para uma posição mais ativa no tabuleiro, controlando diagonais centrais sem expô-la imediatamente a riscos desnecessários ou criar fraquezas estruturais. É um movimento equilibrado que prepara o meio-jogo sem forçar trocas prematuras.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.728,
+     "alucinacoes": 0,
+     "tags": [
+      "ABERTURA_FILEIRA_BASE",
+      "DUPLO_CANTO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      6,
+      0,
+      1
+     ],
+     "motivo": "\"Promove a peça à dama na casa [0,1], criando uma nova dama que controla diagonais críticas e oferece maior segurança ao material sem se expor a trocas desvantajosas.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 13.157,
+     "alucinacoes": 0,
+     "tags": [
+      "AVANCO_POSICIONAL_SIMPLES"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    5,
+    6,
+    0,
+    1
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "B": [
+      5,
+      6,
+      0,
+      1
+     ]
+    },
+    "letra": "B",
+    "motivo": "Promove uma pedra a dama, aumentando meu poder e controle do tabuleiro com peça extra. A nova dama na linha 0 exerce pressão máxima no território inimigo sem riscos imediatos, enquanto o lance da Proposta A é passivo e não melhora o material.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.477092007175088,
+    "tempo_sem_retry": 4.477092007175088
+   }
+  },
+  {
+   "turno": 16,
+   "lance_no": 32,
+   "tabuleiro": "0400000000000010000000010000101000020000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      4,
+      3,
+      0,
+      7
+     ],
+     "motivo": "\"Captura dupla obrigatória que promove a peça à dama ao atingir a última fileira, maximizando o controle do tabuleiro e a pressão ofensiva sobre as peças restantes do adversário.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.528,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_MULTIPLA",
+      "OCUPACAO_BORDA",
+      "PROMOCAO"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      4,
+      3,
+      4,
+      7
+     ],
+     "motivo": "\"Captura 2 peças inimigas mantendo a peça em posição segura no tabuleiro, evitando os riscos de exposição que o lance para a linha de promoção (borda) traria.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.634,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_MULTIPLA",
+      "OCUPACAO_BORDA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      4,
+      3,
+      0,
+      7
+     ],
+     "motivo": "\"Captura obrigatória dupla em [2,5] e [1,6]; ao chegar na casa de promoção [0,7], a peça se torna dama mais ativa e segura, exercendo controle imediato sobre as diagonais do tabuleiro adversário.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.416,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_MULTIPLA",
+      "OCUPACAO_BORDA",
+      "PROMOCAO"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    4,
+    3,
+    0,
+    7
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      4,
+      3,
+      4,
+      7
+     ],
+     "B": [
+      4,
+      3,
+      0,
+      7
+     ]
+    },
+    "letra": "B",
+    "motivo": "Promover a peça à dama aumenta drasticamente o poder de fogo e controle, sendo mais vantajoso a longo prazo do que manter uma pedra comum segura mas limitada. A nova dama em [0,7] exerce pressão imediata sobre as diagonais adversárias.",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 4.73926336877048,
+    "tempo_sem_retry": 4.73926336877048
+   }
+  },
+  {
+   "turno": 17,
+   "lance_no": 34,
+   "tabuleiro": "0400000400000000000000010000000000000100000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "Captura obrigatória da peça branca em [4,5], eliminando um adversário restante e fortalecendo minha dominação no tabuleiro com uma dama posicionada centralmente.\"}",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.092,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "\"Lance obrigatório que captura uma peça adversária, removendo um oponente ativo da diagonal e mantendo a pressão no tabuleiro sem riscos desnecessários.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.799,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "Lance obrigatório para capturar a peça adversária em [2,5], eliminando uma ameaça potencial à minha formação e mantendo o controle do tabuleiro.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.166,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "FORMACAO_DEFENSIVA"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    0,
+    1,
+    5,
+    6
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 18,
+   "lance_no": 36,
+   "tabuleiro": "0000000400000000000000000000001000000000000000400002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "motivo": null,
+     "fallback": true,
+     "infra": false,
+     "tempo_s": 9.051,
+     "alucinacoes": 3,
+     "tags": []
+    },
+    "moderado": {
+     "jogada": [
+      0,
+      7,
+      2,
+      5
+     ],
+     "motivo": "A dama em [0,7] desce para [2,5], mantendo controle central e evitando expor a peça no canto ou nas bordas inferiores, alinhando-se à postura de equilíbrio. Esta posição segura prepara futuras manobras sem criar alvos imediatos para o adversário.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.888,
+     "alucinacoes": 0,
+     "tags": [
+      "ENTREGA_DE_PECA",
+      "SACRIFICIO",
+      "TROCA_DESFAVORAVEL"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "motivo": "Fortalece a cadeia de defesa na base esquerda, conectando as peças pretas para maior estabilidade posicional e segurança, evitando avanços prematuros que possam criar alvos para o único adversário restante.\" , \"linha_origem\": 7, \"coluna_origem\": 2, \"linha_destino\": 6, \"coluna_destino\": 1}",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 22.791,
+     "alucinacoes": 1,
+     "tags": [
+      "ABERTURA_FILEIRA_BASE",
+      "DUPLO_CANTO",
+      "FORMACAO_DEFENSIVA"
+     ]
+    }
+   },
+   "modo": "gerente",
+   "jogada": [
+    0,
+    7,
+    2,
+    5
+   ],
+   "fallback": false,
+   "gerente": {
+    "ordem": {
+     "A": [
+      7,
+      2,
+      6,
+      1
+     ],
+     "B": [
+      0,
+      7,
+      2,
+      5
+     ]
+    },
+    "letra": "B",
+    "motivo": "A Proposta B mantém a dama ativa no centro, controlando diagonais vitais e evitando exposições desnecessárias nas bordas. Com vantagem material decisiva, prioriza-se o controle posicional da peça mais forte para garantir a vitória sem riscos.\"",
+    "tentativas": 1,
+    "erros": 0,
+    "falhas_infra": 0,
+    "fallback": false,
+    "tempo": 5.241058869287372,
+    "tempo_sem_retry": 5.241058869287372
+   }
+  },
+  {
+   "turno": 19,
+   "lance_no": 38,
+   "tabuleiro": "0000000000001000000000000000000000000000000000400002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      5,
+      6,
+      0,
+      1
+     ],
+     "motivo": "\"Retorna a dama à base adversária de forma segura, restaurando controle total das diagonais principais e preparando novas ameaças de captura.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.942,
+     "alucinacoes": 0,
+     "tags": [
+      "AVANCO_POSICIONAL_SIMPLES"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      5,
+      6,
+      0,
+      1
+     ],
+     "motivo": "Posiciona a dama em [0,1] para manter controle centralizado nas diagonais principais sem se expor, evitando passividade e garantindo segurança à peça valiosa.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.321,
+     "alucinacoes": 0,
+     "tags": [
+      "AVANCO_POSICIONAL_SIMPLES"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      5,
+      6,
+      0,
+      1
+     ],
+     "motivo": "\"A dama avança para o canto superior esquerdo ([0,1]), ocupando a linha de promoção e dominando as diagonais críticas, mantendo-se segura e longe da única pedra adversária em [1,4].\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 3.613,
+     "alucinacoes": 0,
+     "tags": [
+      "AVANCO_POSICIONAL_SIMPLES"
+     ]
+    }
+   },
+   "modo": "consenso",
+   "jogada": [
+    5,
+    6,
+    0,
+    1
+   ],
+   "fallback": false,
+   "gerente": null
+  },
+  {
+   "turno": 20,
+   "lance_no": 40,
+   "tabuleiro": "0400000000000000000100000000000000000000000000000002020220202020",
+   "propostas": {
+    "agressivo": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "\"Captura da última peça branca adversária, eliminando todo o material inimigo e assegurando a vitória imediata do jogo.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 2.734,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "moderado": {
+     "jogada": [
+      0,
+      1,
+      5,
+      6
+     ],
+     "motivo": "\"A dama avança para [5,6] capturando uma peça adversária e ocupando uma posição segura no setor inferior direito, longe do centro de conflito imediato.\"",
+     "fallback": false,
+     "infra": false,
+     "tempo_s": 4.117,
+     "alucinacoes": 0,
+     "tags": [
+      "CAPTURA_SIMPLES",
+      "FORMACAO_DEFENSIVA"
+     ]
+    },
+    "defensivo": {
+     "jogada": [
+      0,
+      1,
+      3,
+      4
+     ],
+     "motivo": null,
+     "fallback": true,
+     "infra": false,
+     "tempo_s": 6.125,
+     "alucinacoes": 3,
+     "tags": []
+    }
+   },
+   "modo": "uma_opcao",
+   "jogada": [
+    0,
+    1,
+    5,
+    6
+   ],
+   "fallback": false,
+   "gerente": null
+  }
+ ]
+}

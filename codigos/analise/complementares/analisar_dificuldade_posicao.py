@@ -13,7 +13,7 @@ sys.path.insert(0, str(RAIZ))
 from codigos.analise import lances_ruins
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from executar_experimento_contexto import ler_partida
+from codigos.analise.arquivo_lances import ler_partida
 
 # O que torna uma posição difícil: regressão logística da chance de lance ruim
 # (mesmo detector) em função das características da posição, separada por
@@ -21,8 +21,10 @@ from executar_experimento_contexto import ler_partida
 # A pergunta principal é se a fase da partida (número do lance) ainda pesa
 # depois de descontada a complexidade da posição. O número de peças fica fora
 # do modelo: ele quase só repete a fase e dividiria o efeito dela.
-LLMS = {"qwen2_5_7b": "Qwen Local", "qwen3_6_35b_a3b": "Qwen 3.6 Local", "gemini_2_5_flash": "Gemini"}
-SAIDA = RAIZ / "experimentos" / "dificuldade_posicao"
+LLMS = {"qwen2_5_7b": "Qwen Local", "llama3_1_8b": "Llama 3.1 8B Local", "qwen3_14b": "Qwen3 14B Local",
+        "qwen3_6_35b_a3b": "Qwen 3.6 Local", "gemini_2_5_flash": "Gemini",
+        "gpt_6_luna": "GPT Luna"}
+SAIDA = RAIZ / "analises" / "dificuldade_posicao"
 PREDITORES = {
     "log2_n_legais": "lances legais (dobro)",
     "captura_obrigatoria": "captura obrigatória",

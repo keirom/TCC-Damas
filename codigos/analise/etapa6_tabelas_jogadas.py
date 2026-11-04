@@ -94,7 +94,8 @@ def _grafico_barras(df_melted: pd.DataFrame, ordem_x: list, titulo_legenda: str,
     plt.yticks(fontsize=14)
     plt.xlabel('Tipo de Jogada', fontsize=18, fontweight='bold', labelpad=15)
     plt.ylabel('Porcentagem (%)', fontsize=18, fontweight='bold')
-    plt.legend(title=titulo_legenda, bbox_to_anchor=(0.1, 1), loc='upper left', fontsize=14, title_fontsize=14)
+    # Fora da área do gráfico, à direita, para não cobrir as barras.
+    plt.legend(title=titulo_legenda, bbox_to_anchor=(1.01, 1), loc='upper left', fontsize=14, title_fontsize=14)
     plt.tight_layout()
     desc.salvar(plt.gcf(), caminho_saida, dpi=300)
     plt.close()
@@ -354,7 +355,7 @@ def gerar_saidas_por_confronto(df_todos: pd.DataFrame):
 
     print(f"[OK] Tabelas por confronto geradas em {caminhos.relativo(caminhos.TABELAS_CSV)}/"
           "<oponente>/<postura>/ e os gráficos em "
-          f"{caminhos.relativo(caminhos.GRAFICOS_POR_TIPO['barras'])}/<oponente>/<postura>/")
+          f"{caminhos.relativo(caminhos.GRAFICOS)}/<llm>/barras/<oponente>/<postura>/")
 
 
 for rotulo_jogador in jog.jogadores_presentes(df):

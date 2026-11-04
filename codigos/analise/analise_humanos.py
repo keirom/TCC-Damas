@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import textwrap
 from datetime import datetime
 from pathlib import Path, PurePath
 
@@ -124,6 +125,18 @@ def carregar(pasta=None):
                                    "chave": chave_sessao(jg.get("sessao", "")), "quem": quem,
                                    "lance_do_lado": k, "segundos": seg})
     series, jogos, lances = pd.DataFrame(series), pd.DataFrame(jogos), pd.DataFrame(lances)
+    # Só entram na análise os participantes que concluíram todas as etapas:
+    # série completa e avaliação final. Os jogos das séries abandonadas estão
+    # em Arquivo/Testes descartados/2026-10-27_series_incompletas.
+    if len(series):
+        validos = set(series.loc[~series["abandonada"] & ~series["interrompida"] & series["avaliou"], "id_participante"])
+        antes = antes[antes["id_participante"].isin(validos)] if not antes.empty else antes
+        depois = depois[depois["id_participante"].isin(validos)] if not depois.empty else depois
+        series = series[series["id_participante"].isin(validos)].reset_index(drop=True)
+        if len(jogos):
+            jogos = jogos[jogos["id_participante"].isin(validos)].reset_index(drop=True)
+        if len(lances):
+            lances = lances[lances["id_participante"].isin(validos)].reset_index(drop=True)
     for df, cols in ((jogos, ["pct_ganha", "pct_perde", "total_jogadas", "tempo_medio_humano_s",
                               "tempo_medio_llm_s", "jogo_n"]),):
         for c in cols:
@@ -166,78 +179,41 @@ def _sem_dados(ax, texto="sem dados ainda"):
 # Perfil
 # ---------------------------------------------------------------------------
 def grafico_perfil(antes, series, rel, rotulo):
-    fig, axes = plt.subplots(2, 3, figsize=(17, 9))
+    n = len(antes)
+    fig, axes = plt.subplots(1, 3, figsize=(17, 5))
     contagens = [
         ("dominio_damas", "Domínio em damas", NIVEIS, _rot_nivel),
         ("dominio_computacao", "Domínio em computação", NIVEIS, _rot_nivel),
-        ("faixa_etaria", "Faixa etária", ORDEM_IDADE, lambda k: k.replace("_mais", "+").replace("_", "–")),
+        ("faixa_etaria", "Faixa etária", ORDEM_IDADE,
+         lambda k: k.replace("_mais", "+").replace("_", " a ")),
     ]
-    for ax, (col, titulo, ordem, rot) in zip(axes[0], contagens):
+    for ax, (col, titulo, ordem, rot) in zip(axes, contagens):
         c = antes[col].value_counts().reindex(ordem, fill_value=0) if col in antes else pd.Series(0, index=ordem)
-        ax.bar(range(len(ordem)), c.values, color=COR_PESSOA)
+        ax.bar(range(len(ordem)), c.values, color="#4a6fa5", width=0.6)
         for i, v in enumerate(c.values):
-            ax.text(i, v, str(v), ha="center", va="bottom", fontsize=9)
+            ax.text(i, v + max(n, 1) * 0.01, f"{v} ({est.num(100 * v / n, 1) if n else '0'}%)",
+                    ha="center", va="bottom", fontsize=10)
         ax.set_xticks(range(len(ordem)))
-        ax.set_xticklabels([rot(k) for k in ordem], fontsize=9)
-        ax.set_ylabel("pessoas")
-        ax.set_title(titulo, fontsize=10.5)
-
-    ax = axes[1, 0]
-    if not antes.empty and "nivel_historico_aplicado" in antes:
-        grade = pd.crosstab(antes["dominio_damas"], antes["nivel_historico_aplicado"]).reindex(
-            index=NIVEIS, columns=NIVEIS, fill_value=0)
-        sns.heatmap(grade, annot=True, fmt="d", cmap="Purples", cbar=False, linewidths=0.5, ax=ax)
-        modos = sorted(set(antes.get("modo_nivel_historico", pd.Series(dtype=str)).dropna()))
-        if niveis.PROGRESSIVO in modos:
-            # Combinações que o modo progressivo nunca sorteia (histórico abaixo do domínio).
-            for i, dom in enumerate(NIVEIS):
-                for j, nv in enumerate(NIVEIS):
-                    if nv not in niveis.niveis_permitidos(dom, niveis.PROGRESSIVO):
-                        ax.add_patch(plt.Rectangle((j, i), 1, 1, color="#eeeeee", hatch="//", ec="white"))
-        ax.set_xticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
-        ax.set_yticklabels([_rot_nivel(n) for n in NIVEIS], rotation=0)
-        ax.set_xlabel(f"histórico que a LLM recebeu ({' / '.join(modos) or 'modo não registrado'})")
-        ax.set_ylabel("domínio em damas")
-        ax.set_title("Balanceamento: domínio × histórico", fontsize=10.5)
-    else:
-        _sem_dados(ax)
-
-    ax = axes[1, 1]
-    etapas = [("Responderam o\nquestionário", len(antes)),
-              ("Começaram\na série", len(series)),
-              ("Concluíram\na série", int((~series["abandonada"] & ~series["interrompida"]).sum()) if len(series) else 0),
-              ("Responderam a\navaliação", int(series["avaliou"].sum()) if len(series) else 0)]
-    ax.barh(range(len(etapas)), [v for _, v in etapas], color=["#c39bd3", "#a569bd", "#7d3c98", "#4a235a"])
-    for i, (_, v) in enumerate(etapas):
-        ax.text(v, i, f" {v}", va="center", fontsize=9)
-    ax.set_yticks(range(len(etapas)))
-    ax.set_yticklabels([r for r, _ in etapas], fontsize=9)
-    ax.invert_yaxis()
-    ax.set_xlabel("pessoas")
-    ax.set_title("Funil da participação", fontsize=10.5)
-
-    ax = axes[1, 2]
-    if len(series):
-        c = series["jogos"].value_counts().sort_index()
-        ax.bar(c.index.astype(str), c.values, color="#5d6d7e")
-        ax.set_xlabel("jogos concluídos na série")
-        ax.set_ylabel("pessoas")
-        ax.set_title("Tamanho das séries (melhor de 5)", fontsize=10.5)
-    else:
-        _sem_dados(ax)
-    fig.suptitle(f"{rotulo}: quem participou ({len(antes)} pessoas)", fontsize=12)
+        ax.set_xticklabels([rot(k) for k in ordem], fontsize=10)
+        if col == "faixa_etaria":
+            ax.set_xlabel("anos")
+        ax.set_ylabel("Participantes")
+        ax.set_ylim(0, max(c.max(), 1) * 1.15)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title(titulo, fontsize=12)
+    fig.suptitle(f"Perfil dos {n} participantes que concluíram todas as etapas", fontsize=13)
     fig.tight_layout()
     _salvar(fig, "grafico_perfil_participantes.png")
 
-    rel.add(GRUPO, f"PERFIL: {len(antes)} pessoas responderam o questionário; {len(series)} começaram a série, "
-                   f"{etapas[2][1]} concluíram e {etapas[3][1]} responderam a avaliação.")
+    rel.add(GRUPO, f"PERFIL: {n} participantes com série completa e avaliação final "
+                   f"({int(series['jogos'].sum()) if len(series) else 0} jogos).")
     for col, titulo, ordem, rot in contagens:
         if col in antes:
             c = antes[col].value_counts()
             rel.add(GRUPO, f"  {titulo}: " + ", ".join(f"{rot(k)} {int(c.get(k, 0))}" for k in ordem))
-    abandonos = series[series["abandonada"]] if len(series) else series
-    if len(abandonos):
-        rel.add(GRUPO, f"  Séries abandonadas: {len(abandonos)} ({', '.join(abandonos['id_participante'])})")
+    if len(series):
+        c = series["jogos"].value_counts().sort_index()
+        rel.add(GRUPO, "  Jogos por série: " + ", ".join(f"{k} jogos {v}" for k, v in c.items()))
     rel.add(GRUPO)
 
 
@@ -295,16 +271,24 @@ def grafico_desfecho(jogos, rel, rotulo):
     tab = vit.pivot_table(index="dominio", columns="historico", values="llm_venceu", aggfunc="mean") * 100
     n = vit.pivot_table(index="dominio", columns="historico", values="llm_venceu", aggfunc="size")
     tab, n = tab.reindex(index=nd, columns=nh), n.reindex(index=nd, columns=nh).fillna(0).astype(int)
-    anot = tab.map(lambda v: est.num(v, 0) + "%" if pd.notna(v) else "-") + "\n(n=" + n.astype(str) + ")"
-    sns.heatmap(tab, annot=anot.values, fmt="", cmap="RdYlGn", vmin=0, vmax=100, linewidths=0.5,
-                cbar_kws={"label": "% de vitórias da LLM"}, ax=ax)
+    anot = tab.map(lambda v: est.num(v, 0) + "%" if pd.notna(v) else "") + "\n(n=" + n.astype(str) + ")"
+    # No modo progressivo, algumas combinações não existem por desenho
+    # (domínio avançado só recebe histórico avançado): célula cinza, não branca.
+    vazias = tab.isna().values
+    sns.heatmap(tab.fillna(0), annot=np.where(vazias, "", anot.values), fmt="", cmap="RdYlGn", vmin=0, vmax=100,
+                linewidths=0.5, cbar_kws={"label": "% de vitórias da LLM"}, ax=ax)
+    for i, j in zip(*np.nonzero(vazias)):
+        ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor="#e3e3e3", edgecolor="white", lw=0.5, zorder=2))
+        ax.text(j + 0.5, i + 0.5, "não se aplica\n(desenho do\nexperimento)", ha="center", va="center",
+                fontsize=7.5, color="#555555", zorder=3)
     ax.set_xticklabels([_rot_nivel(n_) for n_ in nh], rotation=0)
     ax.set_yticklabels([_rot_nivel(n_) for n_ in nd], rotation=0)
     ax.set_xlabel("histórico que a LLM recebeu")
     ax.set_ylabel("domínio da pessoa")
     ax.set_title("Vitórias da LLM: domínio × histórico", fontsize=10)
-    axes[0, 1].legend(handles=[Patch(color=COR_RESULTADO[r], label=ROTULO_RESULTADO[r]) for r in ("LLM", "EMPATE", "HUMANO")],
-                      fontsize=8, loc="lower right")
+    # Abaixo da figura: dentro do painel, a legenda cobria o rótulo da última barra.
+    fig.legend(handles=[Patch(color=COR_RESULTADO[r], label=ROTULO_RESULTADO[r]) for r in ("LLM", "EMPATE", "HUMANO")],
+               fontsize=10, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.0), frameon=False)
     fig.suptitle(f"{rotulo}: quem ganha cada jogo ({len(jogos)} jogos, {jogos['id_participante'].nunique()} pessoas)",
                  fontsize=12)
     fig.tight_layout()
@@ -481,42 +465,63 @@ def grafico_avaliacao(depois, rel, rotulo):
     if d.empty:
         return
     afirmacoes = [(k, t) for k, t in questionarios.AFIRMACOES if k in d.columns]
-    cores = ["#b2182b", "#ef8a62", "#d9d9d9", "#67a9cf", "#2166ac"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 0.55 * len(afirmacoes) + 2.2),
-                                   gridspec_kw={"width_ratios": [3, 1.2]})
+    cores = ["#b8312f", "#ec9a96", "#d6d5d0", "#93bbe8", "#1f5fae"]
+    tinta = ["white", "#1a1a19", "#1a1a19", "#1a1a19", "white"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18, 0.85 * len(afirmacoes) + 2.4),
+                                   gridspec_kw={"width_ratios": [3, 1.1]})
     rel.add(GRUPO, "AVALIAÇÃO DAS JOGADAS DA LLM (1 = discordo totalmente ... 5 = concordo totalmente)")
     for i, (chave, texto) in enumerate(afirmacoes):
         notas = d[chave].dropna()
         if notas.empty:
             continue
-        pct = [100 * (notas == v).mean() for v in range(1, 6)]
+        cont = [int((notas == v).sum()) for v in range(1, 6)]
+        pct = [100 * c / len(notas) for c in cont]
+        # O neutro fica metade de cada lado do zero.
         esquerda = -(pct[0] + pct[1] + pct[2] / 2)
         for v, largura in enumerate(pct):
-            ax1.barh(i, largura, left=esquerda, color=cores[v], height=0.65, edgecolor="white")
+            ax1.barh(i, largura, left=esquerda, color=cores[v], height=0.62, edgecolor="white", linewidth=2)
+            if largura >= 7:
+                ax1.text(esquerda + largura / 2, i, f"{cont[v]}\n({est.num(largura, 1)}%)", ha="center",
+                         va="center", fontsize=8, color=tinta[v], linespacing=1.05)
+            elif largura >= 3:
+                ax1.text(esquerda + largura / 2, i, str(cont[v]), ha="center", va="center", fontsize=8,
+                         color=tinta[v])
             esquerda += largura
-        ax1.text(103, i, f"média {est.num(notas.mean(), 2)}\n(n={len(notas)})", va="center", fontsize=8,
-                 clip_on=False)
         concordam = 100 * (notas >= 4).mean()
+        ax1.text(esquerda + 1.5, i, f"concordam\n{est.num(concordam, 1)}%", va="center", fontsize=8,
+                 color="#5f5e5a")
         rel.add(GRUPO, f"  '{texto}': média {est.num(notas.mean(), 2)}, mediana {est.num(notas.median(), 0)}, "
                        f"{est.num(concordam, 0)}% concordam (n={len(notas)})")
-    ax1.axvline(0, color="black", lw=0.8)
+    ax1.axvline(0, color="#8a8984", lw=1, zorder=0)
     ax1.set_yticks(range(len(afirmacoes)))
-    ax1.set_yticklabels([t for _, t in afirmacoes], fontsize=8.5)
+    ax1.set_yticklabels([textwrap.fill(t, 42) for _, t in afirmacoes], fontsize=9.5)
     ax1.invert_yaxis()
-    ax1.set_xlim(-100, 100)
-    ax1.set_xlabel("% das respostas (← discorda | concorda →)")
+    ax1.set_xlim(-75, 90)
+    ax1.set_xticks(range(-60, 81, 20))
+    ax1.set_xticklabels([f"{abs(t)}%" for t in range(-60, 81, 20)], fontsize=9)
+    ax1.set_xlabel("% dos participantes (à esquerda do zero, discordância; à direita, concordância; "
+                   "o neutro fica dividido ao meio)", fontsize=9)
+    ax1.grid(axis="x", color="#e6e5e1", linewidth=0.8, zorder=0)
+    ax1.set_axisbelow(True)
+    ax1.spines[["top", "right", "left"]].set_visible(False)
+    ax1.tick_params(axis="y", length=0)
     ax1.legend(handles=[Patch(color=c, label=r) for c, (_, r) in zip(cores, questionarios.ESCALA)],
-               fontsize=7.5, loc="lower center", bbox_to_anchor=(0.45, -0.32), ncol=5, frameon=False)
-    ax1.set_title("Avaliação das jogadas da LLM", fontsize=10.5)
+               fontsize=9, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=5, frameon=False)
 
     contagem = d["dificuldade_percebida"].value_counts().reindex(ORDEM_DIFICULDADE, fill_value=0) \
         if "dificuldade_percebida" in d else pd.Series(0, index=ORDEM_DIFICULDADE)
-    ax2.bar(range(len(ORDEM_DIFICULDADE)), contagem.values, color=COR_PESSOA)
+    n = int(contagem.sum())
+    ax2.bar(range(len(ORDEM_DIFICULDADE)), contagem.values, color="#4a6fa5", width=0.6)
+    for i, v in enumerate(contagem.values):
+        ax2.text(i, v + max(n, 1) * 0.008, f"{v}\n({est.num(100 * v / n, 1) if n else '0'}%)", ha="center",
+                 va="bottom", fontsize=8.5, linespacing=1.05)
     ax2.set_xticks(range(len(ORDEM_DIFICULDADE)))
-    ax2.set_xticklabels([r for _, r in questionarios.DIFICULDADE], rotation=30, ha="right", fontsize=8)
-    ax2.set_ylabel("pessoas")
-    ax2.set_title("Dificuldade percebida", fontsize=10.5)
-    fig.suptitle(f"{rotulo}: avaliação das pessoas ({len(d)} respostas)", fontsize=11)
+    ax2.set_xticklabels([r for _, r in questionarios.DIFICULDADE], rotation=30, ha="right", fontsize=9)
+    ax2.set_ylabel("Participantes")
+    ax2.set_ylim(0, max(contagem.max(), 1) * 1.2)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.set_title("Dificuldade percebida", fontsize=11)
+    fig.suptitle(f"Avaliação das jogadas da LLM pelos {len(d)} participantes", fontsize=13)
     fig.tight_layout()
     _salvar(fig, "grafico_questionario_avaliacao.png")
     rel.add(GRUPO, "  Dificuldade: " + ", ".join(f"{r} {int(contagem[k])}" for k, r in questionarios.DIFICULDADE))

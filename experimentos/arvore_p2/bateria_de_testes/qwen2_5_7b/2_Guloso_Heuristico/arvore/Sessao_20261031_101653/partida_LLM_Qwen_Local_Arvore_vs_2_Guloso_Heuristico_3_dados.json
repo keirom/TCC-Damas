@@ -1,0 +1,418 @@
+{
+    "id_partida": 3,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_2_Guloso_Heuristico",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "2_Guloso_Heuristico",
+    "algoritmo_oponente": "2_Guloso_Heuristico",
+    "quem_comecou": "2_Guloso_Heuristico",
+    "vencedor": "VITORIA_LLM",
+    "total_jogadas": 44,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0165,
+            "medio_segundos": 0.0007,
+            "max_segundos": 0.0013
+        },
+        "pretas": {
+            "total_segundos": 62.2218,
+            "medio_segundos": 2.8283,
+            "max_segundos": 4.1772,
+            "medio_segundos_sem_retry": 2.8952
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 3,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 21,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            4.177,
+            0.838,
+            3.807,
+            3.523,
+            1.422,
+            3.592,
+            3.55,
+            3.395,
+            3.692,
+            3.831,
+            3.892,
+            4.125,
+            3.652,
+            0.752,
+            3.684,
+            3.725,
+            3.852,
+            3.7,
+            0.805,
+            0.597,
+            0.82,
+            0.789
+        ],
+        "brancas": [
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 2,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Mesmo lance que o anterior, mas escolhendo um caminho diferente, capturando as mesmas duas peças brancas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 4,
+            "jogada": "[4,5] -> [4,1]",
+            "motivo": "Captura obrigatória e remove duas peças do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 6,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 8,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, mantendo o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 10,
+            "jogada": "[4,1] -> [4,5] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 12,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "{'description': 'Preencha antes de lance_1. Por que este lance é bom, em 1 frase curta, em português.', 'type': 'string'}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 14,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, mantendo o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 16,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, garantindo controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 18,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 20,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura a peça adversária e mantém o controle do centro, minimizando riscos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 22,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a peça adversária e mantém o controle do centro, minimizando riscos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 24,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Remove uma peça adversária e mantém o controle central, aproveitando a posição estratégica para maior controle do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 26,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 28,
+            "jogada": "[4,5] -> [2,3]",
+            "motivo": "Captura obrigatória e mantém o controle central, minimizando riscos.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 30,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Remove uma peça adversária e mantém o controle central, otimizando o espaço para futuras jogadas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 32,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 34,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Este lance captura duas peças brancas e mantém a segurança da peça preta no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 36,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura duas peças brancas e mantém a segurança da peça preta no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 38,
+            "jogada": "[4,1] -> [4,5]",
+            "motivo": "Captura múltipla de peças brancas, otimizando o controle central e a vantagem material.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 40,
+            "jogada": "[2,7] -> [2,3]",
+            "motivo": "Captura múltipla de peças brancas, mantendo a segurança da peça preta no centro do tabuleiro e melhorando o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 42,
+            "jogada": "[2,3] -> [0,5]",
+            "motivo": "Captura obrigatória que leva a peça preta à linha de promoção, garantindo uma futura dama.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 44,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "Captura obrigatória que mantém o controle do centro do tabuleiro e a vantagem material.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Mesmo lance que o anterior, mas escolhendo um caminho diferente, capturando as mesmas duas peças brancas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,5] -> [4,1]",
+            "motivo": "Captura obrigatória e remove duas peças do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, mantendo o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "{'description': 'Preencha antes de lance_1. Por que este lance é bom, em 1 frase curta, em português.', 'type': 'string'}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, mantendo o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Remove uma peça adversária e protege a peça que avança, garantindo controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura a peça adversária e mantém o controle do centro, minimizando riscos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a peça adversária e mantém o controle do centro, minimizando riscos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Remove uma peça adversária e mantém o controle central, aproveitando a posição estratégica para maior controle do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[4,5] -> [2,3]",
+            "motivo": "Captura obrigatória e mantém o controle central, minimizando riscos.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Remove uma peça adversária e mantém o controle central, otimizando o espaço para futuras jogadas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura múltipla de peças adversárias, melhorando o controle do centro e a vantagem material.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Este lance captura duas peças brancas e mantém a segurança da peça preta no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura duas peças brancas e mantém a segurança da peça preta no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[4,1] -> [4,5]",
+            "motivo": "Captura múltipla de peças brancas, otimizando o controle central e a vantagem material.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[2,7] -> [2,3]",
+            "motivo": "Captura múltipla de peças brancas, mantendo a segurança da peça preta no centro do tabuleiro e melhorando o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[2,3] -> [0,5]",
+            "motivo": "Captura obrigatória que leva a peça preta à linha de promoção, garantindo uma futura dama.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[0,5] -> [4,1]",
+            "motivo": "Captura obrigatória que mantém o controle do centro do tabuleiro e a vantagem material.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "GreedyHeuristicAgent"
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 189,
+        "entrada": 184844,
+        "entrada_em_cache": 110770,
+        "saida": 10600,
+        "raciocinio": 0
+    }
+}

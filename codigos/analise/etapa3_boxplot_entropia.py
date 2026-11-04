@@ -233,4 +233,4 @@ for jogador_llm in jog.variantes_llm_presentes(df):
         gerados += 1 if plotar_boxplot_do_confronto(oponente, jogador_llm) else 0
 
 print(f'[OK] {gerados} boxplot(s) por confronto em '
-      f'{caminhos.relativo(caminhos.GRAFICOS)}/boxplot/<oponente>/<postura>/')
+      f'{caminhos.relativo(caminhos.GRAFICOS)}/<llm>/boxplot/<oponente>/<postura>/')

@@ -4,8 +4,9 @@ Competição entre algoritmos clássicos de IA (Guloso, Minimax, Alpha-Beta,
 MCTS, Approximate Q-Learning) e LLMs (via *tool calling* estruturado + MCP)
 jogando Damas Brasileiras, medindo **tempo**, **número e qualidade das
 jogadas**, **alucinações** do modelo e a **justificativa declarada** para
-cada jogada. Duas LLMs jogam: o **Gemini 2.5 Flash** (nuvem) e o
-**Qwen2.5 7B** rodando localmente via Ollama (**Qwen Local**).
+cada jogada. Cinco LLMs jogam: o **Gemini 2.5 Flash** (nuvem) e, via
+Ollama, o **Qwen2.5 7B** (**Qwen Local**), o **Llama 3.1 8B**, o
+**Qwen3 14B** e o **Qwen3.6 35B-A3B**.
 
 Cada bateria é definida por **três escolhas**: qual **LLM** joga (Pretas),
 qual **algoritmo clássico** joga contra ela (Brancas) e qual **postura** a
@@ -21,41 +22,60 @@ foi a **organização das pastas** e o **roteamento das saídas**.
 
 ## Estrutura
 
+**Procurando um resultado? Comece por `resultados/LEIA-ME.md`**: ali está tudo
+o que entra na monografia, separado por seção do texto, com a origem de cada
+arquivo.
+
 ```
-TCC2_Damas_LLM/
-├── executar_bateria.py      ← roda as partidas (menu interativo)
-├── jogar_humano.py          ← uma PESSOA contra a LLM local (melhor de 5)
-├── servidor_testes.py       ← o mesmo jogo pelo navegador, para vários PCs (GPUs do laboratório)
-├── completar_bateria.py     ← completa uma bateria até N partidas por postura (usado na rodada do Qwen 3.6 na gpu2)
-├── executar_analises.py     ← roda TODAS as análises (etapas 0 a 21) em ordem
+Implementação/
+├── executar_bateria.py      ← TUDO o que joga partidas (ver os comandos abaixo)
+├── executar_analises.py     ← TUDO o que analisa: etapas 0 a 24, em ordem
 │
 ├── codigos/                 ← TODO o código-fonte
 │   ├── caminhos.py          ← ponto único que decide onde cada arquivo é salvo
-│   ├── engine/              ← regras das damas (tabuleiro, peça, controlador)
-│   ├── ai/                  ← agentes clássicos, agente LLM (multi-provedor),
-│   │                          posturas, memória entre partidas e lições
-│   ├── checkers_mcp/        ← servidor MCP que a LLM consome
-│   ├── metrics/             ← logger da bateria de testes
-│   ├── simulacao/           ← simulador (loop das partidas)
-│   ├── humano/              ← jogo pessoa x LLM: questionários, série, interface
-│   └── analise/             ← etapas 1 a 8 da análise dos resultados
+│   ├── engine/  ai/  checkers_mcp/  metrics/
+│   ├── simulacao/           ← menu, completar uma bateria, jogador aleatório
+│   ├── experimentos/        ← conselho, contexto e variantes
+│   ├── humano/              ← jogo contra pessoas (site em humano/web/)
+│   └── analise/             ← etapas 1 a 8, complementares/ (9 a 23) e reunir_resultados.py (24)
 │
-├── bateria_de_testes/       ← saída BRUTA das partidas
-│   └── <llm>/<algoritmo>/<postura>/Sessao_*/
-├── dados_processados/       ← CSVs intermediários
-│   └── memoria/<llm>/<algoritmo>/<postura>.json  ← memória entre partidas
-├── graficos/                ← figuras .png, uma subpasta por TIPO de gráfico
-│   ├── entropia/  boxplot/  densidade/  heatmap/  barras/  dispersao/  radar/
-│   └── <tipo>/<llm>/<algoritmo>/<postura>/       ← nada fica solto na raiz
-├── tabelas/
-│   ├── csv/  latex/
-│   └── <csv|latex>/<llm>/<algoritmo>/<postura>/
-├── relatorios/              ← resumos textuais automáticos (insights_*.txt)
-├── alucinacoes/             ← dossiê das alucinações da LLM (uma pasta por sessão)
-└── participantes/           ← questionários e resumo da série de cada pessoa
+│   DADOS BRUTOS (nunca apagar)
+├── bateria_de_testes/       ← partidas: <llm>/<algoritmo>/<postura>/Sessao_*/
+├── alucinacoes/             ← dossiê das alucinações: <llm>/<algoritmo>/<postura>/Sessao_*/
+├── participantes/           ← questionários e séries de cada pessoa (fora do git)
+├── dados_processados/       ← memória entre partidas, pesos do Q-Learning e CSVs intermediários
+├── experimentos/            ← experimentos com partidas próprias, cada um com dados e resultados/
+│   └── conselho/  contexto/  raciocinio/  raciocinio_16k/  variantes/
+│
+│   SAÍDAS DA ANÁLISE (regeneráveis)
+├── resultados/              ← VITRINE: o que entra na monografia, por seção (etapa 26)
+├── graficos/                ← TODOS os gráficos: <llm>/<tipo>/<algoritmo>/<postura>/*.png
+│   ├── _comparacao_entre_modelos/<tipo>/   ← gráficos que cruzam os modelos
+│   └── _analises/<análise>/  e  _experimentos/<experimento>/
+├── tabelas/                 ← csv/ e latex/, também <llm>/<algoritmo>/<postura>/
+├── relatorios/              ← resumos em texto: <llm>/ e _comparacao_entre_modelos/
+└── analises/                ← análises complementares (etapas 9 a 22), uma pasta por pergunta
 ```
 
-Cada pasta de saída tem um `LEIA-ME.md` explicando o que vai lá dentro.
+### Os dois pontos de entrada
+
+```bash
+python executar_bateria.py                    # menu interativo: LLM, oponente, postura e nº de partidas
+python executar_bateria.py completar --llm qwen3_14b_local --oponente 1 --meta 100
+python executar_bateria.py conselho --llm qwen_local --meta 100
+python executar_bateria.py contexto --llm qwen_local --partidas 100
+python executar_bateria.py variantes --llm qwen_local --partidas 100
+python executar_bateria.py aleatorio --partidas 300 --avaliar-lances
+python executar_bateria.py pessoas --tuneis   # site dos testes com pessoas (--local: uma pessoa no notebook)
+python executar_bateria.py --help             # lista os comandos; <comando> --help mostra as opções
+
+python executar_analises.py                   # todas as etapas de análise
+python executar_analises.py 23 24             # só as etapas escolhidas (--listar mostra todas)
+```
+
+`<llm>` é a pasta do modelo (`qwen2_5_7b`, `llama3_1_8b`, `qwen3_14b`,
+`qwen3_6_35b_a3b`, `gemini_2_5_flash`) ou `humanos`, para os jogos contra
+pessoas. Cada pasta de saída tem um `LEIA-ME.md` explicando o que vai lá dentro.
 
 ---
 
@@ -91,6 +111,9 @@ já estiveram lá e foram retirados em 30/09 por nunca terem rodado bateria):
 | Provedor | Chave interna | Variável de ambiente | Observação |
 |----------|----------------|-----------------------|------------|
 | Gemini (Google)        | `gemini`   | `GEMINI_API_KEYS`   | via a camada de compatibilidade OpenAI do Gemini |
+| GPT-6 Luna (OpenAI)    | `gpt_luna` | `OPENAI_API_KEYS`   | créditos pré-pagos; raciocínio desligado; a bateria para quando o saldo acaba e grava os tokens de cada partida (`uso_tokens_pretas` no `_dados.json`) |
+| GPT-6 Luna com raciocínio | `gpt_luna_raciocinio` | `OPENAI_API_KEYS` | só para o experimento do raciocínio: usa a API Responses (a única que aceita ferramentas com raciocínio), esforço `medium` (em `low` o modelo não raciocina nas posições) e sem temperature/top_p, que o provedor recusa; o protocolo registra isso (`sem_amostragem_declarada`) em vez de barrar a bateria |
+| GPT-6 Luna, amostragem padrão | `gpt_luna_padrao` | `OPENAI_API_KEYS` | controle do experimento do raciocínio: raciocínio desligado, como a bateria, e sem temperature/top_p, como o braço com raciocínio |
 | **Qwen Local**          | `qwen_local` | `QWEN_LOCAL_API_KEYS` | roda **na sua máquina** via Ollama, sem custo e sem cota — ver abaixo |
 
 ### LLM local (Ollama)
@@ -250,7 +273,7 @@ sessões automaticamente.
 ### 2. Análise
 
 ```bash
-python executar_analises.py                   # todas as etapas (0 a 22), na ordem certa
+python executar_analises.py                   # todas as etapas (0 a 24), na ordem certa
 python executar_analises.py 1 2 3             # só as etapas escolhidas
 python executar_analises.py --principais      # só a referência aleatória e as etapas 1 a 8
 python executar_analises.py --complementares  # só as análises complementares (9 a 22)
@@ -265,29 +288,33 @@ complementares ficam em `codigos/analise/complementares/`.
 
 | Etapa | Script | Entrada → Saída |
 |-------|--------|-----------------|
-| 0 | `executar_referencia_aleatoria.py --partidas 300 --avaliar-lances` | os 6 algoritmos → `dados_processados/referencia_aleatoria/` (o aleatório como linha de base) |
+| 0 | `executar_bateria.py aleatorio --partidas 300 --avaliar-lances` | os 6 algoritmos → `dados_processados/referencia_aleatoria/` (o aleatório como linha de base) |
 | 1 | `etapa1_taxonomia_jogadas.py` | lances brutos → `dados_processados/taxonomia_*.csv` |
-| 2 | `etapa2_entropia_diversidade.py` | taxonomia por lance → `graficos/entropia/`, `relatorios/` |
-| 3 | `etapa3_boxplot_entropia.py` | entropia por janela → `graficos/boxplot/`, `tabelas/csv/` |
-| 4 | `etapa4_densidade_jogadas.py` | taxonomia por lance → `graficos/densidade/`, `relatorios/` |
-| 5 | `etapa5_matriz_transicao.py` | taxonomia por lance → `graficos/heatmap/`, `tabelas/csv/` |
-| 6 | `etapa6_tabelas_jogadas.py` | resumo global → `tabelas/csv/`, `graficos/barras/`, `graficos/radar/` |
+| 2 | `etapa2_entropia_diversidade.py` | taxonomia por lance → `graficos/<llm>/entropia/`, `relatorios/` |
+| 3 | `etapa3_boxplot_entropia.py` | entropia por janela → `graficos/<llm>/boxplot/`, `tabelas/csv/` |
+| 4 | `etapa4_densidade_jogadas.py` | taxonomia por lance → `graficos/<llm>/densidade/`, `relatorios/` |
+| 5 | `etapa5_matriz_transicao.py` | taxonomia por lance → `graficos/<llm>/heatmap/`, `tabelas/csv/` |
+| 6 | `etapa6_tabelas_jogadas.py` | resumo global → `tabelas/csv/`, `graficos/<llm>/barras/`, `graficos/<llm>/radar/` |
 | 7 | `etapa7_tabelas_latex.py` | `benchmark_global.csv` → `tabelas/latex/` |
-| 8 | `etapa8_analises_complementares.py` | benchmark + taxonomia + tabuleiros + `participantes/` → `graficos/{desfecho,aprendizado,comparacao_llms,estilo_postura,justificativa,material,dispersao,perfil,serie,questionario,tempo}/`, `tabelas/csv/`, `relatorios/` (roda **uma vez**, não por LLM) |
-| 9 | `complementares/analisar_forca_bradley_terry.py` | todas as partidas → `experimentos/forca/` (escala de força comum) |
-| 10 | `complementares/analisar_historico_humanos.py` | jogos contra pessoas → `experimentos/historico_humanos/` |
-| 11 | `complementares/analisar_punicao_erros.py` | taxonomia + tabuleiros → `experimentos/punicao_erros/` |
-| 12 | `complementares/analisar_percepcao_humanos.py` | questionário + etapa 11 → `experimentos/percepcao_humanos/` |
-| 13 | `complementares/analisar_justificativa_qualidade.py` | taxonomia + alegações da etapa 8 → `experimentos/justificativa_qualidade/` |
-| 14 | `complementares/analisar_dificuldade_posicao.py --recalcular` | tabuleiros + aleatório → `experimentos/dificuldade_posicao/` |
-| 15 | `complementares/validar_lances_ruins.py` | 300 lances por LLM → `experimentos/validacao_lances_ruins/` |
-| 16 | `complementares/analisar_lances_pretendidos.py` | justificativas do Qwen 3.6 → `experimentos/lances_pretendidos/` |
-| 17 | `complementares/analisar_poder.py` | simulação → `experimentos/poder/` |
+| 8 | `etapa8_analises_complementares.py` | benchmark + taxonomia + tabuleiros + `participantes/` → `graficos/<llm>/{desfecho,aprendizado,comparacao_llms,estilo_postura,justificativa,material,dispersao,perfil,serie,questionario,tempo}/`, `tabelas/csv/`, `relatorios/` (roda **uma vez**, não por LLM) |
+| 9 | `complementares/analisar_forca_bradley_terry.py` | todas as partidas → `analises/forca/` (escala de força comum) |
+| 10 | `complementares/analisar_historico_humanos.py` | jogos contra pessoas → `analises/historico_humanos/` |
+| 11 | `complementares/analisar_punicao_erros.py` | taxonomia + tabuleiros → `analises/punicao_erros/` |
+| 12 | `complementares/analisar_percepcao_humanos.py` | questionário + etapa 11 → `analises/percepcao_humanos/` |
+| 13 | `complementares/analisar_justificativa_qualidade.py` | taxonomia + alegações da etapa 8 → `analises/justificativa_qualidade/` |
+| 14 | `complementares/analisar_dificuldade_posicao.py --recalcular` | tabuleiros + aleatório → `analises/dificuldade_posicao/` |
+| 15 | `complementares/validar_lances_ruins.py` | 300 lances por LLM → `analises/validacao_lances_ruins/` |
+| 16 | `complementares/analisar_lances_pretendidos.py` | justificativas do Qwen 3.6 → `analises/lances_pretendidos/` |
+| 17 | `complementares/analisar_poder.py` | simulação → `analises/poder/` |
 | 18 | `complementares/analisar_experimento_contexto.py` (as 5 rodadas e `--comparar`) | `experimentos/contexto/*/respostas.csv` → `resultados/` e `comparacao/` |
 | 19 | `complementares/analisar_experimento_variantes.py` | `experimentos/variantes/*/respostas.csv` → `resumo.csv` |
 | 20 | `complementares/analisar_experimento_raciocinio.py` | `experimentos/raciocinio*/` → `experimentos/raciocinio/resultados/` |
-| 21 | `complementares/kappa_justificativas.py --calcular` | planilha marcada → `experimentos/kappa_justificativas/` (sem marcação, só avisa) |
-| 22 | `complementares/analisar_entregas_por_fase.py` | todas as partidas, reavaliadas por busca de 6 meios-lances (cache em `avaliacao_lances.csv`) → `experimentos/entregas_por_fase/` |
+| 21 | `complementares/kappa_justificativas.py --calcular` | planilha marcada → `analises/kappa_justificativas/` (sem marcação, só avisa) |
+| 22 | `complementares/analisar_entregas_por_fase.py` | todas as partidas, reavaliadas por busca de 6 meios-lances (cache em `avaliacao_lances.csv`) → `analises/entregas_por_fase/` |
+| 23 | `complementares/analisar_experimento_conselho.py` | `experimentos/conselho/bateria_de_testes/` + o agente único da bateria principal e o cache da etapa 22 → `experimentos/conselho/resultados/` |
+| 24 | `complementares/analisar_elo.py` | as mesmas partidas da etapa 9 → `analises/elo/` (rating Elo sequencial, média de 1.000 ordens sorteadas) |
+| 25 | `complementares/analisar_experimento_arvore.py` | `experimentos/arvore*/bateria_de_testes/` + a bateria moderada do mesmo modelo e o cache da etapa 22 → `experimentos/arvore/resultados/` (inclui o gráfico com e sem raciocínio por modelo) |
+| 26 | `reunir_resultados.py --monografia` | saídas das etapas anteriores → `resultados/<seção>/` com o índice `resultados/LEIA-ME.md`, e as figuras em `img/resultados/` da monografia |
 
 ### Uma hierarquia só: `<llm>/<algoritmo>/<postura>/`
 
@@ -297,7 +324,7 @@ entre partidas e para tudo o que a análise gera:
 ```
 bateria_de_testes/gemini_2_5_flash/1_Guloso_Material/agressivo/Sessao_20260908_234934/
 dados_processados/memoria/gemini_2_5_flash/1_Guloso_Material/agressivo.json
-graficos/barras/gemini_2_5_flash/1_Guloso_Material/postura_agressivo/grafico_impacto.png
+graficos/gemini_2_5_flash/barras/1_Guloso_Material/postura_agressivo/grafico_impacto.png
 tabelas/latex/gemini_2_5_flash/1_Guloso_Material/postura_agressivo/tabela_desfecho.tex
 ```
 
@@ -316,6 +343,10 @@ chave do provedor):
 | Qwen 3.6 Raciocinio | `qwen36_local_raciocinio` | `qwen3_6_35b_a3b_raciocinio` |
 | Qwen3 14B Local | `qwen3_14b_local` | `qwen3_14b` |
 | Llama 3.1 8B Local | `llama31_local` | `llama3_1_8b` |
+| GPT Luna | `gpt_luna` | `gpt_6_luna` |
+| GPT Luna Raciocinio | `gpt_luna_raciocinio` | `gpt_6_luna_raciocinio` |
+| GPT Luna Padrao | `gpt_luna_padrao` | `gpt_6_luna_padrao` |
+| Qwen3 14B Raciocinio | `qwen3_14b_raciocinio` | `qwen3_14b_raciocinio` |
 
 O código da gpu2 é anterior a esses nomes e grava nas pastas antigas
 (`qwen_local`, `qwen_3_6_raciocinio`, `qwen3_14b_local`, `llama_3_1_8b_local`);
@@ -329,7 +360,7 @@ principal, jogos contra pessoas, contexto, raciocínio, força), o modelo e onde
 roda, o oponente e a postura, tirados do caminho de saída. Um modelo novo
 precisa de uma linha em `MODELO_DA_PASTA` (e em `ONDE_RODA`). Os jogos contra **pessoas** são um
 terceiro grupo, `humanos/` (`bateria_de_testes/humanos/0_Humano/<postura>/`,
-`graficos/<tipo>/humanos/`), mesmo sendo o Qwen Local quem joga: o Qwen contra
+`graficos/humanos/<tipo>/`), mesmo sendo o Qwen Local quem joga: o Qwen contra
 algoritmos e o Qwen contra pessoas nunca se misturam.
 
 Na análise o terceiro nível é `postura_agressivo/` (e não `agressivo/`)
@@ -344,10 +375,10 @@ lados do mesmo jogo.
 | saída de um confronto | `<llm>/<algoritmo>/<postura>/` |
 | saída de um jogador, cruzando oponentes | `<llm>/_todos_os_oponentes/<postura>/` |
 | saída de uma LLM inteira | `<llm>/_todos_os_oponentes/` |
-| saída que cruza LLMs (sem `--llm`) | `_geral/` |
+| saída que cruza LLMs (sem `--llm`) | `_comparacao_entre_modelos/` |
 
 Isso resolve o acúmulo que existia antes: os gráficos "um por categoria, um
-por jogador" eram 28 arquivos na raiz de `graficos/barras/`. Agora são 8 por
+por jogador" eram 28 arquivos na raiz de `graficos/<llm>/barras/`. Agora são 8 por
 pasta de postura, com nomes curtos (o jogador virou a pasta, então sumiu do
 nome do arquivo).
 
@@ -395,7 +426,7 @@ subpastas, no mesmo estilo da `bateria_de_testes/`:
 
 ```
 tabelas/csv/1_Guloso_Material/postura_agressivo/tabela_blocos.csv
-graficos/barras/1_Guloso_Material/postura_agressivo/grafico_impacto.png
+graficos/<llm>/barras/1_Guloso_Material/postura_agressivo/grafico_impacto.png
 tabelas/latex/1_Guloso_Material/postura_agressivo/tabela_desfecho.tex
 ```
 
@@ -430,12 +461,12 @@ Onde o impacto aparece:
 
 | Saída | Pergunta |
 |---|---|
-| `graficos/barras/**/grafico_impacto.png` | quanto cada lado ganha, perde ou mantém |
-| `graficos/radar/**/grafico_radar_impacto.png` | o mesmo dado do gráfico acima, em radar (3 eixos fixos, uma linha por oponente) |
-| `graficos/radar/<llm>/_todos_os_oponentes/grafico_radar_impacto_posturas.png` | Algoritmo vs cada postura da LLM, num radar só, cruzando todos os oponentes |
-| `graficos/entropia/**/grafico_impacto_por_bloco.png` | isso muda ao longo da partida? |
-| `graficos/densidade/**/densidade_impacto.png` | em que altura da partida cada lado perde vantagem |
-| `graficos/heatmap/**/heatmap_transicoes_impacto.png` | depois de perder vantagem, qual a chance de recuperar no lance seguinte |
+| `graficos/<llm>/barras/**/grafico_impacto.png` | quanto cada lado ganha, perde ou mantém |
+| `graficos/<llm>/radar/**/grafico_radar_impacto.png` | o mesmo dado do gráfico acima, em radar (3 eixos fixos, uma linha por oponente) |
+| `graficos/<llm>/radar/_todos_os_oponentes/grafico_radar_impacto_posturas.png` | Algoritmo vs cada postura da LLM, num radar só, cruzando todos os oponentes |
+| `graficos/<llm>/entropia/**/grafico_impacto_por_bloco.png` | isso muda ao longo da partida? |
+| `graficos/<llm>/densidade/**/densidade_impacto.png` | em que altura da partida cada lado perde vantagem |
+| `graficos/<llm>/heatmap/**/heatmap_transicoes_impacto.png` | depois de perder vantagem, qual a chance de recuperar no lance seguinte |
 | `tabelas/csv/**/tabela_impacto.csv` e `tabela_blocos.csv` | os mesmos números, em contagem e em % |
 | `tabelas/latex/tabela_impacto.tex` | pronto para o texto |
 | `dados_processados/taxonomia_por_lance.csv` | coluna `impacto`, lance a lance |
@@ -499,7 +530,7 @@ Táticas de Ameaça, Promoção, Posicionais. A Etapa 6 gera:
   o menos comum;
 - um gráfico de **barras por categoria** (também em ordem decrescente),
   para ler cada grupo tático sem competir visualmente com os outros;
-- um gráfico **radar/spider** (`graficos/radar/grafico_radar_categorias_*.png`),
+- um gráfico **radar/spider** (`graficos/<llm>/radar/grafico_radar_categorias_*.png`),
   um eixo por categoria e uma linha por oponente — alternativa mais legível
   quando há muitos oponentes ou categorias para comparar de uma vez.
 
@@ -525,7 +556,7 @@ radares, que juntos cobrem as 13:
 | Alucinações da LLM | Falha de formato, Violação de regra, Percepção do tabuleiro |
 
 ```
-graficos/radar/<llm>/<oponente>/postura_<p>/grafico_radar_tipos.png
+graficos/<llm>/radar/<oponente>/postura_<p>/grafico_radar_tipos.png
 tabelas/csv/<llm>/_todos_os_oponentes/tabela_radar_tipos.csv   <- os números
 ```
 
@@ -558,16 +589,16 @@ comparar as LLMs.
 
 | # | Pasta de gráficos | Pergunta |
 |---|---|---|
-| 0 | `comparacao_llms/_geral/grafico_llms_cobertura.png` | o que já foi jogado e o que falta (contorno vermelho = confronto ainda sem partidas) |
+| 0 | `_comparacao_entre_modelos/comparacao_llms/grafico_llms_cobertura.png` | o que já foi jogado e o que falta (contorno vermelho = confronto ainda sem partidas) |
 | 1 | `desfecho/<llm>/` | quem ganha, por confronto e postura, com IC 95%, e se a postura muda a vitória |
 | 2 | `aprendizado/<llm>/<algoritmo>/` + resumo | a LLM melhora ao longo das partidas? (a memória entre partidas ajuda?) |
-| 3 | `comparacao_llms/_geral/` | Gemini × Qwen Local nos mesmos eixos: desfecho, 13 tipos, qualidade, justificativa, material |
+| 3 | `_comparacao_entre_modelos/comparacao_llms/` | Gemini × Qwen Local nos mesmos eixos: desfecho, 13 tipos, qualidade, justificativa, material |
 | 4 | `estilo_postura/<llm>/` | a postura muda o estilo? onde (resíduos) e quanto (V de Cramér), por oponente |
 | 5 | `justificativa/<llm>/` | o que a LLM **disse** que fazia (captura, promoção, ameaça, defesa, centro) × o que o lance fez |
 | 6 | `material/<llm>/` | saldo de material lance a lance, por postura e por resultado; em que lance a partida se perde |
 | 7 | `dispersao/<llm>/grafico_correlacao_tempo_qualidade.png` | pensar mais (tempo por lance) leva a lances melhores? |
-| 8 | `<perfil,serie,questionario,tempo,desfecho,comparacao_llms>/humanos/` | séries contra pessoas: perfil, placar, quem ganha por domínio/histórico/postura, evolução na série, avaliação 1-5 (por grupo e correlações), postura real × percebida, tempo por lance e duração, a mesma LLM contra algoritmos × pessoas (ver `graficos/LEIA-ME.md`) |
-| 9 | `quem_comeca/<llm>/grafico_comeco_quem_vence.png` | começar jogando muda quem vence? (pergunta nova, nenhuma etapa anterior cruzava isso) |
+| 8 | `humanos/<perfil,serie,questionario,tempo,desfecho,comparacao_llms>/` | séries contra pessoas: perfil, placar, quem ganha por domínio/histórico/postura, evolução na série, avaliação 1-5 (por grupo e correlações), postura real × percebida, tempo por lance e duração, a mesma LLM contra algoritmos × pessoas (ver `graficos/LEIA-ME.md`) |
+| 9 | `<llm>/quem_comeca/grafico_comeco_quem_vence.png` | começar jogando muda quem vence? (pergunta nova, nenhuma etapa anterior cruzava isso) |
 
 ### Diagramas de fluxo (alluvial)
 
@@ -593,7 +624,7 @@ poucos participantes.
 
 Os números-chave saem também em texto:
 `relatorios/<llm>/_todos_os_oponentes/insights_complementares.txt` e
-`relatorios/_geral/insights_comparacao_llms.txt`. Exemplos de justificativas
+`relatorios/_comparacao_entre_modelos/insights_comparacao_llms.txt`. Exemplos de justificativas
 que não batem com o lance (para citar no texto) ficam em
 `tabelas/csv/<llm>/_todos_os_oponentes/justificativa_exemplos_incoerentes.csv`.
 
@@ -630,8 +661,8 @@ e arquivos gravados):
 
 | | Comando | Quando usar |
 |---|---|---|
-| Desktop | `python jogar_humano.py` | uma pessoa por vez, no notebook |
-| **Web** | `python servidor_testes.py --tuneis` | vários PCs do laboratório ao mesmo tempo; a LLM roda nas GPUs do laboratório via SSH |
+| Desktop | `python executar_bateria.py pessoas --local` | uma pessoa por vez, no notebook |
+| **Web** | `python executar_bateria.py pessoas --tuneis` | vários PCs do laboratório ao mesmo tempo; a LLM roda nas GPUs do laboratório via SSH |
 
 O passo a passo da versão web (chaves SSH, instalação nas GPUs, conferência de
 que o modelo é idêntico ao das baterias, teste de carga e o roteiro do dia) está
@@ -641,7 +672,7 @@ O código fica em `codigos/humano/web/`: o servidor reaproveita o mesmo
 formato. A postura de cada jogo nunca é enviada ao navegador.
 
 ```bash
-python jogar_humano.py
+python executar_bateria.py pessoas --local
 ```
 
 O Ollama precisa estar aberto (`configuracao_llm_local/LEIA-ME.md`); o
@@ -716,7 +747,7 @@ que faz a LLM "aprender durante o jogo". O que varia é a **memória entre
 jogos** (`codigos/humano/niveis.py`), em três níveis.
 
 **Como o nível é escolhido** (`MODO_NIVEL_HISTORICO` em `niveis.py`; no site,
-`python servidor_testes.py --historico <modo>` ou `TCC_MODO_HISTORICO` no `.env`):
+`python executar_bateria.py pessoas --historico <modo>` ou `TCC_MODO_HISTORICO` no `.env`):
 
 * `PROGRESSIVO` (**padrão desde 09/10**) — sorteio balanceado só do domínio
   da pessoa PARA CIMA: baixo → baixo, médio ou avançado; médio → médio ou
@@ -779,13 +810,13 @@ ruins e alucinações. As respostas dos questionários ficam em `participantes/`
 (ver o `LEIA-ME.md` de lá) e se ligam às partidas pelo código `P001`. As
 etapas 1-7 analisam **lances**; o cruzamento com o questionário (postura
 percebida, domínio em damas, avaliação 1-5) é feito pela Etapa 8
-(`codigos/analise/analise_humanos.py`) → `graficos/<tipo>/humanos/`.
+(`codigos/analise/analise_humanos.py`) → `graficos/humanos/<tipo>/`.
 
 **Jogo que para no meio não é salvo nem computado** — nem no placar, nem na
 série, nem na memória da LLM, nem na análise. Fechar a janela descarta o jogo
 em curso e encerra a série (os jogos já concluídos ficam salvos); um erro
 inesperado também descarta o jogo; e, se o programa for morto à força, os
-restos são apagados na próxima abertura do `jogar_humano.py`. Como última
+restos são apagados na próxima abertura do `executar_bateria.py pessoas --local`. Como última
 barreira, a Etapa 1 só analisa partidas com o `*_dados.json`, que só é
 gravado quando o jogo termina — isso vale também para as baterias
 automáticas (ver `participantes/LEIA-ME.md`).
@@ -891,7 +922,7 @@ de Brancas também ser uma LLM; na bateria atual ficam sempre em 0.
 Em **um lugar só**: `codigos/caminhos.py`. Ele define as pastas e roteia
 cada arquivo pelo nome:
 
-- `.png` → `graficos/<tipo>/` (o tipo vem do prefixo: `boxplot_`,
+- `.png` → `graficos/<llm>/<tipo>/` (o tipo vem do prefixo: `boxplot_`,
   `densidade_`, `heatmap_`, `grafico_entropia_`, `grafico_comparativo_jogadas_`…)
 - `.tex` → `tabelas/latex/`
 - `.csv` → `dados_processados/` se for intermediário, senão `tabelas/csv/`
@@ -1078,7 +1109,7 @@ Exceção: as partidas do Gemini contra os dois gulosos jogadas em modo conversa
 ficam na análise (`EXCECOES_MODO_CONVERSA`), porque a cota gratuita (20 pedidos
 por dia por chave) não permitia refazê-las a tempo; a auditoria só as conta.
 As 10 do Q-Learning agressivo jogadas contra o agente ainda aprendendo estão em
-`TCC II/arquivo_testes/gemini_modo_conversa_2026-09/` e são refeitas por
+`TCC II/Arquivo/Testes descartados/gemini_modo_conversa_2026-09/` e são refeitas por
 `bash configuracao_llm_local/refazer_gemini.sh`.
 
 As chaves do Gemini que respondem que o modelo não está disponível para a conta
@@ -1087,7 +1118,7 @@ utilizável a bateria para sem jogar lances aleatórios.
 
 ## Linha de base aleatória e correção de Holm
 
-`python executar_referencia_aleatoria.py --partidas 300` joga um jogador que
+`python executar_bateria.py aleatorio --partidas 300` joga um jogador que
 sorteia lances legais (mesmo sorteio do fallback da LLM) contra os 6 oponentes
 do protocolo, em paralelo, com semente fixa. Saída em
 `dados_processados/referencia_aleatoria/partidas.csv`; a etapa 8 lê esse
@@ -1101,13 +1132,13 @@ lance do aleatório passa pelo detector de lances ruins da etapa 1
 A etapa 8 registra todo teste de hipótese (`estatistica.registrar`) e corrige
 por Holm dentro de cada família (uma por LLM, comparação entre LLMs, LLM x
 aleatório, pessoas). Resultado em `testes_correcao_holm.csv` e na seção 10 de
-`relatorios/_geral/insights_comparacao_llms.txt`, que diz quais testes deixam
+`relatorios/_comparacao_entre_modelos/insights_comparacao_llms.txt`, que diz quais testes deixam
 de ser significativos.
 
 ## Experimento do crescimento do contexto (modo conversa x turno único)
 
 ```bash
-python executar_experimento_contexto.py --partidas 60 --ate 08:00
+python executar_bateria.py contexto --partidas 60 --ate 08:00
 python executar_analises.py 18
 ```
 
@@ -1144,27 +1175,39 @@ apontando para o Ollama da gpu2. Análise:
 ## Experimentos e verificações complementares
 
 Os scripts abaixo ficam em `codigos/analise/complementares/` e rodam pelo
-`executar_analises.py` (etapas 9 a 21); cada um também roda sozinho.
+`executar_analises.py` (etapas 9 a 23, e a 24 reúne os resultados); cada um também roda sozinho.
 
 | Script | O que responde | Saída |
 |---|---|---|
-| `analisar_lances_pretendidos.py` | Quando o Qwen 3.6 erra o formato, as coordenadas vêm escritas na justificativa: recupera o lance pretendido, refaz a posição e mede se era legal, se era ruim e se foi o lance jogado depois | `experimentos/lances_pretendidos/` |
-| `validar_lances_ruins.py` | O detector de lances ruins (3 meios-lances) contra uma busca alfa-beta de 6 meios-lances, em 300 lances sorteados de cada LLM: concordância, kappa, precisão e sensibilidade | `experimentos/validacao_lances_ruins/` |
-| `analisar_poder.py` | Menor diferença de vitória em relação ao aleatório detectável com poder de 80% (Fisher, simulação), por tamanho de amostra | `experimentos/poder/` |
-| `analisar_dificuldade_posicao.py` | Regressão logística da chance de lance ruim pelas características da posição (lances legais, captura obrigatória, saldo, dama, fase), por jogador, com o aleatório como referência (o aleatório grava essas características em `lances.csv` com `--avaliar-lances`) | `experimentos/dificuldade_posicao/` |
-| `executar_experimento_variantes.py` / `analisar_experimento_variantes.py` | Mesmas posições do experimento de contexto em três condições do turno único: a da coleta, sem a lista de lances (`montar_prompt(com_lista=False)`, que acrescenta só as regras de movimento) e com temperatura 0; McNemar contra a da coleta | `experimentos/variantes/` |
-| `kappa_justificativas.py` | Sorteia 180 justificativas para marcação manual das alegações (rodar sem argumentos GERA a planilha de novo e apaga a marcação; o `executar_analises.py` só usa `--calcular`); com `--calcular`, compara com as expressões regulares da Etapa 8 (kappa por alegação) | `experimentos/kappa_justificativas/` |
-| `analisar_entregas_por_fase.py` | Relato das pessoas de que a LLM "entrega" peças do meio para o fim do jogo. Cada lance de cada partida (os dois lados) é reavaliado pela busca de 6 meios-lances de `validar_lances_ruins.py`: a perda é o quanto o lance vale menos que o melhor disponível, e a média sobre todos os lances legais da mesma posição é a perda esperada ao acaso, que desconta a dificuldade da fase. Fase por terços de cada jogo e por peças no tabuleiro (17+, 9 a 16, 8 ou menos); compara a LLM contra pessoas, a mesma LLM contra algoritmos e as próprias pessoas, com IC por bootstrap de jogos; separa os lances feitos com dama. `--so-analisar` refaz só a análise | `experimentos/entregas_por_fase/` |
+| `analisar_lances_pretendidos.py` | Quando o Qwen 3.6 erra o formato, as coordenadas vêm escritas na justificativa: recupera o lance pretendido, refaz a posição e mede se era legal, se era ruim e se foi o lance jogado depois | `analises/lances_pretendidos/` |
+| `validar_lances_ruins.py` | O detector de lances ruins (3 meios-lances) contra uma busca alfa-beta de 6 meios-lances, em 300 lances sorteados de cada LLM: concordância, kappa, precisão e sensibilidade | `analises/validacao_lances_ruins/` |
+| `analisar_poder.py` | Menor diferença de vitória em relação ao aleatório detectável com poder de 80% (Fisher, simulação), por tamanho de amostra | `analises/poder/` |
+| `analisar_dificuldade_posicao.py` | Regressão logística da chance de lance ruim pelas características da posição (lances legais, captura obrigatória, saldo, dama, fase), por jogador, com o aleatório como referência (o aleatório grava essas características em `lances.csv` com `--avaliar-lances`) | `analises/dificuldade_posicao/` |
+| `executar_bateria.py variantes` / `analisar_experimento_variantes.py` | Mesmas posições do experimento de contexto em três condições do turno único: a da coleta, sem a lista de lances (`montar_prompt(com_lista=False)`, que acrescenta só as regras de movimento) e com temperatura 0; McNemar contra a da coleta | `experimentos/variantes/` |
+| `kappa_justificativas.py` | Sorteia 180 justificativas para marcação manual das alegações (rodar sem argumentos GERA a planilha de novo e apaga a marcação; o `executar_analises.py` só usa `--calcular`); com `--calcular`, compara com as expressões regulares da Etapa 8 (kappa por alegação) | `analises/kappa_justificativas/` |
+| `analisar_entregas_por_fase.py` | Relato das pessoas de que a LLM "entrega" peças do meio para o fim do jogo. Cada lance de cada partida (os dois lados) é reavaliado pela busca de 6 meios-lances de `validar_lances_ruins.py`: a perda é o quanto o lance vale menos que o melhor disponível, e a média sobre todos os lances legais da mesma posição é a perda esperada ao acaso, que desconta a dificuldade da fase. Fase por terços de cada jogo e por peças no tabuleiro (17+, 9 a 16, 8 ou menos); compara a LLM contra pessoas, a mesma LLM contra algoritmos e as próprias pessoas, com IC por bootstrap de jogos; separa os lances feitos com dama. `--so-analisar` refaz só a análise | `analises/entregas_por_fase/` |
 | `codigos/analise/busca_rapida.py` (módulo) | A busca de 6 meios-lances usada pela validação do detector (etapa 15) e pelas entregas por fase (etapa 22), reescrita com o tabuleiro em 64 bytes e tabela de transposição. Dá exatamente os mesmos valores da versão com o motor (`validar_lances_ruins.avaliar_profundo`, mantida como referência): conferido em 18.309 posições para os lances legais e em 300 posições, 150 com damas, para os valores; cerca de 16 vezes mais rápida | não grava nada |
-| `analisar_forca_bradley_terry.py` | Escala de força comum (Bradley-Terry, em pontos Elo relativos ao aleatório) com todas as partidas: LLMs x algoritmos, aleatório x algoritmos e pessoas (por domínio) x Qwen Local; IC por *bootstrap*; quem nunca perdeu recebe só um limite inferior (meia derrota a mais) | `experimentos/forca/` |
-| `analisar_punicao_erros.py` | Para cada lance que entrega material (peça, dama ou troca ruim), se quem errou perdeu material em até 3 meios-lances: quem aproveita os erros da LLM (algoritmos x pessoas por domínio) e quanto a LLM aproveita os erros dos adversários | `experimentos/punicao_erros/` |
-| `analisar_percepcao_humanos.py` | Notas do questionário final x medidas objetivas da LLM nos jogos de CADA participante (entregas por 100 lances, % de jogos vencidos, % dos erros da pessoa aproveitados); Spearman com Holm. Roda depois de `analisar_punicao_erros.py` (etapa 11) | `experimentos/percepcao_humanos/` |
-| `analisar_justificativa_qualidade.py` | Lances ruins conforme a justificativa: sem alegação factual, alegações confirmadas ou alguma falsa (alegações da Etapa 8, sem a de defesa, que usa o próprio detector); razão de chances ajustada pela captura com IC por *bootstrap* dos jogos e cada alegação verdadeira x falsa nos lances sem captura | `experimentos/justificativa_qualidade/` |
-| `analisar_historico_humanos.py` | Nível de histórico da LLM contra pessoas comparado DENTRO de cada domínio (regressão com o domínio como controle e permutação do nível entre participantes do mesmo domínio), para vitória e lances que ganham ou perdem vantagem | `experimentos/historico_humanos/` |
+| `analisar_forca_bradley_terry.py` | Escala de força comum (Bradley-Terry, em pontos Elo relativos ao aleatório) com todas as partidas: LLMs x algoritmos, aleatório x algoritmos e pessoas (por domínio) x Qwen Local; IC por *bootstrap*; quem nunca perdeu recebe só um limite inferior (meia derrota a mais) | `analises/forca/` |
+| `analisar_elo.py` | Rating Elo sequencial, como nos sites de xadrez: todos começam com 1.200, K = 20, partidas em 1.000 ordens sorteadas (a ordem cronológica só reflete o calendário das baterias); rating final = média entre as ordens, comparado com o Bradley-Terry deslocado para a mesma média | `analises/elo/` |
+| `analisar_punicao_erros.py` | Para cada lance que entrega material (peça, dama ou troca ruim), se quem errou perdeu material em até 3 meios-lances: quem aproveita os erros da LLM (algoritmos x pessoas por domínio) e quanto a LLM aproveita os erros dos adversários | `analises/punicao_erros/` |
+| `analisar_percepcao_humanos.py` | Notas do questionário final x medidas objetivas da LLM nos jogos de CADA participante (entregas por 100 lances, % de jogos vencidos, % dos erros da pessoa aproveitados); Spearman com Holm. Roda depois de `analisar_punicao_erros.py` (etapa 11) | `analises/percepcao_humanos/` |
+| `analisar_justificativa_qualidade.py` | Lances ruins conforme a justificativa: sem alegação factual, alegações confirmadas ou alguma falsa (alegações da Etapa 8, sem a de defesa, que usa o próprio detector); razão de chances ajustada pela captura com IC por *bootstrap* dos jogos e cada alegação verdadeira x falsa nos lances sem captura | `analises/justificativa_qualidade/` |
+| `analisar_historico_humanos.py` | Nível de histórico da LLM contra pessoas comparado DENTRO de cada domínio (regressão com o domínio como controle e permutação do nível entre participantes do mesmo domínio), para vitória e lances que ganham ou perdem vantagem | `analises/historico_humanos/` |
 
 Na planilha `marcar_justificativas.csv` (abre no Excel, separador `;`), marque
 1 nas alegações que a justificativa faz sobre o próprio lance; as instruções
 estão nas linhas de cima. Não abra `gabarito_automatico.csv` antes de marcar.
+
+**Raciocínio ligado (GPT-6 Luna e Qwen3 14B).** O GPT com raciocínio médio
+(`gpt_luna_raciocinio`) jogou os 18 confrontos em rodadas, uma partida por
+confronto em cada (`rodada_gpt_raciocinio.sh`), e o controle sem raciocínio e
+sem temperature/top_p (`gpt_luna_padrao`) joga os três confrontos em que o
+raciocínio mudou o resultado (Guloso Material, Guloso Heurístico e Q-Learning).
+O Qwen3 14B com o "pensar" ligado (`qwen3_14b_raciocinio`, janela de 16384 em
+`Modelfile.qwen3-14b-16k`) joga contra o Guloso Material e o Q-Learning, também
+em rodadas. Os dados ficam em `experimentos/raciocinio_gpt/`,
+`experimentos/amostragem_gpt/` e `experimentos/raciocinio_14b/`, e a etapa 20
+compara cada braço com a bateria principal do mesmo modelo.
 
 **Raciocínio ligado (Qwen 3.6).** O provedor `qwen36_local_raciocinio` é o
 mesmo modelo e servidor do `qwen36_local` com o "pensar" ligado
@@ -1182,6 +1225,99 @@ principal, com 100 partidas por oponente e postura.
 `servidores_gpu/rodada_novos_modelos.sh` espera o raciocínio com janela de 16384
 terminar, confere a chamada de ferramenta com três lances de teste e roda as duas
 baterias em sequência.
+
+## Experimento do conselho de agentes (três posturas e um gerente)
+
+Pergunta: escolher entre lances prontos é mais fácil para o modelo do que gerar
+um lance? Em cada turno, três agentes do mesmo modelo, um por postura
+(agressiva, moderada e defensiva), propõem um lance cada; um quarto agente, o
+gerente, também do mesmo modelo, escolhe uma das propostas, e só ela é jogada.
+
+| Peça | O que faz |
+|---|---|
+| `codigos/ai/conselho.py` | `ConselhoDeAgentes`, subclasse de `LLMAdversarialAgent` (o simulador, o logger e a auditoria do protocolo valem sem mudança) e `MemoriaConselho` |
+| `executar_bateria.py conselho` | Joga até `--meta` partidas por oponente (padrão 100, os 6 oponentes), em blocos de 10, e retoma de onde parou. Grava em `experimentos/conselho` (via `TCC_DADOS_TESTE`), na mesma árvore `<llm>/<oponente>/conselho/`. `--base-url` aponta outro Ollama; `--max-partidas` serve para ensaio |
+| `configuracao_llm_local/servidores_gpu/rodada_conselho.sh` | Fila da gpu2: espera os modelos novos e roda Qwen2.5 7B, Qwen3 14B e Qwen3.6 35B-A3B, com o código numa cópia à parte (`~/TCC-Tobias/tcc_conselho`) |
+| `analisar_experimento_conselho.py` (etapa 23) | Conselho x agente único e a qualidade da escolha do gerente |
+
+Como um turno funciona:
+
+- **Propostas.** Cada postura recebe o mesmo prompt do turno único da bateria e
+  joga numa cópia da partida (`deepcopy` do `GameController`), com as
+  retentativas de sempre. O lance da proposta é classificado pela taxonomia da
+  Etapa 1 nessa cópia.
+- **Sem escolha, sem gerente.** Se as propostas válidas coincidem, o lance é
+  jogado direto (`modo` = `consenso`, ou `uma_opcao` quando alguma postura caiu
+  em fallback). Se as três caem em fallback, o time joga um lance aleatório, e
+  cinco fallbacks seguidos do time interrompem a partida, como no agente único.
+- **Gerente.** Com duas ou mais propostas diferentes, o gerente recebe o
+  tabuleiro, o resumo da partida, a lista de lances legais e as propostas, com
+  as justificativas de quem as propôs, sem dizer qual postura propôs cada uma.
+  Propostas iguais aparecem uma vez só, e a ordem das letras é sorteada a cada
+  turno, para a posição na lista não favorecer nenhuma postura. Ele chama a
+  ferramenta `escolher_proposta` (motivo e letra), com até 3 tentativas; sem
+  resposta válida, sorteia entre as propostas (`gerente.fallback`).
+- **Depois do lance.** O resumo da partida de cada postura troca a proposta dela
+  pelo lance jogado de fato, e a justificativa registrada para o lance é a de
+  quem o propôs (a do gerente fica no registro do conselho).
+
+Memória entre partidas (`MemoriaConselho`, em
+`experimentos/conselho/dados_processados/memoria/<llm>/<oponente>/conselho.json`):
+uma parte comum, tirada dos lances jogados (placar, últimas 5 partidas, erros e
+acertos do time), mais uma parte própria de cada papel: os erros das propostas
+de cada postura, jogadas ou não, e os erros de escolha do gerente (escolheu uma
+proposta com um erro da taxonomia que outra proposta da mesma rodada não tinha).
+Nenhum papel recebe quantas vezes cada postura foi escolhida, para não puxar as
+outras para o estilo da mais escolhida. O tamanho do texto não cresce com o
+número de partidas (5 partidas e 3 lições por parte, como na bateria).
+
+O que fica gravado: as pastas de sempre (`bateria_de_testes`, `alucinacoes`),
+com as alucinações dos três conselheiros somadas nas colunas do CSV, e, por
+partida, `partida_<confronto>_<n>_conselho.json`, com cada turno: o tabuleiro
+antes do lance, as três propostas (lance, justificativa, fallback, tempo,
+alucinações e tags), o modo, o lance jogado e a consulta ao gerente (ordem das
+letras, letra, motivo, tentativas, erros).
+
+A etapa 23 reavalia cada lance do conselho pela busca de 6 meios-lances da
+etapa 22 e, nos turnos do gerente, também cada proposta. Compara: as vitórias
+com as do agente único da bateria (três posturas somadas e a moderada; Fisher e
+Holm); as entregas dos lances jogados com as do agente único (cache da etapa
+22, IC por *bootstrap* de jogos); e, nos turnos do gerente, a perda da proposta
+escolhida com a de um sorteio entre as propostas, a da melhor proposta, a do
+voto da maioria e a da proposta moderada, além de quantas vezes ele escolheu a
+melhor contra o esperado ao acaso. `--dados` aponta outra pasta (ensaios).
+
+Caminhos: no Windows sem caminhos longos habilitados, os arquivos do conselho
+chegam perto do limite de 260 caracteres (`Sessao_.../partida_LLM_Qwen_3_6_Local_Conselho_vs_6_MCTS_MonteCarlo_I60_100_justificativas_pretas.txt`,
+256 caracteres a partir de `C:\Users\tobia\Documents\Faculdade\TCC II\Implementação`).
+Para ensaios, use uma pasta curta em `TCC_DADOS_TESTE`.
+
+## Experimento da árvore de jogadas
+
+A cada lance, o próprio modelo monta uma árvore antes de jogar:
+1. propõe 3 lances da lista numerada;
+2. faz o papel do adversário e propõe as 3 respostas mais fortes a cada um;
+3. continua assim até `--profundidade` meios-lances (padrão 6);
+4. dá uma nota de -10 a +10 a cada posição nova.
+
+Detalhes do método:
+- **Poda:** só `--feixe` posições seguem por nível (padrão 3), primeiro a mais relevante de cada candidato.
+- **Lance jogado:** o de maior valor pelo minimax das notas.
+- **Escolha da LLM:** o modelo também lê o resumo da árvore e diz qual lance escolheria. Essa escolha só é registrada.
+- **Paralelismo:** as consultas de um nível vão em paralelo (`--paralelo`, padrão 9). O Ollama precisa de `OLLAMA_NUM_PARALLEL` igual a esse valor.
+
+| Peça | O que faz |
+|---|---|
+| `codigos/ai/arvore.py` | `ArvoreDeJogadas`, subclasse de `LLMAdversarialAgent`. Grava, por partida, `partida_*_arvore.json` com cada nó (lance, nota, material, valor) e a escolha do minimax e da LLM |
+| `executar_bateria.py arvore` | Joga até `--meta` partidas por oponente, em blocos de 10, e retoma de onde parou. Grava em `experimentos/arvore` (via `TCC_DADOS_TESTE`), em `<llm>/<oponente>/arvore/`. Para variantes, use outra pasta em `TCC_DADOS_TESTE`. Com `--avaliador material`, a nota é o saldo de material do motor, limitada a ±9,5 para a vitória valer mais |
+| `analisar_experimento_arvore.py` (etapa 25) | Árvore x agente único moderado do mesmo modelo, e de onde vêm os lances jogados (veja abaixo). Também gera o gráfico com e sem raciocínio por modelo |
+
+O que a etapa 25 mede:
+- **Vitórias:** Fisher por oponente com Holm, e Mantel-Haenszel no total.
+- **Lances ruins:** pelo detector de 3 meios-lances.
+- **Entregas:** pela busca de 6 meios-lances da etapa 22, também descontada a perda de um lance sorteado na mesma posição.
+- **Origem do lance nos turnos com árvore:** compara, em entregas, a 1ª proposta, a escolha da LLM, o lance do minimax, a melhor proposta e um sorteio entre as propostas.
+- **Variantes:** `arvore_p1`, `arvore_p2` e `arvore_material` entram sozinhas quando suas pastas existirem em `experimentos/`.
 
 ## Avisos para a análise dos resultados
 

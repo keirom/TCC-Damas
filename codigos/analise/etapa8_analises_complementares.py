@@ -67,7 +67,9 @@ def ordenar_oponentes(oponentes):
 
 
 def cor_llm(llm, llms) -> str:
-    return PALETA_LLMS[sorted(llms).index(llm) % len(PALETA_LLMS)] if llm in llms else "#7f7f7f"
+    if llm not in llms:
+        return "#7f7f7f"
+    return desc.cor_modelo(llm, PALETA_LLMS[list(llms).index(llm) % len(PALETA_LLMS)])
 
 
 def salvar_fig(fig, nome, **kw):
@@ -122,7 +124,7 @@ class Relatorio:
 
 # 0) Cobertura: o que já foi jogado
 def grafico_cobertura(partidas, rel):
-    llms = sorted(partidas["llm"].unique())
+    llms = sorted(partidas["llm"].unique(), key=desc.ordem_llm)
     oponentes = ordenar_oponentes(partidas["oponente"].unique())
     linhas = [(llm, p) for llm in llms for p in POSTURAS]
     matriz = pd.DataFrame(0, index=[f"{rot(l)} · {ROTULO_POSTURA[p]}" for l, p in linhas],
@@ -241,39 +243,47 @@ def grafico_desfecho(tab, llm):
 def grafico_llms_desfecho(tab, llms, ref=None):
     t = tab[tab["postura"] == "todas"]
     oponentes = ordenar_oponentes(t["oponente"])
-    fig, ax = plt.subplots(figsize=(10, 0.9 * len(oponentes) * max(1, len(llms) / 2) + 1.5))
-    altura = 0.8 / len(llms)
+    fig, ax = plt.subplots(figsize=(11, 5.2))
+    largura = 0.84 / len(llms)
+    pequena = False
+    n_por_llm = {}
     for i, op in enumerate(oponentes):
         for k, llm in enumerate(llms):
-            yy = i + (k - (len(llms) - 1) / 2) * altura
+            xx = i + (k - (len(llms) - 1) / 2) * largura
             linha = t[(t["oponente"] == op) & (t["llm"] == llm)]
             if linha.empty:
-                ax.text(1, yy, f"{rot(llm)}: sem partidas", va="center", fontsize=8, color="#c62828")
+                ax.text(xx, 1, "sem partidas", ha="center", rotation=90, fontsize=7, color="#c62828")
                 continue
             r = linha.iloc[0]
-            ax.barh(yy, r["pct_vitoria"], height=altura * 0.9, color=cor_llm(llm, llms),
-                    hatch="///" if r["amostra_pequena"] else None, edgecolor="white")
-            ax.errorbar(r["pct_vitoria"], yy,
-                        xerr=est.barra_erro(r["pct_vitoria"], r["ic95_inf"], r["ic95_sup"]),
-                        fmt="none", ecolor="black", capsize=2.5, lw=0.9)
-            ax.text(min(r["ic95_sup"], 100) + 1.5, yy,
-                    f"{est.num(r['pct_vitoria'], 0)}% (n={int(r['partidas'])})", va="center", fontsize=8)
+            pequena |= bool(r["amostra_pequena"])
+            n_por_llm.setdefault(llm, set()).add(int(r["partidas"]))
+            ax.bar(xx, r["pct_vitoria"], width=largura * 0.92, color=cor_llm(llm, llms),
+                   hatch="///" if r["amostra_pequena"] else None, edgecolor="white")
+            ax.errorbar(xx, r["pct_vitoria"],
+                        yerr=est.barra_erro(r["pct_vitoria"], r["ic95_inf"], r["ic95_sup"]),
+                        fmt="none", ecolor="black", capsize=1.8, lw=0.8)
+            ax.text(xx, min(r["ic95_sup"], 100) + 1.2, est.num(r["pct_vitoria"], 0),
+                    ha="center", va="bottom", fontsize=6.5)
         if ref is not None and (ref["oponente"] == op).any():
             v = ref[ref["oponente"] == op].iloc[0]["pct_vitoria"]
-            ax.plot([v, v], [i - 0.45, i + 0.45], color="#c62828", lw=1.6, ls="--")
-    ax.set_yticks(range(len(oponentes)))
-    ax.set_yticklabels([nome_op(o) for o in oponentes])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 118)
-    ax.set_xticks(range(0, 101, 20))
-    ax.set_xlabel("% de vitórias da LLM (as 3 posturas somadas)  —  barra preta: IC 95%")
+            ax.plot([i - 0.46, i + 0.46], [v, v], color="#c62828", lw=1.6, ls="--")
+    ax.set_xticks(range(len(oponentes)))
+    ax.set_xticklabels([nome_op(o) for o in oponentes], fontsize=9)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("% de vitórias da LLM (as 3 posturas somadas)")
+
+    def rotulo(llm):
+        ns = n_por_llm.get(llm, set())
+        return f"{rot(llm)} (n={next(iter(ns))} por oponente)" if len(ns) == 1 else rot(llm)
+
     extra = ([plt.Line2D([], [], color="#c62828", ls="--", lw=1.6, label="jogador aleatório")]
              if ref is not None and not ref.empty else [])
-    ax.legend(handles=[Patch(color=cor_llm(l, llms), label=rot(l)) for l in llms] + extra +
-              [Patch(facecolor="white", edgecolor="gray", hatch="///", label=f"< {PEQUENA} partidas")],
-              loc="lower right", fontsize=8.5)
-    ax.set_title("Vitórias da LLM por oponente: " + " × ".join(map(rot, llms)))
-    ax.grid(axis="y", visible=False)
+    extra += ([Patch(facecolor="white", edgecolor="gray", hatch="///", label=f"< {PEQUENA} partidas")]
+              if pequena else [])
+    ax.legend(handles=[Patch(color=cor_llm(l, llms), label=rotulo(l)) for l in llms] + extra,
+              loc="upper right", fontsize=8, ncol=2)
+    ax.set_title("Vitórias da LLM por oponente (barra preta: IC 95%)", fontsize=11)
+    ax.grid(axis="x", visible=False)
     salvar_fig(fig, "grafico_llms_desfecho.png", geral=True)
 
 
@@ -366,6 +376,13 @@ def aprendizado(j, llm, rel):
                                "media_2a_metade": (h[col].iloc[metade:] * fator).mean()})
             ax.set_ylabel(rotulo, fontsize=9)
             ax.legend(fontsize=8, loc="upper right", framealpha=0.85)
+            # Métrica constante no confronto (ex.: nenhuma alucinação): não há
+            # tendência a medir, e o painel diz isso em vez de só mostrar uma reta.
+            if g[col].nunique() <= 1:
+                valor = est.num(float(g[col].iloc[0]) * fator, 1) if len(g) else "-"
+                ax.text(0.5, 0.5, f"sem variação: {valor} em todas as {len(g)} partidas",
+                        transform=ax.transAxes, ha="center", va="center", fontsize=10, color="#555555",
+                        bbox=dict(facecolor="white", edgecolor="#bbbbbb", boxstyle="round,pad=0.4"))
         rho_t, p_t = zip(*[est.spearman(g["ordem"], g[c]) for c, *_ in METRICAS_APRENDIZADO])
         for (col, *_), rho, p in zip(METRICAS_APRENDIZADO, rho_t, p_t):
             est.registrar(llm, f"aprendizado ({col}): {nome_op(op)}", p)
@@ -398,8 +415,18 @@ def aprendizado(j, llm, rel):
         valores[rotulo] = coluna
         anot[rotulo] = textos
     fig, ax = plt.subplots(figsize=(8.5, 0.55 * len(oponentes) + 2))
-    sns.heatmap(valores.astype(float), annot=anot.values, fmt="", cmap="RdYlGn", vmin=-0.5, vmax=0.5,
+    # Sem variação (ex.: nenhuma vitória em 300 partidas) não há correlação a
+    # calcular: a célula fica cinza, com o aviso, em vez de em branco.
+    sem_variacao = valores.astype(float).isna().values
+    textos = np.where(sem_variacao, "", anot.values)
+    sns.heatmap(valores.astype(float).fillna(0), annot=textos, fmt="", cmap="RdYlGn", vmin=-0.5, vmax=0.5,
                 center=0, linewidths=0.5, cbar_kws={"label": "tendência (ρ orientado)"}, ax=ax)
+    ax.grid(False)
+    for i, j in zip(*np.nonzero(sem_variacao)):
+        ax.add_patch(plt.Rectangle((j, i), 1, 1, facecolor="#e3e3e3", edgecolor="white", lw=0.5, zorder=2))
+        n = anot.values[i, j].split("n=")[-1]
+        ax.text(j + 0.5, i + 0.5, f"sem variação\nn={n}", ha="center", va="center", fontsize=9,
+                color="#555555", zorder=3)
     ax.set_title(f"{rot(llm)}: a LLM melhora ao longo das partidas?\n"
                  "verde = melhora, vermelho = piora; * p<0,05  ** p<0,01  *** p<0,001", fontsize=10.5)
     plt.setp(ax.get_xticklabels(), rotation=0, fontsize=8.5)
@@ -513,17 +540,17 @@ def comparar_qualidade(j, comuns, llms, rel):
                 ax.text(k, hi, f"{est.num(m, 1)}\n", ha="center", va="bottom", fontsize=8.5)
             linhas.append({"metrica": rotulo, "llm": llm, "partidas": int(grupos[llm].notna().sum()),
                            "media": m, "ic95_inf": lo, "ic95_sup": hi, "p_mann_whitney": p})
-        ax.set_xticks(range(len(llms)))
-        ax.set_xticklabels([rot(l).replace(" ", "\n", 1) for l in llms], fontsize=9)
+        ax.set_xticks([])
         ax.set_title(f"{rotulo}\n{est.fmt_p(p) if len(pares) == 1 else 'p par a par no relatório'}", fontsize=9.5)
         ax.margins(y=0.25)
     axes[-1].axis("off")
     ops = sorted({nome_op(o) for o, _ in comuns})
     n_por_llm = ", ".join(f"{rot(l)}: {int((sub['llm'] == l).sum())} partidas" for l in llms)
-    axes[-1].text(0, 0.95, "Confrontos em comum:\n" + "\n".join(f"• {o}" for o in ops) +
-                  f"\n\n{n_por_llm}\n\nbarra preta: IC 95% (bootstrap)\np: Mann-Whitney entre as LLMs",
-                  va="top", fontsize=9, transform=axes[-1].transAxes)
-    fig.suptitle(f"{' × '.join(map(rot, llms))} nos mesmos confrontos", fontsize=12)
+    axes[-1].legend(handles=[Patch(color=cor_llm(l, llms), label=f"{rot(l)} ({int((sub['llm'] == l).sum())} partidas)")
+                             for l in llms], loc="upper left", fontsize=9, frameon=False)
+    axes[-1].text(0, 0.42, f"{len(ops)} confrontos em comum\nbarra preta: IC 95% (bootstrap)\n"
+                  "p: Mann-Whitney entre as LLMs", va="top", fontsize=9, transform=axes[-1].transAxes)
+    fig.suptitle("Qualidade das LLMs nos mesmos confrontos", fontsize=12)
     fig.tight_layout()
     salvar_fig(fig, "grafico_llms_qualidade.png", geral=True)
     tab = pd.DataFrame(linhas)
@@ -833,7 +860,7 @@ def grafico_llms_justificativa(tax, comuns, llms):
     ax.invert_yaxis()
     ax.set_xlim(0, 112)
     ax.set_xlabel("% das alegações confirmadas pelo tabuleiro (IC 95%)")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.08, 1))
     ax.set_title(f"Coerência da justificativa: {' × '.join(map(rot, llms))} (confrontos em comum)")
     salvar_fig(fig, "grafico_llms_justificativa.png", geral=True)
 
@@ -995,7 +1022,7 @@ def tempo_qualidade(j, llm, rel):
     rel.add(llm)
 
 
-# Linha de base: jogador aleatório (executar_referencia_aleatoria.py)
+# Linha de base: jogador aleatório (executar_bateria.py aleatorio)
 def carregar_referencia_aleatoria() -> pd.DataFrame:
     caminho = Path(caminhos.DADOS_PROCESSADOS) / "referencia_aleatoria" / "partidas.csv"
     if not caminho.exists():
@@ -1049,7 +1076,7 @@ def _lances_ruins_marcados(df):
 def degradacao_vs_aleatorio(tax, llms, rel):
     caminho = Path(caminhos.DADOS_PROCESSADOS) / "referencia_aleatoria" / "lances.csv"
     if not caminho.exists():
-        print("   [AVISO] Sem referencia_aleatoria/lances.csv (rode executar_referencia_aleatoria.py --avaliar-lances).")
+        print("   [AVISO] Sem referencia_aleatoria/lances.csv (rode executar_bateria.py aleatorio --avaliar-lances).")
         return
     ref = _lances_ruins_marcados(pd.read_csv(caminho)).assign(llm="Aleatório")
     d = tax[tax["llm"].isin(llms) & tax["jogador"].map(jog.eh_llm) & (tax["oponente"] != dp.OPONENTE_HUMANO)]
@@ -1130,7 +1157,7 @@ def main():
     humanas = todas[todas["oponente"] == dp.OPONENTE_HUMANO]
     j_todas = dp.juntar_qualidade(todas, tax)
     j = j_todas[j_todas["oponente"] != dp.OPONENTE_HUMANO]
-    llms = sorted(partidas["llm"].unique())
+    llms = sorted(partidas["llm"].unique(), key=desc.ordem_llm)
     # Grupos com análise própria: cada LLM e, se já houver, as pessoas.
     grupos = llms + ([jog.GRUPO_HUMANOS] if len(humanas) else [])
     if len(humanas):
@@ -1174,7 +1201,7 @@ def main():
     ref = carregar_referencia_aleatoria()
     if ref.empty:
         print("   [AVISO] Sem dados_processados/referencia_aleatoria/partidas.csv "
-              "(rode executar_referencia_aleatoria.py).")
+              "(rode executar_bateria.py aleatorio).")
     else:
         comparar_com_aleatorio(tab_desf, ref, llms, rel)
 

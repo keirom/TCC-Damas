@@ -23,7 +23,7 @@ from codigos.analise import lances_ruins as lr
 from codigos.analise.busca_rapida import Busca
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from executar_experimento_contexto import ler_partida
+from codigos.analise.arquivo_lances import ler_partida
 
 # A LLM passa a entregar peças do meio para o fim do jogo? Cada lance de cada
 # partida (dos dois lados) é avaliado por uma busca de 6 meios-lances
@@ -31,7 +31,7 @@ from executar_experimento_contexto import ler_partida
 # menos que o melhor lance disponível, em peões (dama = 2,5). Na mesma posição,
 # a média dessa perda sobre todos os lances legais é o que um jogador ao acaso
 # perderia, o que desconta a dificuldade da fase lance a lance.
-SAIDA = RAIZ / "experimentos" / "entregas_por_fase"
+SAIDA = RAIZ / "analises" / "entregas_por_fase"
 CACHE = SAIDA / "avaliacao_lances.csv"
 CAMPOS = ["sessao", "arquivo", "lance_no", "autor", "n_legais", "captura_obrigatoria", "pecas_total",
           "saldo_material", "moveu_dama", "perda", "perda_media_acaso", "frac_entregas_acaso", "frac_dama_acaso"]
@@ -40,7 +40,9 @@ TRECHOS = [("início", "fim"), ("meio", "fim")]
 # Fase pelo estado do tabuleiro (24 peças no início da partida).
 CORTES_PECAS = [(17, "início"), (9, "meio"), (0, "fim")]
 N_BOOT = 2000
-COR = {"pessoas": "#7b3fa0", "algoritmos": "#2a78d6", "acaso": "#9a9a96"}
+COR = {"pessoas": "#7b3fa0", "algoritmos": "#2a78d6", "acaso": "#c4c2bc"}
+# As mesmas cores dos gráficos de força: Qwen2.5 7B em vinho, pessoas em roxo.
+COR_SERIE = {"llm_pessoas": "#7b241c", "llm_algoritmos": "#c0645a", "pessoas": "#6c3483"}
 
 
 def _cor(autor):
@@ -111,6 +113,9 @@ def avaliar_tudo(processos):
 
 def carregar():
     d = pd.read_csv(CACHE)
+    # O cache guarda também partidas que saíram da análise (arquivadas).
+    validas = set(partidas_da_analise())
+    d = d[[par in validas for par in zip(d["sessao"], d["arquivo"])]]
     partes = d["sessao"].str.split("/")
     d["pasta_llm"], d["oponente"] = partes.str[0], partes.str[1]
     d["modelo"] = d["pasta_llm"].map(desc.MODELO_DA_PASTA).fillna(d["pasta_llm"])
@@ -176,7 +181,7 @@ def grupos(d):
     q = d[d["pasta_llm"] == caminhos.PASTA_HUMANOS]
     saida = [("Qwen2.5 7B contra pessoas", q[q["lado"] == "LLM"]),
              ("Pessoas contra o Qwen2.5 7B", q[q["lado"] == "pessoa"])]
-    for pasta in ("qwen2_5_7b", "qwen3_6_35b_a3b", "gemini_2_5_flash", "qwen3_14b", "llama3_1_8b"):
+    for pasta in ("qwen2_5_7b", "qwen3_6_35b_a3b", "gemini_2_5_flash", "qwen3_14b", "llama3_1_8b", "gpt_6_luna"):
         g = d[(d["pasta_llm"] == pasta) & (d["lado"] == "LLM")]
         if len(g):
             saida.append((f"{desc.MODELO_DA_PASTA[pasta]} contra algoritmos", g))
@@ -221,6 +226,7 @@ def analisar():
     tes["p_holm"] = est.holm(tes["p"].tolist())
     tab.to_csv(SAIDA / "entregas_por_fase.csv", index=False, encoding="utf-8")
     tes.to_csv(SAIDA / "testes.csv", index=False, encoding="utf-8")
+    (SAIDA / "tabela_fases.tex").write_text(tabela_latex(tab), encoding="utf-8")
 
     damas = (d[d["moveu_dama"]].groupby(["contra", "lado", "fase_tercos"], observed=True)
              .apply(resumo, include_groups=False).reset_index())
@@ -252,38 +258,75 @@ def excesso_por_fase(g, fase_col, rng):
     return saida
 
 
+def tabela_latex(tab):
+    """Linhas LaTeX: por grupo e terço, % observado (% ao acaso) e a diferença."""
+    t = tab[tab["divisao"] == "terços"]
+    num = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "$-$")
+    linhas = []
+    for grupo in dict.fromkeys(t["grupo"]):
+        u = t[t["grupo"] == grupo].set_index("fase").reindex(FASES)
+        celulas = [f"{num(r.entregas_pct)} ({num(r.acaso_pct)}) & {num(r.entregas_pct - r.acaso_pct)}"
+                   for r in u.itertuples()]
+        linhas.append(f"{grupo} & " + " & ".join(celulas) + " \\\\\n\\hline")
+    return "\n".join(linhas)
+
+
 def grafico(tab, d):
     rng = np.random.default_rng(1)
     q = d[d["pasta_llm"] == caminhos.PASTA_HUMANOS]
-    series = [("Qwen2.5 7B contra pessoas", q[q["lado"] == "LLM"], COR["pessoas"], "o"),
-              ("Qwen2.5 7B contra algoritmos", d[(d["pasta_llm"] == "qwen2_5_7b") & (d["lado"] == "LLM")], COR["algoritmos"], "s"),
-              ("Pessoas contra o Qwen2.5 7B", q[q["lado"] == "pessoa"], "#1baf7a", "^")]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.8))
+    series = [("Qwen2.5 7B contra pessoas", q[q["lado"] == "LLM"], COR_SERIE["llm_pessoas"], "o", "-"),
+              ("Qwen2.5 7B contra algoritmos", d[(d["pasta_llm"] == "qwen2_5_7b") & (d["lado"] == "LLM")],
+               COR_SERIE["llm_algoritmos"], "s", "--"),
+              ("Pessoas contra o Qwen2.5 7B", q[q["lado"] == "pessoa"], COR_SERIE["pessoas"], "^", "-")]
+    fig = plt.figure(figsize=(13, 8.6))
+    grade = fig.add_gridspec(2, 3, height_ratios=[1, 1.15], hspace=0.42, wspace=0.18)
     t = tab[tab["divisao"] == "terços"]
     x = np.arange(len(FASES))
-    for k, (nome, g, cor, marca) in enumerate(series):
+    topo = max(t["entregas_pct"].max(), t["acaso_pct"].max()) * 1.18
+    for k, (nome, g, cor, _, _) in enumerate(series):
+        ax = fig.add_subplot(grade[0, k])
         u = t[t["grupo"] == nome].set_index("fase").reindex(FASES)
-        ax1.plot(x, u["entregas_pct"], color=cor, marker=marca, lw=2.2, ms=7, label=nome)
-        ax1.plot(x, u["acaso_pct"], color=cor, lw=1.2, ls="--", alpha=0.8)
+        ax.bar(x - 0.19, u["entregas_pct"], 0.36, color=cor, label="observado")
+        ax.bar(x + 0.19, u["acaso_pct"], 0.36, color=COR["acaso"], label="lance sorteado na mesma posição")
+        for xx, o, a in zip(x, u["entregas_pct"], u["acaso_pct"]):
+            ax.text(xx - 0.19, o + 0.6, f"{o:.0f}", ha="center", fontsize=8)
+            ax.text(xx + 0.19, a + 0.6, f"{a:.0f}", ha="center", fontsize=8, color="#6b6b68")
+            ax.text(xx, max(o, a) + 5, f"{o - a:+.1f}".replace(".", ",").replace("-", "−"), ha="center",
+                    fontsize=9, weight="bold", color=cor)
+        ax.set_xticks(x, FASES)
+        ax.set_ylim(0, topo)
+        ax.set_title(nome, fontsize=10.5, color=cor)
+        ax.spines[["top", "right"]].set_visible(False)
+        if k == 0:
+            ax.set_ylabel("lances que entregam\n1 peão ou mais (%)")
+            fig.legend(*ax.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.935), ncol=2,
+                       fontsize=9, frameon=False)
+        else:
+            ax.set_yticklabels([])
+    fig.text(0.5, 0.955, "A) Observado e esperado ao acaso, por terço do jogo (em negrito, a diferença em pontos percentuais)",
+             ha="center", fontsize=11)
+
+    ax = fig.add_subplot(grade[1, :])
+    ax.axhspan(-20, 0, color="#eef4fb", zorder=0)
+    ax.axhspan(0, 6, color="#fbefee", zorder=0)
+    ax.axhline(0, color="#7f7f7f", lw=1.2)
+    ax.text(2.42, -19.3, "evita entregas melhor que o acaso", ha="right", va="bottom", fontsize=9, color="#2b6cb0")
+    ax.text(2.42, 5.6, "entrega mais que o acaso", ha="right", va="top", fontsize=9, color="#b8312f")
+    for k, (nome, g, cor, marca, estilo) in enumerate(series):
         ex = np.array(excesso_por_fase(g, "fase_tercos", rng))
-        dx = (k - 1) * 0.08
-        ax2.errorbar(x + dx, ex[:, 0], yerr=[ex[:, 0] - ex[:, 1], ex[:, 2] - ex[:, 0]], color=cor, marker=marca,
-                     lw=2.2, ms=7, capsize=4, label=nome)
-    ax1.set_title("Observado (linha cheia) e lance ao acaso na mesma posição (tracejada)", fontsize=10.5)
-    ax1.set_ylabel("lances que entregam 1 peão ou mais (%)")
-    ax2.axhline(0, color="#9a9a96", lw=1.2)
-    ax2.text(-0.25, 0.4, "nível do acaso", color="#6b6b68", fontsize=9, ha="left", va="bottom")
-    ax2.set_title("Diferença em relação ao acaso (IC de 95% por bootstrap de jogos)", fontsize=10.5)
-    ax2.set_ylabel("observado menos acaso (pontos percentuais)")
-    for ax in (ax1, ax2):
-        ax.set_xticks(x)
-        ax.set_xticklabels(FASES)
-        ax.set_xlabel("terço do jogo")
-        ax.grid(alpha=0.3)
-    ax1.legend(fontsize=9, loc="upper left")
-    fig.suptitle("A LLM passa a entregar peças do meio para o fim do jogo?", fontsize=12)
-    fig.tight_layout()
-    desc.salvar(fig, SAIDA / "grafico_entregas_por_fase.png", dpi=300)
+        dx = (k - 1) * 0.06
+        ax.errorbar(x + dx, ex[:, 0], yerr=[ex[:, 0] - ex[:, 1], ex[:, 2] - ex[:, 0]], color=cor, marker=marca,
+                    lw=2.4, ls=estilo, ms=8, capsize=4, label=nome)
+    ax.set_xticks(x, FASES)
+    ax.set_xlim(-0.35, 2.5)
+    ax.set_ylim(-20, 6)
+    ax.set_xlabel("terço do jogo")
+    ax.set_ylabel("observado menos acaso\n(pontos percentuais)")
+    ax.grid(axis="y", alpha=0.3)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(fontsize=9, frameon=False, loc="lower left")
+    ax.set_title("B) Diferença em relação ao acaso (barras: IC de 95% por bootstrap de jogos)", fontsize=11)
+    desc.salvar(fig, caminhos.pasta_de_graficos(caminhos.PASTA_GRAFICOS_ANALISES, "entregas_por_fase") / "grafico_entregas_por_fase.png", dpi=300)
     plt.close(fig)
 
 

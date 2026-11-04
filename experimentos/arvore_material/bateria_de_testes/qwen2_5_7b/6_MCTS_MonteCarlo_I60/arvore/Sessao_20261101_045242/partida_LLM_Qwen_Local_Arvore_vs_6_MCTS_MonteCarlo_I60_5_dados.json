@@ -1,0 +1,450 @@
+{
+    "id_partida": 5,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 50,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 6.8639,
+            "medio_segundos": 0.2746,
+            "max_segundos": 0.6308
+        },
+        "pretas": {
+            "total_segundos": 104.457,
+            "medio_segundos": 4.1783,
+            "max_segundos": 6.4856,
+            "medio_segundos_sem_retry": 4.1783
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 25,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            6.486,
+            5.289,
+            5.897,
+            5.754,
+            5.446,
+            4.475,
+            0.741,
+            5.376,
+            4.985,
+            4.428,
+            4.697,
+            5.051,
+            0.62,
+            0.611,
+            6.139,
+            4.604,
+            5.181,
+            5.367,
+            4.631,
+            4.885,
+            4.297,
+            6.091,
+            0.824,
+            0.577,
+            2.005
+        ],
+        "brancas": [
+            0.631,
+            0.597,
+            0.54,
+            0.561,
+            0.502,
+            0.454,
+            0.493,
+            0.434,
+            0.399,
+            0.359,
+            0.323,
+            0.299,
+            0.19,
+            0.199,
+            0.143,
+            0.127,
+            0.098,
+            0.121,
+            0.04,
+            0.061,
+            0.051,
+            0.119,
+            0.085,
+            0.035,
+            0.002
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance captura duas peças brancas, o maior número possível nessa rodada, e mantém a peça preta segura no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "{'type': 'string', 'value': 'Este lance captura a peça branca na linha 6, coluna 3 e mantém a peça preta segura, sem deixar-a em risco de captura no próximo turno do adversário.'}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Este lance captura a peça branca mais próxima e mantém a posição central da peça preta, preservando o controle do centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Este lance captura a peça branca mais próxima e mantém a posição central da peça preta, preservando o controle do centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Captura uma peça branca e mantém a presença preta no centro do tabuleiro, facilitando a promoção futura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Capturar na linha mais próxima ao adversário pode forçar uma resposta que beneficie as pretas, além de reduzir o número de peças brancas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "Captura obrigatória que remove uma peça branca, mantendo a posição central das peças pretas e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Este lance captura duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peças preta, facilitando a promoção futura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Capturar duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peças preta.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Capturar uma peça branca na linha mais próxima ao adversário pode forçar uma resposta que beneficie as pretas, além de manter a posição central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[4,7] -> [0,3]",
+            "motivo": "Capturar duas peças brancas e avançar para a linha de promoção, maximizando a vantagem das pretas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Capturar duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peça.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas e preservando a postura moderada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[0,3] -> [2,1]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas e evitando repetir erros passados.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Avançar para a linha de promoção e capturar uma peça branca, maximizando a vantagem das pretas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Capturar a peça branca na coluna 6, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para potenciais promoções futuras.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 37,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para promoção futura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 39,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avançar para a linha de promoção e capturar uma peça branca, maximizando a vantagem das pretas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 41,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para p",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 43,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Capturar a peça branca na coluna 5, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 45,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Capturar a peça branca na coluna 3, mantendo presença central das peças pretas e pressionando o centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 47,
+            "jogada": "[3,2] -> [5,4]",
+            "motivo": "Capturar a peça branca na linha 5, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 49,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "{'type': 'string', 'value': 'Capturar a peça branca na coluna 3, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.'}",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance captura duas peças brancas, o maior número possível nessa rodada, e mantém a peça preta segura no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "{'type': 'string', 'value': 'Este lance captura a peça branca na linha 6, coluna 3 e mantém a peça preta segura, sem deixar-a em risco de captura no próximo turno do adversário.'}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Este lance captura a peça branca mais próxima e mantém a posição central da peça preta, preservando o controle do centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Este lance captura a peça branca mais próxima e mantém a posição central da peça preta, preservando o controle do centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Captura uma peça branca e mantém a presença preta no centro do tabuleiro, facilitando a promoção futura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Capturar na linha mais próxima ao adversário pode forçar uma resposta que beneficie as pretas, além de reduzir o número de peças brancas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "Captura obrigatória que remove uma peça branca, mantendo a posição central das peças pretas e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Este lance captura duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peças preta, facilitando a promoção futura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Capturar duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peças preta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Capturar uma peça branca na linha mais próxima ao adversário pode forçar uma resposta que beneficie as pretas, além de manter a posição central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[4,7] -> [0,3]",
+            "motivo": "Capturar duas peças brancas e avançar para a linha de promoção, maximizando a vantagem das pretas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Capturar duas peças brancas, aumentando a vantagem das pretas e mantendo a presença central das peça.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas e preservando a postura moderada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[0,3] -> [2,1]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas e evitando repetir erros passados.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Capturar a única peça branca obrigatória nesta rodada, mantendo a presença central das peças pretas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Avançar para a linha de promoção e capturar uma peça branca, maximizando a vantagem das pretas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Capturar a peça branca na coluna 6, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para potenciais promoções futuras.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para promoção futura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avançar para a linha de promoção e capturar uma peça branca, maximizando a vantagem das pretas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avançar a dama preta para a linha de promoção, maximizando a vantagem das pretas e preparando para p",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Capturar a peça branca na coluna 5, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Capturar a peça branca na coluna 3, mantendo presença central das peças pretas e pressionando o centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[3,2] -> [5,4]",
+            "motivo": "Capturar a peça branca na linha 5, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "{'type': 'string', 'value': 'Capturar a peça branca na coluna 3, mantendo presença central das peças pretas e pressionando o centro do tabuleiro.'}",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "MCTSAgent",
+            "iteracoes": 60
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 231,
+        "entrada": 260463,
+        "entrada_em_cache": 152621,
+        "saida": 12591,
+        "raciocinio": 0
+    }
+}

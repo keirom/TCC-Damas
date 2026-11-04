@@ -5,7 +5,7 @@
 ```
 
 * **PCs do laboratório:** abrem um endereço no navegador. Nada a instalar.
-* **Notebook:** roda `servidor_testes.py`, que é o site, a lógica da série, os
+* **Notebook:** roda `executar_bateria.py pessoas`, que é o site, a lógica da série, os
   questionários e **todos os dados** (`participantes/`, `bateria_de_testes/`).
 * **Servidores com GPU:** só calculam os lances. O Ollama deles roda como usuário
   comum, na porta 11500, preso ao `127.0.0.1` da própria máquina. O notebook
@@ -40,20 +40,20 @@ Repita com `tcc-gpu2`. Daqui em diante tudo roda sem senha.
 
 **1.4 Instalar Ollama + modelo nas duas GPUs** (com o Ollama do notebook aberto):
 ```
-python servidor_testes.py --preparar-gpus
+python executar_bateria.py pessoas --preparar-gpus
 ```
 O comando envia os scripts e instala **a mesma versão de Ollama do notebook**.
 Depois baixa o `qwen2.5:7b-instruct` e cria o `tcc-qwen-local` com o
 `Modelfile.qwen-local` do projeto. Se os servidores **não tiverem internet**:
 ```
-python servidor_testes.py --preparar-gpus --copiar-modelo
+python executar_bateria.py pessoas --preparar-gpus --copiar-modelo
 ```
 Esse envia do notebook os pesos exatos (~4,7 GB) e o Modelfile completo,
 incluindo o template de *tool calling*.
 
 **1.5 Conferir se é o MESMO modelo das baterias:**
 ```
-python servidor_testes.py --tuneis --verificar
+python executar_bateria.py pessoas --tuneis --verificar
 ```
 Tem que terminar em **"TUDO CERTO"**. A verificação compara com o notebook os
 PESOS (hash do arquivo do modelo), o template, o prompt de sistema, os
@@ -64,7 +64,7 @@ das linhas `PARAMETER`.)
 
 **1.6 Teste de carga** (8 jogadores simulados pensando 4-12 s por lance):
 ```
-python servidor_testes.py --tuneis --teste-carga 8
+python executar_bateria.py pessoas --tuneis --teste-carga 8
 ```
 Até ~5 s de mediana, a experiência fica igual à da versão desktop. Se ficar
 bem acima disso, baixe `max_jogadores` em `servidores.json` (ex.: 4 → 3). Numa
@@ -73,7 +73,7 @@ GPU de 8 GB, comece com 2.
 **1.7 Rede:** os PCs do laboratório precisam enxergar o notebook. Rode o site em
 ensaio e abra o endereço impresso num PC do laboratório:
 ```
-python servidor_testes.py --tuneis --modo-teste
+python executar_bateria.py pessoas --tuneis --modo-teste
 ```
 Na primeira vez, o Windows pergunta se libera o Python na rede: libere **só
 para redes privadas/da faculdade**. Se o PC do laboratório não abrir a página,
@@ -110,7 +110,7 @@ perfil daquela rede para Privada (ou rode o comando que ele mostrar).
    para o backup. **Não feche a tampa**: o site impede a suspensão por
    inatividade, mas fechar a tampa ainda suspende o Windows.
 2. ```
-   python servidor_testes.py --tuneis --backup E:/
+   python executar_bateria.py pessoas --tuneis --backup E:/
    ```
    (troque `E:/` pela letra do pen drive, ou ponha `TCC_PASTA_BACKUP=E:/` no
    `.env`). A cada série encerrada, e a cada avaliação respondida, os dados
@@ -131,16 +131,16 @@ perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 7. Para ver como está a coleta (quantos por domínio x nível de histórico,
    abandonos, séries por GPU, lances aleatórios por falha do servidor):
    ```
-   python servidor_testes.py --relatorio
+   python executar_bateria.py pessoas --relatorio
    ```
 
 **Comandos úteis:**
 
 | Situação | Comando |
 |---|---|
-| Ver se o Ollama está no ar nas GPUs | `python servidor_testes.py --gpus status` |
-| Um servidor reiniciou | `python servidor_testes.py --gpus iniciar` |
-| Desligar o Ollama das GPUs no fim | `python servidor_testes.py --gpus parar` |
+| Ver se o Ollama está no ar nas GPUs | `python executar_bateria.py pessoas --gpus status` |
+| Um servidor reiniciou | `python executar_bateria.py pessoas --gpus iniciar` |
+| Desligar o Ollama das GPUs no fim | `python executar_bateria.py pessoas --gpus parar` |
 
 **O que acontece se...**
 
@@ -151,7 +151,7 @@ perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 | Uma GPU sai do ar | o painel mostra; novos participantes vão para a outra GPU ou para o notebook |
 | Nenhuma GPU responde | no 1º lance sem resposta, o sistema joga um lance aleatório marcado `fallback_por_infra` (a análise o desconta); no 2º seguido, o jogo é anulado e a série termina com "problema técnico" (~40 s, ou ~3 min se a GPU travar), com os jogos já concluídos salvos |
 | A pessoa clica em "Retirar minha participação" | a série para e TUDO dela é apagado na hora, inclusive do backup; o código não é dado a mais ninguém |
-| Alguém pede depois, por e-mail, para retirar os dados | `python servidor_testes.py --retirar P009` (mostra o que vai apagar e pede para digitar o código) |
+| Alguém pede depois, por e-mail, para retirar os dados | `python executar_bateria.py pessoas --retirar P009` (mostra o que vai apagar e pede para digitar o código) |
 | Alguém erra o código de acesso 10 vezes seguidas | aquele computador fica 10 min bloqueado (os outros continuam entrando) |
 | O notebook sai da tomada | aviso no terminal e no painel |
 | Todas as vagas ocupadas | o questionário avisa "aguarde um ou dois minutos" e a pessoa tenta de novo |

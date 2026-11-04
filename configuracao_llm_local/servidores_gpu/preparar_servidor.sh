@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepara uma máquina com GPU para servir a LLM do TCC (rodar nela, como usuário
 # comum -- não precisa de sudo). O notebook envia este arquivo e o executa com:
-#   python servidor_testes.py --preparar-gpus
+#   python executar_bateria.py pessoas --preparar-gpus
 # Pode ser rodado de novo sem problema: só faz o que falta.
 set -euo pipefail
 
@@ -60,4 +60,4 @@ curl -s "http://$OLLAMA_HOST/api/generate" -d "{\"model\":\"$MODELO\",\"prompt\"
 curl -s "http://$OLLAMA_HOST/api/ps"
 echo
 echo "PRONTO. A conferência de que o modelo é idêntico ao do notebook é feita do notebook com:"
-echo "   python servidor_testes.py --tuneis --verificar"
+echo "   python executar_bateria.py pessoas --tuneis --verificar"

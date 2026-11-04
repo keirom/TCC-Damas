@@ -16,7 +16,7 @@ from codigos.analise import lances_ruins as lr
 from codigos.analise.busca_rapida import Busca
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from executar_experimento_contexto import ler_partida
+from codigos.analise.arquivo_lances import ler_partida
 
 # Validação do detector de lances ruins (3 meios-lances, só capturas na
 # resposta) contra uma busca mais profunda: negamax com poda alfa-beta em
@@ -28,7 +28,7 @@ LLMS = {"qwen2_5_7b": "Qwen Local", "qwen3_6_35b_a3b": "Qwen 3.6 Local", "gemini
 PROFUNDIDADE = 6
 EXTENSAO_MAX = 6
 DERROTA = -100.0
-SAIDA = RAIZ / "experimentos" / "validacao_lances_ruins"
+SAIDA = RAIZ / "analises" / "validacao_lances_ruins"
 
 
 def negamax(board, cor, prof, alfa, beta, ext=0):

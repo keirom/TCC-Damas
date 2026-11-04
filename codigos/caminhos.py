@@ -27,6 +27,14 @@ PARTICIPANTES = RAIZ / "participantes"
 # pessoa. A das baterias é só LIDA pelas séries, no pré-carregamento.
 MEMORIA_BATERIAS = DADOS_PROCESSADOS / "memoria"
 MEMORIA_HUMANOS = DADOS_PROCESSADOS / "memoria"
+# Experimentos com partidas próprias (conselho, contexto, raciocínio,
+# variantes): cada um guarda os seus dados e os seus resultados.
+EXPERIMENTOS = RAIZ / "experimentos"
+# Saídas das análises complementares (etapas 9 a 22), uma pasta por pergunta.
+ANALISES = RAIZ / "analises"
+# O que entra na monografia, copiado das demais pastas pela última etapa e
+# separado por seção do texto, com um índice.
+RESULTADOS = RAIZ / "resultados"
 
 # Pesos aprendidos pelo Approximate Q-Learning. Ficam em dados_processados/
 # porque são ESTADO DE EXECUÇÃO (aprendidos nas partidas), não código-fonte.
@@ -59,41 +67,31 @@ if DADOS_TESTE:
     TABELAS_CSV = TABELAS / "csv"
     TABELAS_LATEX = TABELAS / "latex"
     RELATORIOS = _teste / "relatorios"
+    ANALISES = _teste / "analises"
+    RESULTADOS = _teste / "resultados"
 
-# Subpastas de gráficos, uma por TIPO de gráfico.
-GRAFICOS_POR_TIPO = {
-    "boxplot": GRAFICOS / "boxplot",
-    "densidade": GRAFICOS / "densidade",
-    "entropia": GRAFICOS / "entropia",
-    "heatmap": GRAFICOS / "heatmap",
-    "barras": GRAFICOS / "barras",
-    "dispersao": GRAFICOS / "dispersao",
-    "radar": GRAFICOS / "radar",
-    # Etapa 8 (análises complementares, 30/09) -- uma pasta por pergunta.
-    "desfecho": GRAFICOS / "desfecho",               # quem ganha, com IC
-    "aprendizado": GRAFICOS / "aprendizado",         # evolução ao longo das partidas
-    "comparacao_llms": GRAFICOS / "comparacao_llms", # Gemini x Qwen nos mesmos eixos
-    "estilo_postura": GRAFICOS / "estilo_postura",   # a postura muda o estilo?
-    "justificativa": GRAFICOS / "justificativa",     # o que ela disse x o que fez
-    "material": GRAFICOS / "material",               # saldo de material ao longo da partida
-    "quem_comeca": GRAFICOS / "quem_comeca",         # quem começou x quem venceu (alluvial)
+# Tipos de gráfico. Dentro de `graficos/<llm>/`, cada tipo é uma subpasta.
+TIPOS_DE_GRAFICO = (
+    "boxplot", "densidade", "entropia", "heatmap", "barras", "dispersao", "radar",
+    "desfecho",         # quem ganha, com IC
+    "aprendizado",      # evolução ao longo das partidas
+    "comparacao_llms",  # os modelos nos mesmos eixos
+    "estilo_postura",   # a postura muda o estilo?
+    "justificativa",    # o que ela disse x o que fez
+    "material",         # saldo de material ao longo da partida
+    "quem_comeca",      # quem começou x quem venceu (alluvial)
     # Só do grupo humanos (questionários e o que só existe nas séries)
-    "perfil": GRAFICOS / "perfil",                   # quem participou
-    "questionario": GRAFICOS / "questionario",       # avaliação, dificuldade, percepção da postura
-    "tempo": GRAFICOS / "tempo",                     # tempo de pensamento e duração
-    "serie": GRAFICOS / "serie",                     # placar, evolução dentro da série, desistências
-}
+    "perfil", "questionario", "tempo", "serie",
+)
 
+# Só as pastas de dados são criadas de antemão. As de saída da análise
+# (gráficos, tabelas e relatórios) nascem quando algo é gravado nelas, para não
+# deixar pastas vazias dentro de cada experimento que só joga partidas.
 TODAS_AS_PASTAS = [
     BATERIA_DE_TESTES,
     DADOS_PROCESSADOS,
-    GRAFICOS,
-    TABELAS_CSV,
-    TABELAS_LATEX,
-    RELATORIOS,
     ALUCINACOES,
     PARTICIPANTES,
-    *GRAFICOS_POR_TIPO.values(),
 ]
 
 
@@ -158,7 +156,7 @@ def tipo_de_grafico(nome_arquivo: str) -> str:
     return "outros"
 
 
-PASTA_SEM_CONFRONTO = "_geral"
+PASTA_SEM_CONFRONTO = "_comparacao_entre_modelos"
 PASTA_TODOS_OS_OPONENTES = "_todos_os_oponentes"
 
 
@@ -177,6 +175,10 @@ PASTA_POR_ROTULO = {
     "qwen3_14b_local": "qwen3_14b",
     "llama_3_1_8b_local": "llama3_1_8b",
     "llama31_local": "llama3_1_8b",
+    "gpt_luna": "gpt_6_luna",
+    "gpt_luna_raciocinio": "gpt_6_luna_raciocinio",
+    "gpt_luna_padrao": "gpt_6_luna_padrao",
+    "qwen3_14b_raciocinio": "qwen3_14b_raciocinio",
 }
 
 
@@ -211,9 +213,12 @@ def arquivo(nome: str, llm=None, oponente=None, jogador=None, geral=False) -> st
     nome = os.path.basename(nome)
     extensao = os.path.splitext(nome)[1].lower()
 
+    # Gráficos: primeiro o modelo, depois o tipo, como nas tabelas e nos
+    # relatórios (graficos/<llm>/<tipo>/<oponente>/<postura>/).
+    tipo = None
     if extensao == ".png":
         tipo = tipo_de_grafico(nome)
-        destino = GRAFICOS_POR_TIPO.get(tipo, GRAFICOS / "outros")
+        destino = GRAFICOS
     elif extensao == ".tex":
         destino = TABELAS_LATEX
     elif extensao == ".txt":
@@ -236,11 +241,15 @@ def arquivo(nome: str, llm=None, oponente=None, jogador=None, geral=False) -> st
     eh_intermediario = destino == DADOS_PROCESSADOS
     if not eh_intermediario and geral:
         destino = destino / PASTA_SEM_CONFRONTO
+        if tipo:
+            destino = destino / tipo
     elif not eh_intermediario:
         if llm is not None:
             destino = destino / pasta_do_llm(llm)
         elif oponente is not None or jogador is not None:
             destino = destino / PASTA_SEM_CONFRONTO
+        if tipo:
+            destino = destino / tipo
 
         # Sem oponente, a saída cruza vários confrontos daquela LLM: vai
         # para `_todos_os_oponentes/`. Isso garante que nada fique solto na
@@ -258,6 +267,19 @@ def arquivo(nome: str, llm=None, oponente=None, jogador=None, geral=False) -> st
 
     destino.mkdir(parents=True, exist_ok=True)
     return str(destino / nome)
+
+
+PASTA_GRAFICOS_ANALISES = "_analises"
+PASTA_GRAFICOS_EXPERIMENTOS = "_experimentos"
+
+
+def pasta_de_graficos(grupo, *partes) -> Path:
+    """Pasta dos gráficos das análises complementares e dos experimentos, que
+    também ficam em graficos/: graficos/_analises/<análise>/ e
+    graficos/_experimentos/<experimento>/<rodada>/."""
+    pasta = GRAFICOS.joinpath(grupo, *partes)
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
 
 
 def relativo(caminho) -> str:

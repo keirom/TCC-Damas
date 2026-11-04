@@ -18,10 +18,10 @@ until "$B" pull qwen2.5:7b-instruct; do sleep 30; done
 export QWEN_LOCAL_API_KEYS=ollama PYTHONIOENCODING=utf-8
 cd tcc
 echo "=== $(date '+%d/%m %H:%M') contexto 16k: Qwen 3.6"
-QWEN36_LOCAL_MODEL=tcc-qwen36-local-16k ../venv/bin/python executar_experimento_contexto.py \
+QWEN36_LOCAL_MODEL=tcc-qwen36-local-16k ../venv/bin/python executar_bateria.py contexto \
   --llm qwen36_local --partidas 60 --pasta qwen3_6_35b_a3b_16k
 echo "=== $(date '+%d/%m %H:%M') contexto 16k: Qwen Local"
 "$B" stop tcc-qwen36-local-16k || true
-QWEN_LOCAL_MODEL=tcc-qwen-local-16k ../venv/bin/python executar_experimento_contexto.py \
+QWEN_LOCAL_MODEL=tcc-qwen-local-16k ../venv/bin/python executar_bateria.py contexto \
   --llm qwen_local --base-url http://localhost:11510/v1 --partidas 60 --pasta qwen2_5_7b_16k
 echo "=== $(date '+%d/%m %H:%M') CONTEXTO 16K CONCLUÍDO"

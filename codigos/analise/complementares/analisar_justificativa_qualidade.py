@@ -17,9 +17,10 @@ from codigos.analise import jogadores as jog
 # promoção, ameaça, centro): a de defesa é conferida pelo próprio detector de
 # lances ruins e tornaria a comparação circular. Como alegar uma captura falsa
 # só acontece em lances sem captura, o lance ter capturado entra como controle.
-SAIDA = RAIZ / "experimentos" / "justificativa_qualidade"
+SAIDA = RAIZ / "analises" / "justificativa_qualidade"
 FACTUAIS = ["Captura", "Captura múltipla", "Promoção", "Ameaça / ataque", "Controle do centro"]
 GRUPOS = {"Gemini": "Gemini", "Qwen Local": "Qwen Local", "Qwen 3.6 Local": "Qwen 3.6 Local",
+          "Qwen3 14B Local": "Qwen3 14B Local", "Llama 3.1 8B Local": "Llama 3.1 8B Local",
           jog.GRUPO_HUMANOS: "Qwen Local contra pessoas"}
 REPETICOES = 300
 

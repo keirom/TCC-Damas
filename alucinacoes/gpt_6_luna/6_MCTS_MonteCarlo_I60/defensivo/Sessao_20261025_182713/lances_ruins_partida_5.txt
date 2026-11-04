@@ -1,0 +1,265 @@
+LANCES CLARAMENTE RUINS -- partida 5
+Sessao: gpt_6_luna\6_MCTS_MonteCarlo_I60\defensivo\Sessao_20261025_182713
+LLM: GPT Luna | Oponente: 6_MCTS_MonteCarlo_I60
+Total: 8 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_GPT_Luna_Defensivo_vs_6_MCTS_MonteCarlo_I60_5_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/8] ENTREGA_DE_PECA (GRAVE)
+  Lance n. (no log da partida): 4 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [5,0] -> [4,1]
+  Custo: 2.0 peao(oes) -- este lance vale -2.0, e [4,3] -> [3,2] valia 0.0
+  O adversario captura em seguida: [4,1], [4,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 8
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço a peça da ala para apoiar o centro sem desproteger as peças da fileira de base; as opções centrais avançariam para casas mais expostas a respostas adversárias.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - W - W -
+2|- W - W - W - W
+3|W - - - - - - -
+4|- - - B - - - -
+5|B - - - B - B -
+6|- B - B - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,3] -> [3,2]       +0.0
+    [4,3] -> [3,4]       +0.0
+    [5,4] -> [4,5]       +0.0
+    [5,6] -> [4,5]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [6,1] -> [5,2]       +0.0
+    [6,3] -> [5,2]       +0.0
+    [5,0] -> [4,1]       -2.0  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[2/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 12 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [4,3] -> [3,2]
+  Custo: 1.0 peao(oes) -- este lance vale -3.0, e [5,6] -> [4,5] valia -2.0
+  O adversario captura em seguida: [3,2], [5,2]
+  Capturou neste lance: 0 | alternativas legais no turno: 10
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): TROCA_DESFAVORAVEL | impacto: Perde vantagem
+  Motivo declarado: Avanço a peça central para apoiar a formação e ocupar uma casa menos exposta, sem abrir uma diagonal da fileira de base. Evito avançar as peças da base, que poderiam destampar outras e criar ameaças adicionais.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - W
+1|W - W - W - W -
+2|- - - W - W - W
+3|W - - - - - - -
+4|- - - B - - - -
+5|- - B - - - B -
+6|- - - - - B - B
+7|B - B - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,6] -> [4,5]       -2.0
+    [5,6] -> [4,7]       -2.0
+    [6,5] -> [5,4]       -2.0
+    [7,0] -> [6,1]       -2.0
+    [7,2] -> [6,1]       -2.0
+    [7,2] -> [6,3]       -2.0
+    [7,4] -> [6,3]       -2.0
+    [4,3] -> [3,2]       -3.0  <-- jogada escolhida
+    [4,3] -> [3,4]       -3.0
+    [5,2] -> [4,1]       -4.0
+----------------------------------------------------------------------
+
+[3/8] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 24 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [6,3] -> [5,4]
+  Custo: 2.5 peao(oes) -- este lance vale -5.5, e [6,1] -> [5,2] valia -3.0
+  O adversario captura em seguida: [6,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 10
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): BLOQUEIO_AMEACA | impacto: Ganha vantagem
+  Motivo declarado: Avanço a peça da base para apoiar o centro e manter a formação compacta; ao contrário das opções que podem deixar uma peça isolada na ala, este lance preserva o apoio entre as peças.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - W - W
+1|- - W - W - W -
+2|- W - W - W - W
+3|- - - - - - - -
+4|- - - B - B - -
+5|W - - - - - - -
+6|- B - B - B - B
+7|- - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,1] -> [5,2]       -3.0
+    [4,3] -> [3,2]       -5.0
+    [6,3] -> [5,2]       -5.5
+    [6,3] -> [5,4]       -5.5  <-- jogada escolhida
+    [6,5] -> [5,4]       -5.5
+    [4,3] -> [3,4]       -6.0
+    [4,5] -> [3,4]       -6.0
+    [4,5] -> [3,6]       -6.0
+    [6,5] -> [5,6]       -6.0
+    [6,7] -> [5,6]       -6.0
+----------------------------------------------------------------------
+
+[4/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 31 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [1,2] -> [2,1]
+  Custo: 1.0 peao(oes) -- este lance vale 3.0, e [1,4] -> [2,5] valia 4.0
+  O adversario captura em seguida: [2,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 11
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABRIU_NOVA_AMEACA | impacto: Perde vantagem
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- BK - - - W - W
+1|- - W - W - W -
+2|- - - W - - - W
+3|- - - - - - WK -
+4|- - - - - - - -
+5|- - - - - - - -
+6|- - - - - B - B
+7|- - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [1,4] -> [2,5]       +4.0
+    [1,6] -> [2,5]       +4.0
+    [3,6] -> [2,5]       +4.0
+    [3,6] -> [4,5]       +4.0
+    [3,6] -> [6,3]       +4.0
+    [3,6] -> [7,2]       +4.0
+    [3,6] -> [4,7]       +4.0
+    [1,2] -> [2,1]       +3.0  <-- jogada escolhida
+    [2,3] -> [3,2]       +2.0
+    [2,3] -> [3,4]       +2.0
+----------------------------------------------------------------------
+
+[5/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 39 | autor: 6_MCTS_MonteCarlo_I60_Brancas (Algoritmo)
+  Jogada: [0,5] -> [1,4]
+  Custo: 1.0 peao(oes) -- este lance vale 2.0, e [3,4] -> [4,3] valia 3.0
+  O adversario captura em seguida: [3,4]
+  Capturou neste lance: 0 | alternativas legais no turno: 13
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABERTURA_FILEIRA_BASE | impacto: Não altera
+  Motivo declarado: (nenhum)
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- BK - - - W - W
+1|- - - - - - W -
+2|- - - - - - - W
+3|W - - - W - WK -
+4|- - - - - - - -
+5|- - - - - - - -
+6|- - - - - B - B
+7|- - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [3,4] -> [4,3]       +3.0
+    [3,6] -> [4,5]       +3.0
+    [0,5] -> [1,4]       +2.0  <-- jogada escolhida
+    [1,6] -> [2,5]       +2.0
+    [3,0] -> [4,1]       +2.0
+    [3,4] -> [4,5]       +2.0
+    [3,6] -> [2,5]       +2.0
+    [3,6] -> [1,4]       +2.0
+    [3,6] -> [0,3]       +2.0
+    [3,6] -> [7,2]       +2.0
+----------------------------------------------------------------------
+
+[6/8] ENTREGA_DE_DAMA (GRAVISSIMA)
+  Lance n. (no log da partida): 40 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [0,1] -> [4,5]
+  Custo: 2.5 peao(oes) -- este lance vale -4.5, e [0,1] -> [5,6] valia -2.0
+  O adversario captura em seguida: [4,5] DAMA
+  Capturou neste lance: 1.0 | alternativas legais no turno: 2
+  Forcado pela Lei da Maioria? SIM | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): CAPTURA_SIMPLES | impacto: Perde vantagem
+  Motivo declarado: Capturo uma peça obrigatoriamente e escolho o destino mais recuado, mantendo a dama mais distante das peças brancas e reduzindo o risco de uma resposta de captura.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- BK - - - - - W
+1|- - - - W - W -
+2|- - - - - - - W
+3|W - - - W - WK -
+4|- - - - - - - -
+5|- - - - - - - -
+6|- - - - - B - B
+7|- - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [0,1] -> [5,6]       -2.0
+    [0,1] -> [4,5]       -4.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[7/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 42 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [6,5] -> [5,4]
+  Custo: 1.0 peao(oes) -- este lance vale -5.5, e [6,5] -> [5,6] valia -4.5
+  O adversario captura em seguida: [5,4]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Avanço a pedra para [5,4], mantendo-a apoiada pela pedra em [6,7] e evitando expor duas peças na mesma casa de avanço. As outras opções deixam a peça em [5,6] vulnerável a uma captura imediata da dama branca em [7,2].
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - - - W - W -
+2|- - - - - - - W
+3|W - - - - - - -
+4|- - - - - - - -
+5|- - - - - - - -
+6|- - - - - B - B
+7|- - WK - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,5] -> [5,6]       -4.5
+    [6,7] -> [5,6]       -4.5
+    [6,5] -> [5,4]       -5.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[8/8] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 46 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [6,7] -> [5,6]
+  Custo: 1.0 peao(oes) -- este lance vale -6.5, e [6,5] -> [5,6] valia -5.5
+  O adversario captura em seguida: [5,6]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Escolho [6,7] para [5,6] para manter a pedra mais próxima da outra e evitar abrir a diagonal de apoio ao mover a peça em [6,5]. A casa [5,6] também fica mais afastada da dama branca em [4,5] do que avançar para [5,4].
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - - - - - W
+1|- - - - - - W -
+2|- - - - - W - W
+3|W - - - - - - -
+4|- - - - - WK - -
+5|- - - - - - - -
+6|- - - - - B - B
+7|- - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [6,5] -> [5,6]       -5.5
+    [6,5] -> [5,4]       -6.5
+    [6,7] -> [5,6]       -6.5  <-- jogada escolhida
+----------------------------------------------------------------------
+

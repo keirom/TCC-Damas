@@ -28,7 +28,7 @@ Com a LLM no primeiro nível, cada modelo tem a sua árvore inteira. Antes a
 raiz era a postura, o que espalhava as partidas de um mesmo modelo por três
 pastas e deixava Gemini e Qwen lado a lado dentro de cada uma.
 
-**Partidas de uma pessoa** (`python jogar_humano.py`) entram na MESMA
+**Partidas de uma pessoa** (`python executar_bateria.py pessoas --local`) entram na MESMA
 hierarquia, com o oponente `0_Humano`:
 `bateria_de_testes/humanos/0_Humano/<postura>/Sessao_*/`. Cada jogo da série
 é uma sessão própria (a postura muda de jogo para jogo), e o autor dos lances

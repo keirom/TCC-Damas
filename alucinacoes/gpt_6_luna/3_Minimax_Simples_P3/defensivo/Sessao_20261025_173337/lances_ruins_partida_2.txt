@@ -1,0 +1,132 @@
+LANCES CLARAMENTE RUINS -- partida 2
+Sessao: gpt_6_luna\3_Minimax_Simples_P3\defensivo\Sessao_20261025_173337
+LLM: GPT Luna | Oponente: 3_Minimax_Simples_P3
+Total: 4 lance(s) -- os DOIS lados entram aqui (o algoritmo classico e a regua de comparacao).
+Os numeros de lance sao os MESMOS do arquivo partida_LLM_GPT_Luna_Defensivo_vs_3_Minimax_Simples_P3_2_lances.txt.
+Regua: material em peoes (dama = 2.5), medido contra a MELHOR alternativa do proprio
+turno, tres meios-lances a frente. Ver codigos/analise/lances_ruins.py.
+======================================================================
+
+[1/4] DESPERDICOU_VANTAGEM (MODERADA)
+  Lance n. (no log da partida): 13 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [7,4] -> [6,3]
+  Custo: 1.0 peao(oes) -- este lance vale 0.0, e [5,4] -> [4,5] valia 1.0
+  O adversario captura em seguida: (nada -- o prejuizo foi deixar de ganhar)
+  Capturou neste lance: 0 | alternativas legais no turno: 9
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ABERTURA_FILEIRA_BASE | impacto: Não altera
+  Motivo declarado: Avanço a peça da retaguarda para apoiar o centro e manter a formação compacta, sem abrir a ala. Entre as opções, este desenvolvimento preserva melhor a proteção das peças vizinhas e evita expor uma peça avançada.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - W - W - W -
+2|- - - - - - - -
+3|- - - - W - W -
+4|- - - - - - - -
+5|B - B - B - B -
+6|- - - - - B - B
+7|B - - - B - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,4] -> [4,5]       +1.0
+    [5,6] -> [4,5]       +1.0
+    [5,0] -> [4,1]       +0.0
+    [5,2] -> [4,1]       +0.0
+    [5,4] -> [4,3]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [7,0] -> [6,1]       +0.0
+    [7,4] -> [6,3]       +0.0  <-- jogada escolhida
+    [5,2] -> [4,3]       -1.0
+----------------------------------------------------------------------
+
+[2/4] ENTREGA_DE_PECA (GRAVISSIMA)
+  Lance n. (no log da partida): 19 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [5,2] -> [4,3]
+  Custo: 2.5 peao(oes) -- este lance vale -2.5, e [5,0] -> [4,1] valia 0.0
+  O adversario captura em seguida: [4,3], [6,3]
+  Capturou neste lance: 0 | alternativas legais no turno: 7
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): TROCA_DESFAVORAVEL | impacto: Perde vantagem
+  Motivo declarado: Avanço a peça central para [4,3], mantendo apoio próximo e reforçando o controle do centro sem abrir a fileira de base. É mais cauteloso que deslocar uma peça da ala para uma casa de borda, onde teria menos opções de apoio.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- W - W - W - W
+1|- - - - W - - -
+2|- W - - - - - -
+3|- - - - W - - -
+4|- - - - - W - -
+5|B - B - - - B -
+6|- - - B - B - B
+7|B - - - - - B -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [5,0] -> [4,1]       +0.0
+    [5,2] -> [4,1]       +0.0
+    [5,6] -> [4,7]       +0.0
+    [6,3] -> [5,4]       +0.0
+    [6,5] -> [5,4]       +0.0
+    [7,0] -> [6,1]       +0.0
+    [5,2] -> [4,3]       -2.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[3/4] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 35 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [5,0] -> [4,1]
+  Custo: 1.0 peao(oes) -- este lance vale -6.5, e [4,5] -> [3,6] valia -5.5
+  O adversario captura em seguida: [4,1]
+  Capturou neste lance: 0 | alternativas legais no turno: 4
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Levo a pedra para uma casa central que apoia a peça em [4,7] e mantém opções de recuo e avanço. Evito deslocar a peça da ala para [3,6], onde ela pode ficar vulnerável às pedras adversárias próximas.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - -
+1|- - W - - - W -
+2|- - - - - W - -
+3|- - W - - - - -
+4|- - - - - B - B
+5|B - - - - - - -
+6|- - - - - - - -
+7|WK - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,5] -> [3,6]       -5.5
+    [4,5] -> [3,4]       -6.5
+    [4,7] -> [3,6]       -6.5
+    [5,0] -> [4,1]       -6.5  <-- jogada escolhida
+----------------------------------------------------------------------
+
+[4/4] ENTREGA_DE_PECA (MODERADA)
+  Lance n. (no log da partida): 37 | autor: LLM_GPT_Luna_Defensivo_Pretas (LLM_Defensivo)
+  Jogada: [4,5] -> [3,4]
+  Custo: 1.0 peao(oes) -- este lance vale -7.5, e [4,5] -> [3,6] valia -6.5
+  O adversario captura em seguida: [3,4]
+  Capturou neste lance: 0 | alternativas legais no turno: 3
+  Forcado pela Lei da Maioria? nao | lance de fallback aleatorio? nao
+  Tag tatica (Etapa 1): ENTREGA_DE_PECA | impacto: Perde vantagem
+  Motivo declarado: Movo a pedra para uma casa central, mantendo-a próxima da outra peça e evitando avançar a pedra da ala para uma posição mais exposta; isso também prepara apoio mútuo e reduz opções de ataque.
+
+  --- Tabuleiro ANTES do lance ---
+  0 1 2 3 4 5 6 7
+  -----------------
+0|- - - W - W - -
+1|- - W - - - W -
+2|- - - - - W - -
+3|- - - - - - - -
+4|- - - - - B - B
+5|W - - - - - - -
+6|- - - - - - - -
+7|WK - - - - - - -
+  -----------------
+  --- Alternativas do turno, pelo saldo material que davam ---
+    [4,5] -> [3,6]       -6.5
+    [4,5] -> [3,4]       -7.5  <-- jogada escolhida
+    [4,7] -> [3,6]       -7.5
+----------------------------------------------------------------------
+

@@ -16,23 +16,23 @@ PY=../venv/bin/python
 URL=http://localhost:11510/v1
 
 echo "=== $(date '+%d/%m %H:%M') contexto: Qwen 3.6, janela 8192"
-$PY executar_experimento_contexto.py --llm qwen36_local --partidas $N
+$PY executar_bateria.py contexto --llm qwen36_local --partidas $N
 echo "=== $(date '+%d/%m %H:%M') contexto: Qwen 3.6, janela 16384"
-QWEN36_LOCAL_MODEL=tcc-qwen36-local-16k $PY executar_experimento_contexto.py --llm qwen36_local --partidas $N --pasta qwen3_6_35b_a3b_16k
+QWEN36_LOCAL_MODEL=tcc-qwen36-local-16k $PY executar_bateria.py contexto --llm qwen36_local --partidas $N --pasta qwen3_6_35b_a3b_16k
 "$B" stop tcc-qwen36-local-16k || true
 echo "=== $(date '+%d/%m %H:%M') contexto: Qwen Local, janela 8192 (no servidor)"
-$PY executar_experimento_contexto.py --llm qwen_local --partidas $N --base-url $URL --pasta qwen2_5_7b_8k
+$PY executar_bateria.py contexto --llm qwen_local --partidas $N --base-url $URL --pasta qwen2_5_7b_8k
 echo "=== $(date '+%d/%m %H:%M') contexto: Qwen Local, janela 16384"
-QWEN_LOCAL_MODEL=tcc-qwen-local-16k $PY executar_experimento_contexto.py --llm qwen_local --partidas $N --base-url $URL --pasta qwen2_5_7b_16k
+QWEN_LOCAL_MODEL=tcc-qwen-local-16k $PY executar_bateria.py contexto --llm qwen_local --partidas $N --base-url $URL --pasta qwen2_5_7b_16k
 "$B" stop tcc-qwen-local-16k || true
 echo "=== $(date '+%d/%m %H:%M') variantes: Qwen Local"
-$PY executar_experimento_variantes.py --llm qwen_local --partidas $N --base-url $URL
+$PY executar_bateria.py variantes --llm qwen_local --partidas $N --base-url $URL
 "$B" stop tcc-qwen-local || true
 echo "=== $(date '+%d/%m %H:%M') variantes: Qwen 3.6"
-$PY executar_experimento_variantes.py --llm qwen36_local --partidas $N
+$PY executar_bateria.py variantes --llm qwen36_local --partidas $N
 for tentativa in 1 2 3; do
   echo "=== $(date '+%d/%m %H:%M') raciocínio (tentativa $tentativa)"
-  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" $PY completar_bateria.py \
+  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" $PY executar_bateria.py completar \
     --llm qwen36_local_raciocinio --oponente 1 --meta $N --posturas moderado
 done
 echo "=== $(date '+%d/%m %H:%M') RODADA 100 CONCLUÍDA"

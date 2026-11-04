@@ -1,0 +1,477 @@
+{
+    "id_partida": 1,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_1_Guloso_Material",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "1_Guloso_Material",
+    "algoritmo_oponente": "1_Guloso_Material",
+    "quem_comecou": "1_Guloso_Material",
+    "vencedor": "VITORIA_LLM",
+    "total_jogadas": 50,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0124,
+            "medio_segundos": 0.0005,
+            "max_segundos": 0.001
+        },
+        "pretas": {
+            "total_segundos": 255.0766,
+            "medio_segundos": 10.2031,
+            "max_segundos": 15.0183,
+            "medio_segundos_sem_retry": 10.5596
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 2,
+        "movimento_ilegal": 3,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 24,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            11.75,
+            12.834,
+            1.647,
+            13.174,
+            11.282,
+            13.127,
+            13.75,
+            12.071,
+            13.827,
+            12.55,
+            10.986,
+            12.58,
+            11.413,
+            15.018,
+            12.373,
+            0.972,
+            12.833,
+            0.866,
+            14.132,
+            12.133,
+            13.38,
+            0.934,
+            10.646,
+            10.192,
+            0.605
+        ],
+        "brancas": [
+            0.001,
+            0.0,
+            0.001,
+            0.0,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 2,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Mesma razão que o lance_1, mas neste caso, a peça capturada é no lado direito do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 4,
+            "jogada": "[6,7] -> [4,5]",
+            "motivo": "Mesmo objetivo que o lance 1, mas capturando na lateral esquerda, com menores chances de expansão posterior.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 6,
+            "jogada": "[4,5] -> [2,3] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 8,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, aumentando a probabilidade de futuras capturas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 10,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, aumentando a probabilidade de futuras capturas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 12,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Mesma razão que o lance 1, mas neste caso, capturando na coluna central, aumentando a probabilidade de futuras combinações ofensivas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 14,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "{'type': 'string', 'value': 'Captura a peça branca na diagonal, aumentando a pressão sobre as peças brancas e preservando o controle central.'}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 16,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "A captura na diagonal central (6,5) aumenta a pressão sobre as peças brancas e controla uma posição estratégica.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 18,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, similar ao primeiro motivo, mas em uma posição diferente, mantendo a pressão sobre as peças brancas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 20,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Captura a peça branca na diagonal (6,3), expandindo o controle na coluna central e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 22,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Captura a peça branca na diagonal (5,4), controlando uma posição estratégica no centro do tabuleiro e pressionando as peças adversárias.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 24,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Captura a peça branca na diagonal central (4,5), expandindo o controle na coluna central e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 26,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Captura a peça branca na diagonal (6,5), controlando uma posição estratégica no centro do tabuleiro e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 28,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura a peça branca na diagonal (6,5), controlando uma posição estratégica no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 30,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, tomando uma posição estratégica que dificulta o avanço do adversário e permite um melhor desenvolvimento das peças.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 32,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "Captura 2 peças brancas obrigatoriamente, garantindo a continuidade da pressão sobre o centro do tabuleiro e avançando para a linha de promoção.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 34,
+            "jogada": "[0,5] -> [2,7]",
+            "motivo": "Captura uma peça branca na diagonal (4,5), controlando uma posição estratégica no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 36,
+            "jogada": "[6,5] -> [2,5]",
+            "motivo": "Captura obrigatória de 2 peças brancas, mantendo a pressão sobre o centro do tabuleiro e expandindo a área controlada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 38,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Captura uma peça branca na linha 5, mantendo a pressão sobre o centro do tabuleiro e controlando uma posição estratégica que pode ser promovida futuramente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 40,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Captura 2 peças brancas obrigatoriamente, mantendo a pressão sobre o centro do tabuleiro e expandindo o controle preto na coluna central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 42,
+            "jogada": "[0,5] -> [5,0]",
+            "motivo": "Captura obrigatória de uma peça branca na linha 5, expandindo a presença preta no tabuleiro e mantendo a pressão sobre o centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 44,
+            "jogada": "[5,0] -> [0,1]",
+            "motivo": "Realiza a captura obrigatória de 2 peças brancas na linha 5, expandindo a presença preta no tabuleiro e mantendo a pressão sobre o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 46,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Captura uma peça branca na linha 6, mantendo a presença preta na borda e pressionando o centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 48,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura obrigatória de uma peça branca na linha 6, mantendo a presença preta no tabuleiro e pressionando o centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 50,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Realiza a captura obrigatória de 1 peça branca, mantendo o controle do centro do tabuleiro e expandindo a presença preta.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Mesma razão que o lance_1, mas neste caso, a peça capturada é no lado direito do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,7] -> [4,5]",
+            "motivo": "Mesmo objetivo que o lance 1, mas capturando na lateral esquerda, com menores chances de expansão posterior.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 3,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, aumentando a probabilidade de futuras capturas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,4] -> [3,6]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, aumentando a probabilidade de futuras capturas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Mesma razão que o lance 1, mas neste caso, capturando na coluna central, aumentando a probabilidade de futuras combinações ofensivas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "{'type': 'string', 'value': 'Captura a peça branca na diagonal, aumentando a pressão sobre as peças brancas e preservando o controle central.'}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "A captura na diagonal central (6,5) aumenta a pressão sobre as peças brancas e controla uma posição estratégica.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "você não chamou a ferramenta propor_lances."
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, similar ao primeiro motivo, mas em uma posição diferente, mantendo a pressão sobre as peças brancas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Captura a peça branca na diagonal (6,3), expandindo o controle na coluna central e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Captura a peça branca na diagonal (5,4), controlando uma posição estratégica no centro do tabuleiro e pressionando as peças adversárias.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Captura a peça branca na diagonal central (4,5), expandindo o controle na coluna central e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Captura a peça branca na diagonal (6,5), controlando uma posição estratégica no centro do tabuleiro e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura a peça branca na diagonal (6,5), controlando uma posição estratégica no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "você não chamou a ferramenta propor_lances."
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "Este lance expande o controle da peça preta na coluna central, tomando uma posição estratégica que dificulta o avanço do adversário e permite um melhor desenvolvimento das peças.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[4,1] -> [0,5]",
+            "motivo": "Captura 2 peças brancas obrigatoriamente, garantindo a continuidade da pressão sobre o centro do tabuleiro e avançando para a linha de promoção.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[0,5] -> [2,7]",
+            "motivo": "Captura uma peça branca na diagonal (4,5), controlando uma posição estratégica no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[6,5] -> [2,5]",
+            "motivo": "Captura obrigatória de 2 peças brancas, mantendo a pressão sobre o centro do tabuleiro e expandindo a área controlada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Captura uma peça branca na linha 5, mantendo a pressão sobre o centro do tabuleiro e controlando uma posição estratégica que pode ser promovida futuramente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Captura 2 peças brancas obrigatoriamente, mantendo a pressão sobre o centro do tabuleiro e expandindo o controle preto na coluna central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[0,5] -> [5,0]",
+            "motivo": "Captura obrigatória de uma peça branca na linha 5, expandindo a presença preta no tabuleiro e mantendo a pressão sobre o centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[5,0] -> [0,1]",
+            "motivo": "Realiza a captura obrigatória de 2 peças brancas na linha 5, expandindo a presença preta no tabuleiro e mantendo a pressão sobre o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Captura uma peça branca na linha 6, mantendo a presença preta na borda e pressionando o centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura obrigatória de uma peça branca na linha 6, mantendo a presença preta no tabuleiro e pressionando o centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[5,0] -> [3,2]",
+            "motivo": "Realiza a captura obrigatória de 1 peça branca, mantendo o controle do centro do tabuleiro e expandindo a presença preta.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "GreedyMaterialAgent"
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 974,
+        "entrada": 830051,
+        "entrada_em_cache": 492802,
+        "saida": 50087,
+        "raciocinio": 0
+    }
+}

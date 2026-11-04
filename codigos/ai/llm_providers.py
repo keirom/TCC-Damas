@@ -63,6 +63,50 @@ PROVEDORES_LLM = {
         "api_key_env": "QWEN_LOCAL_API_KEYS",
         "modelo_padrao": "tcc-llama31-8b",
     },
+    "gpt_luna": {
+        # GPT-6 Luna na API da OpenAI. O raciocínio vem ligado por padrão
+        # ("medium") e fica desligado, para responder como os outros braços.
+        "label": "GPT Luna",
+        "base_url": "https://api.openai.com/v1",
+        "api_key_env": "OPENAI_API_KEYS",
+        "modelo_padrao": "gpt-6-luna",
+        "extra_body": {"reasoning_effort": "none"},
+    },
+    "gpt_luna_raciocinio": {
+        # Só para o experimento do raciocínio no GPT (fora da bateria
+        # principal). Com raciocínio, a OpenAI só aceita ferramentas na API
+        # Responses e temperature/top_p são recusados: este braço usa a
+        # amostragem padrão do provedor. Em "low" (o menor esforço aceito) o
+        # modelo não raciocina nas posições do jogo; só a partir de "medium".
+        "label": "GPT Luna Raciocinio",
+        "base_url": "https://api.openai.com/v1",
+        "api_key_env": "OPENAI_API_KEYS",
+        "modelo_padrao": "gpt-6-luna",
+        "api_responses": True,
+        "raciocinio": "medium",
+        "sem_amostragem": True,
+    },
+    "gpt_luna_padrao": {
+        # Controle do experimento do raciocínio no GPT: raciocínio desligado,
+        # como na bateria, mas sem temperature/top_p, como no braço com
+        # raciocínio. Separa o efeito do raciocínio do efeito da amostragem.
+        "label": "GPT Luna Padrao",
+        "base_url": "https://api.openai.com/v1",
+        "api_key_env": "OPENAI_API_KEYS",
+        "modelo_padrao": "gpt-6-luna",
+        "extra_body": {"reasoning_effort": "none"},
+        "sem_amostragem": True,
+    },
+    "qwen3_14b_raciocinio": {
+        # Só para o experimento do raciocínio (fora da bateria principal): o
+        # Qwen3 14B com o "pensar" ligado e janela de 16384 tokens
+        # (Modelfile.qwen3-14b-16k), já que 8192 cortava o raciocínio do Qwen 3.6.
+        "label": "Qwen3 14B Raciocinio",
+        "base_url": "http://localhost:11510/v1",
+        "api_key_env": "QWEN_LOCAL_API_KEYS",
+        "modelo_padrao": "tcc-qwen3-14b-16k",
+        "extra_body": {"reasoning_effort": "medium"},
+    },
 }
 
 

@@ -13,7 +13,7 @@ export QWEN36_LOCAL_RACIOCINIO_MODEL=tcc-qwen36-local-16k
 cd tcc
 for tentativa in 1 2 3; do
   echo "=== $(date '+%d/%m %H:%M') raciocínio 16k (tentativa $tentativa)"
-  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio_16k" ../venv/bin/python completar_bateria.py \
+  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio_16k" ../venv/bin/python executar_bateria.py completar \
     --llm qwen36_local_raciocinio --oponente 1 --meta 100 --posturas moderado
 done
 echo "=== $(date '+%d/%m %H:%M') RACIOCÍNIO 16K CONCLUÍDO"

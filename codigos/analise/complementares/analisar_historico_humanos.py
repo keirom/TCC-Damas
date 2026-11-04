@@ -16,7 +16,7 @@ from codigos.analise import estatistica as est
 # cada domínio: regressão com o domínio como controle e teste de permutação que
 # sorteia o nível entre os participantes do mesmo domínio (a série inteira
 # troca junto, já que os jogos de uma pessoa não são independentes).
-SAIDA = RAIZ / "experimentos" / "historico_humanos"
+SAIDA = RAIZ / "analises" / "historico_humanos"
 NIVEL = {"baixo": 0, "medio": 1, "avancado": 2}
 PERMUTACOES = 5000
 

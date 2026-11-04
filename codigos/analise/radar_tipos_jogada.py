@@ -194,4 +194,4 @@ def gerar(df_lances: pd.DataFrame, saida) -> None:
         if jog.eh_llm(jogador) and radar_confronto(tabela, oponente, postura, jogador, maximos, saida):
             n += 1
     print(f"[OK] {n} figura(s) com os 4 radares dos 13 tipos de jogada em "
-          f"{caminhos.relativo(caminhos.GRAFICOS_POR_TIPO['radar'])}/<llm>/<oponente>/<postura>/")
+          f"{caminhos.relativo(caminhos.GRAFICOS)}/<llm>/radar/<oponente>/<postura>/")

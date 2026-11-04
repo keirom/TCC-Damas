@@ -6,7 +6,7 @@ import pandas as pd
 from scipy import stats
 
 RAIZ = Path(__file__).resolve().parents[3]
-SAIDA = RAIZ / "experimentos" / "poder"
+SAIDA = RAIZ / "analises" / "poder"
 
 # Poder estatístico das comparações de vitória com o jogador aleatório: para
 # cada tamanho de amostra da LLM, a menor diferença em relação à taxa do

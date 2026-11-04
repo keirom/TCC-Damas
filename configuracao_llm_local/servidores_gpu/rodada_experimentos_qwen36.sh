@@ -5,7 +5,7 @@
 #    META partidas (cerca de 34 min cada), gravadas à parte (TCC_DADOS_TESTE)
 #    para não entrar na bateria principal.
 # A primeira rodada de contexto (num_ctx 8192) já foi feita com:
-#   executar_experimento_contexto.py --llm qwen36_local --partidas 60
+#   executar_bateria.py contexto --llm qwen36_local --partidas 60
 # Rodar de novo retoma de onde parou.
 set -uo pipefail
 D="$HOME/TCC-Tobias"
@@ -17,7 +17,7 @@ export QWEN_LOCAL_API_KEYS=ollama PYTHONIOENCODING=utf-8
 cd tcc
 for tentativa in 1 2 3; do
   echo "=== $(date '+%d/%m %H:%M') raciocínio (tentativa $tentativa)"
-  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" ../venv/bin/python completar_bateria.py \
+  TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" ../venv/bin/python executar_bateria.py completar \
     --llm qwen36_local_raciocinio --oponente 1 --meta "$META" --posturas moderado
 done
 echo "=== $(date '+%d/%m %H:%M') EXPERIMENTOS CONCLUÍDOS"

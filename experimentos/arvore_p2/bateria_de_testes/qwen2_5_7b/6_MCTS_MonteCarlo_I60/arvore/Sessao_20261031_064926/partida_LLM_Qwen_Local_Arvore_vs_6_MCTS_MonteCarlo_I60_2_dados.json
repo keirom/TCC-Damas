@@ -1,0 +1,478 @@
+{
+    "id_partida": 2,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 50,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 7.8739,
+            "medio_segundos": 0.315,
+            "max_segundos": 0.6023
+        },
+        "pretas": {
+            "total_segundos": 68.8709,
+            "medio_segundos": 2.7548,
+            "max_segundos": 4.1493,
+            "medio_segundos_sem_retry": 2.8575
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 6,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 2,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 23,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            3.77,
+            4.149,
+            3.742,
+            3.182,
+            1.594,
+            1.554,
+            3.865,
+            0.473,
+            0.461,
+            3.773,
+            3.785,
+            3.481,
+            2.575,
+            0.583,
+            3.795,
+            3.734,
+            3.866,
+            2.775,
+            0.812,
+            3.18,
+            3.13,
+            3.25,
+            3.59,
+            3.104,
+            0.648
+        ],
+        "brancas": [
+            0.602,
+            0.537,
+            0.572,
+            0.534,
+            0.502,
+            0.518,
+            0.498,
+            0.441,
+            0.406,
+            0.38,
+            0.362,
+            0.348,
+            0.303,
+            0.304,
+            0.267,
+            0.258,
+            0.205,
+            0.192,
+            0.195,
+            0.158,
+            0.188,
+            0.054,
+            0.047,
+            0.003,
+            0.002
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance também captura duas peças brancas e é uma alternativa segura para o primeiro, mantendo a peça preta protegida.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "{'type': 'string', 'value': 'Este lance captura duas peças brancas, mantendo um controle sobre a coluna 6 e facilitando possíveis movimentos futuros.'}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Este lance captura duas peças brancas e mantém a pressão sobre a coluna 6.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 3.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[5,4] -> [3,2] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 11,
+            "jogada": "[5,0] -> [3,2] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 13,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 6.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Captura obrigatória, mantendo controle sobre a coluna 2.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[1,0] -> [3,2]",
+            "motivo": "Captura obrigatória, mantendo controle sobre a coluna 2.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Captura uma peça branca e mantém o controle sobre a linha 6.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 5.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Captura duas peças brancas e mantém o controle sobre a coluna 5.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Captura duas peças brancas e mantém o controle sobre a coluna 5.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[6,3] -> [4,1]",
+            "motivo": "Captura obrigatória que mantém o controle sobre a linha 6 e reduz o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura uma peça branca e desloca uma peça para uma posição mais estratégica.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e fortifica a linha 5.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 37,
+            "jogada": "[7,4] -> [5,6]",
+            "motivo": "Captura obrigatória que fortifica a linha 6 e mantém o controle sobre o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 39,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Captura duas peças brancas e fortifica a linha 5, mantendo o controle do centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 41,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 43,
+            "jogada": "[4,1] -> [3,0]",
+            "motivo": "Captura a peça branca na borda, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 45,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a peça branca na borda, fortalecendo a posição na linha 6 e diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 47,
+            "jogada": "[3,0] -> [2,1]",
+            "motivo": "Captura uma peça branca na linha 5, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 49,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Captura a peça branca na linha 5, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance também captura duas peças brancas e é uma alternativa segura para o primeiro, mantendo a peça preta protegida.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "{'type': 'string', 'value': 'Este lance captura duas peças brancas, mantendo um controle sobre a coluna 6 e facilitando possíveis movimentos futuros.'}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Este lance captura duas peças brancas e mantém a pressão sobre a coluna 6.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[4,3] -> [3,2]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 3.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 6.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Captura obrigatória, mantendo controle sobre a coluna 2.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[1,0] -> [3,2]",
+            "motivo": "Captura obrigatória, mantendo controle sobre a coluna 2.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Captura uma peça branca e mantém o controle sobre a linha 6.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e mantém a pressão sobre a coluna 5.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Captura duas peças brancas e mantém o controle sobre a coluna 5.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Captura duas peças brancas e mantém o controle sobre a coluna 5.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,3] -> [4,1]",
+            "motivo": "Captura obrigatória que mantém o controle sobre a linha 6 e reduz o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura uma peça branca e desloca uma peça para uma posição mais estratégica.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e fortifica a linha 5.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[7,4] -> [5,6]",
+            "motivo": "Captura obrigatória que fortifica a linha 6 e mantém o controle sobre o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Captura duas peças brancas e fortifica a linha 5, mantendo o controle do centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Captura três peças brancas e fortifica a linha 6, diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[4,1] -> [3,0]",
+            "motivo": "Captura a peça branca na borda, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a peça branca na borda, fortalecendo a posição na linha 6 e diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[3,0] -> [2,1]",
+            "motivo": "Captura uma peça branca na linha 5, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Captura a peça branca na linha 5, fortalecendo a posição na linha 4 e diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "MCTSAgent",
+            "iteracoes": 60
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 208,
+        "entrada": 206595,
+        "entrada_em_cache": 126812,
+        "saida": 11778,
+        "raciocinio": 0
+    }
+}

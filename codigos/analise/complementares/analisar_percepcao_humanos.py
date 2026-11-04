@@ -12,9 +12,9 @@ from codigos.analise import jogadores as jog
 
 # A avaliação de cada pessoa acompanha o que ela viu nos SEUS jogos? Cruza,
 # participante a participante, as notas do questionário final com medidas
-# objetivas da LLM naqueles jogos. Precisa de experimentos/punicao_erros/erros.csv
+# objetivas da LLM naqueles jogos. Precisa de analises/punicao_erros/erros.csv
 # (analisar_punicao_erros.py) para o aproveitamento dos erros da pessoa.
-SAIDA = RAIZ / "experimentos" / "percepcao_humanos"
+SAIDA = RAIZ / "analises" / "percepcao_humanos"
 ENTREGAS = {"ENTREGA_DE_PECA", "ENTREGA_DE_DAMA", "TROCA_RUIM"}
 # (nota do questionário, medida objetiva, sentido esperado da correlação)
 PARES = [
@@ -48,7 +48,7 @@ def main():
     medidas["entregas_100"] = 100 * medidas["entregas"] / medidas["lances_llm"]
     medidas["pct_vitorias_llm"] = 100 * jogos.assign(v=jogos["resultado"] == "LLM").groupby("id_participante")["v"].mean()
 
-    erros = pd.read_csv(RAIZ / "experimentos" / "punicao_erros" / "erros.csv")
+    erros = pd.read_csv(RAIZ / "analises" / "punicao_erros" / "erros.csv")
     erros = erros[(erros["llm"] == jog.GRUPO_HUMANOS) & ~erros["erro_da_llm"]].copy()
     erros["id_participante"] = erros["sessao"].map(analise_humanos.chave_sessao).map(pessoa)
     ap = erros.groupby("id_participante")["aproveitado"].agg(["mean", "size"])

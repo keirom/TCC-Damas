@@ -1,0 +1,421 @@
+{
+    "id_partida": 1,
+    "confronto": "LLM_GPT_Luna_Raciocinio_Moderado_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_GPT_Luna_Raciocinio_Moderado",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "6_MCTS_MonteCarlo_I60",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 47,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 8.794,
+            "medio_segundos": 0.3664,
+            "max_segundos": 0.7799
+        },
+        "pretas": {
+            "total_segundos": 190.721,
+            "medio_segundos": 8.2922,
+            "max_segundos": 21.6717,
+            "medio_segundos_sem_retry": 8.2922
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 23,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            5.385,
+            7.0,
+            5.258,
+            1.706,
+            5.32,
+            7.353,
+            6.79,
+            6.624,
+            12.753,
+            2.912,
+            10.92,
+            9.482,
+            8.443,
+            11.839,
+            8.922,
+            6.19,
+            15.397,
+            21.672,
+            10.39,
+            11.288,
+            6.123,
+            4.259,
+            4.697
+        ],
+        "brancas": [
+            0.78,
+            0.758,
+            0.7,
+            0.656,
+            0.575,
+            0.578,
+            0.534,
+            0.509,
+            0.467,
+            0.455,
+            0.368,
+            0.34,
+            0.35,
+            0.34,
+            0.314,
+            0.304,
+            0.215,
+            0.115,
+            0.157,
+            0.115,
+            0.089,
+            0.068,
+            0.004,
+            0.003
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 2,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avanço para uma casa central, mantendo apoio das peças vizinhas e dificultando uma captura imediata. É preferível a avançar uma peça de ala porque desenvolve o centro sem deixar o destino exposto.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 4,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça ao centro e reforça a peça já adiantada, mantendo apoio mútuo sem deixá-la exposta a uma captura imediata.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 6,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Desenvolve uma peça da retaguarda para o centro, onde fica distante de capturas imediatas e pode apoiar os avanços centrais. Prefiro esse avanço seguro a expor uma peça já adiantada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 8,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura a pedra adversária e mantém a iniciativa no centro; como a captura é obrigatória e é a única opção legal, não há alternativa mais segura nesta rodada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 10,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avança para uma casa central e amplia o controle do meio sem oferecer captura imediata às peças brancas já posicionadas; entre as opções, mantém a iniciativa sem expor uma peça isolada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 12,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para o centro e mantém a peça protegida pela pedra em 6,5, que bloqueia uma possível captura pela diagonal. É mais seguro do que avançar para casas onde as brancas poderiam capturar imediatamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 14,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Desenvolve uma peça da retaguarda para uma casa central e reforça o controle do meio; ao contrário dos avanços mais expostos, não deixa a peça imediatamente vulnerável a uma captura pelas pedras brancas próximas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 16,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Avança pelo flanco até a borda, onde a peça não pode ser capturada imediatamente por uma pedra branca; as demais opções centrais deixam destinos vulneráveis a saltos. Mantém uma peça desenvolvida sem iniciar uma troca desfavorável.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 18,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança uma peça para uma casa mais central e mantém a dama adversária bloqueada pela própria pedra na borda, evitando oferecer uma captura imediata. É mais seguro que os avanços centrais que podem ser atacados pelas pedras brancas ou pela dama.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 20,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "A captura é obrigatória e remove uma peça branca, levando a pedra para uma casa mais central. Embora o destino possa ficar exposto à resposta adversária, não há outra jogada legal nesta rodada.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 22,
+            "jogada": "[2,5] -> [1,6]",
+            "motivo": "Retira a peça da diagonal de captura da dama branca, evitando entregar-lhe uma captura com avanço perigoso; é a melhor forma de reduzir a ameaça imediata, embora a casa de destino ainda exija cautela.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 24,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avanço para uma casa central, sem oferecer captura imediata às peças brancas, e ajuda a desenvolver o meio. Evita as casas mais expostas à pedra branca próxima e à dama adversária.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 26,
+            "jogada": "[7,6] -> [6,7]",
+            "motivo": "Desloca a peça para uma casa de borda fora das diagonais imediatas de captura da dama branca. As outras opções avançam para casas que permitem capturas diretas pelas pedras brancas ou pela dama.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 28,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avanço para o centro que ocupa a casa de aterrissagem da dama branca e protege a peça em [4,5] contra captura. É mais seguro que os avanços laterais, que podem ser capturados imediatamente por pedras brancas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 30,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança a peça da ala para uma casa mais central sem abrir uma captura imediata; manter a peça em [5,4] também bloqueia a rota de captura da dama branca sobre [4,5].",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 32,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avanço para o centro mantendo a peça em [5,4] como bloqueio atrás, o que impede a captura imediata pela peça branca em [3,2]. É mais seguro que ocupar [4,3] com a peça que sairia de [5,4], deixando livre a casa de aterrissagem.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 34,
+            "jogada": "[4,5] -> [3,4]",
+            "motivo": "Avança para o centro e mantém apoio da peça em [5,4], que pode recapturar se uma peça branca tomar essa casa. Entre os avanços centrais, essa opção oferece a melhor possibilidade de responder à captura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 36,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Avança uma peça para o centro sem deixá-la imediatamente vulnerável, preservando o restante da estrutura; as outras opções deixam a peça em destino exposta a captura. Não inicia uma troca adicional desfavorável.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 38,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avanço para o centro, mantendo a peça em [5,2] como bloqueio da casa de aterrissagem que poderia expor esta peça a uma captura. É mais ativo que o avanço pela borda e evita deixar a peça vulnerável como ocorreria ao mover a outra peça para a mesma casa.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 40,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avanço pela ala sem abrir captura imediata: manter as peças centrais em [4,1] e [5,2] bloqueia a rota de captura da dama branca. É mais seguro do que avançar uma delas e expô-la a uma captura simples.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 42,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Avanço pela ala sem abrir a captura da peça em [4,1]: manter [5,2] ocupado bloqueia a casa de aterrissagem, enquanto a alternativa a deixaria exposta.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 44,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avanço a peça para o centro, mantendo pressão sobre as casas centrais sem iniciar uma troca desfavorável. Como é o único lance legal, evita a passividade e preserva as demais peças.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 46,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança a única pedra em direção à promoção e mantém alguma atividade no tabuleiro; é o único lance legal disponível nesta rodada.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avanço para uma casa central, mantendo apoio das peças vizinhas e dificultando uma captura imediata. É preferível a avançar uma peça de ala porque desenvolve o centro sem deixar o destino exposto.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança uma peça ao centro e reforça a peça já adiantada, mantendo apoio mútuo sem deixá-la exposta a uma captura imediata.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Desenvolve uma peça da retaguarda para o centro, onde fica distante de capturas imediatas e pode apoiar os avanços centrais. Prefiro esse avanço seguro a expor uma peça já adiantada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura a pedra adversária e mantém a iniciativa no centro; como a captura é obrigatória e é a única opção legal, não há alternativa mais segura nesta rodada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avança para uma casa central e amplia o controle do meio sem oferecer captura imediata às peças brancas já posicionadas; entre as opções, mantém a iniciativa sem expor uma peça isolada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para o centro e mantém a peça protegida pela pedra em 6,5, que bloqueia uma possível captura pela diagonal. É mais seguro do que avançar para casas onde as brancas poderiam capturar imediatamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Desenvolve uma peça da retaguarda para uma casa central e reforça o controle do meio; ao contrário dos avanços mais expostos, não deixa a peça imediatamente vulnerável a uma captura pelas pedras brancas próximas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Avança pelo flanco até a borda, onde a peça não pode ser capturada imediatamente por uma pedra branca; as demais opções centrais deixam destinos vulneráveis a saltos. Mantém uma peça desenvolvida sem iniciar uma troca desfavorável.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança uma peça para uma casa mais central e mantém a dama adversária bloqueada pela própria pedra na borda, evitando oferecer uma captura imediata. É mais seguro que os avanços centrais que podem ser atacados pelas pedras brancas ou pela dama.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "A captura é obrigatória e remove uma peça branca, levando a pedra para uma casa mais central. Embora o destino possa ficar exposto à resposta adversária, não há outra jogada legal nesta rodada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[2,5] -> [1,6]",
+            "motivo": "Retira a peça da diagonal de captura da dama branca, evitando entregar-lhe uma captura com avanço perigoso; é a melhor forma de reduzir a ameaça imediata, embora a casa de destino ainda exija cautela.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Avanço para uma casa central, sem oferecer captura imediata às peças brancas, e ajuda a desenvolver o meio. Evita as casas mais expostas à pedra branca próxima e à dama adversária.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[7,6] -> [6,7]",
+            "motivo": "Desloca a peça para uma casa de borda fora das diagonais imediatas de captura da dama branca. As outras opções avançam para casas que permitem capturas diretas pelas pedras brancas ou pela dama.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avanço para o centro que ocupa a casa de aterrissagem da dama branca e protege a peça em [4,5] contra captura. É mais seguro que os avanços laterais, que podem ser capturados imediatamente por pedras brancas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança a peça da ala para uma casa mais central sem abrir uma captura imediata; manter a peça em [5,4] também bloqueia a rota de captura da dama branca sobre [4,5].",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avanço para o centro mantendo a peça em [5,4] como bloqueio atrás, o que impede a captura imediata pela peça branca em [3,2]. É mais seguro que ocupar [4,3] com a peça que sairia de [5,4], deixando livre a casa de aterrissagem.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[4,5] -> [3,4]",
+            "motivo": "Avança para o centro e mantém apoio da peça em [5,4], que pode recapturar se uma peça branca tomar essa casa. Entre os avanços centrais, essa opção oferece a melhor possibilidade de responder à captura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Avança uma peça para o centro sem deixá-la imediatamente vulnerável, preservando o restante da estrutura; as outras opções deixam a peça em destino exposta a captura. Não inicia uma troca adicional desfavorável.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avanço para o centro, mantendo a peça em [5,2] como bloqueio da casa de aterrissagem que poderia expor esta peça a uma captura. É mais ativo que o avanço pela borda e evita deixar a peça vulnerável como ocorreria ao mover a outra peça para a mesma casa.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avanço pela ala sem abrir captura imediata: manter as peças centrais em [4,1] e [5,2] bloqueia a rota de captura da dama branca. É mais seguro do que avançar uma delas e expô-la a uma captura simples.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Avanço pela ala sem abrir a captura da peça em [4,1]: manter [5,2] ocupado bloqueia a casa de aterrissagem, enquanto a alternativa a deixaria exposta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avanço a peça para o centro, mantendo pressão sobre as casas centrais sem iniciar uma troca desfavorável. Como é o único lance legal, evita a passividade e preserva as demais peças.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança a única pedra em direção à promoção e mantém alguma atividade no tabuleiro; é o único lance legal disponível nesta rodada.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": false,
+        "sem_amostragem_declarada": true,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "MCTSAgent",
+            "iteracoes": 60
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 23,
+        "entrada": 47414,
+        "entrada_em_cache": 0,
+        "saida": 25983,
+        "raciocinio": 23833
+    }
+}

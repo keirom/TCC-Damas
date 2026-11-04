@@ -53,6 +53,7 @@ def descrever(agente_llm, agente_oponente, limite_lances):
             temperatura=agente_llm.TEMPERATURA,
             top_p=agente_llm.TOP_P,
             amostragem_enviada=agente_llm._enviar_amostragem,
+            sem_amostragem_declarada=bool(agente_llm.provider_cfg.get("sem_amostragem")),
             manter_tentativas_rejeitadas_no_historico=agente_llm.MANTER_TENTATIVAS_REJEITADAS_NO_HISTORICO,
         )
     for classe, esperado in PADRAO_OPONENTE.items():
@@ -70,7 +71,9 @@ def divergencias(protocolo):
         for chave, esperado in PADRAO_LLM.items():
             if protocolo.get(chave) != esperado:
                 erros.append(f"{chave} = {protocolo.get(chave)!r} (padrão: {esperado!r})")
-        if protocolo.get("amostragem_enviada") is False:
+        # Braço de experimento que declara não enviar a amostragem (o GPT com
+        # raciocínio) fica registrado no protocolo, mas não é barrado.
+        if protocolo.get("amostragem_enviada") is False and not protocolo.get("sem_amostragem_declarada"):
             erros.append("o provedor recusou temperature/top_p")
     if protocolo.get("limite_lances") != LIMITE_LANCES:
         erros.append(f"limite_lances = {protocolo.get('limite_lances')} (padrão: {LIMITE_LANCES})")

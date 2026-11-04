@@ -17,13 +17,13 @@ printf 'FROM qwen2.5:7b-instruct\n\nPARAMETER num_ctx 8192\nPARAMETER temperatur
 "$B" create tcc-qwen-local -f Modelfile.qwen-local
 cd tcc
 echo "=== $(date '+%d/%m %H:%M') variantes: Qwen Local"
-../venv/bin/python executar_experimento_variantes.py --llm qwen_local --partidas 60 --base-url http://localhost:11510/v1
+../venv/bin/python executar_bateria.py variantes --llm qwen_local --partidas 60 --base-url http://localhost:11510/v1
 "$B" stop tcc-qwen-local || true
 echo "=== $(date '+%d/%m %H:%M') variantes: Qwen 3.6"
-../venv/bin/python executar_experimento_variantes.py --llm qwen36_local --partidas 40
+../venv/bin/python executar_bateria.py variantes --llm qwen36_local --partidas 40
 SEGUNDOS=$(( $(date -d "$LIMITE" +%s) - $(date +%s) ))
 [ "$SEGUNDOS" -lt 0 ] && SEGUNDOS=$(( SEGUNDOS + 86400 ))
 echo "=== $(date '+%d/%m %H:%M') raciocínio até $LIMITE (${SEGUNDOS}s)"
-TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" timeout "$SEGUNDOS" ../venv/bin/python completar_bateria.py \
+TCC_DADOS_TESTE="$D/tcc/experimentos/raciocinio" timeout "$SEGUNDOS" ../venv/bin/python executar_bateria.py completar \
   --llm qwen36_local_raciocinio --oponente 1 --meta 30 --posturas moderado
 echo "=== $(date '+%d/%m %H:%M') RODADA DA NOITE CONCLUÍDA"

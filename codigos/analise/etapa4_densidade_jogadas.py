@@ -209,22 +209,24 @@ for jogador_llm in jog.variantes_llm_presentes(df):
 
 
 # 5. Todas as densidades dos Algoritmos sobrepostas em um único gráfico ------
-fig, ax = plt.subplots(figsize=(14, 7))
-paleta = sns.color_palette('tab10', n_colors=len(oponentes_ordenados))
+# (nos jogos contra pessoas não há algoritmo: o gráfico sairia vazio)
+if (df['jogador'] == jog.ALGORITMO).any():
+    fig, ax = plt.subplots(figsize=(14, 7))
+    paleta = sns.color_palette('tab10', n_colors=len(oponentes_ordenados))
 
-for oponente, cor in zip(oponentes_ordenados, paleta):
-    sub = df[(df['jogador'] == jog.ALGORITMO) & (df['oponente'] == oponente)]
-    if sub.empty:
-        continue
-    plotar_kde(ax, indices_de(sub), cor=cor, rotulo=nome_limpo_oponente(oponente), alpha=0.12)
+    for oponente, cor in zip(oponentes_ordenados, paleta):
+        sub = df[(df['jogador'] == jog.ALGORITMO) & (df['oponente'] == oponente)]
+        if sub.empty:
+            continue
+        plotar_kde(ax, indices_de(sub), cor=cor, rotulo=nome_limpo_oponente(oponente), alpha=0.12)
 
-formatar_eixo_categorias(ax, 'Comparação geral: distribuição dos tipos de jogada de cada Algoritmo')
-ax.legend(title='Algoritmo', fontsize=9, bbox_to_anchor=(1.02, 1), loc='upper left')
-fig.tight_layout()
-caminho_geral = saida('densidade_comparativa_geral.png')
-desc.salvar(fig, caminho_geral, dpi=300)
-plt.close(fig)
-print(f'[OK] Gráfico salvo em: {caminho_geral}')
+    formatar_eixo_categorias(ax, 'Comparação geral: distribuição dos tipos de jogada de cada Algoritmo')
+    ax.legend(title='Algoritmo', fontsize=9, bbox_to_anchor=(1.02, 1), loc='upper left')
+    fig.tight_layout()
+    caminho_geral = saida('densidade_comparativa_geral.png')
+    desc.salvar(fig, caminho_geral, dpi=300)
+    plt.close(fig)
+    print(f'[OK] Gráfico salvo em: {caminho_geral}')
 
 
 # 6. Extração automática de insights -----------------------------------------
@@ -374,4 +376,4 @@ for jogador_alvo in jog.jogadores_presentes(df):
         gerados += 1
 
 print(f'[OK] {gerados} gráfico(s) por confronto em '
-      f'{caminhos.relativo(caminhos.GRAFICOS)}/densidade/<oponente>/<postura>/')
+      f'{caminhos.relativo(caminhos.GRAFICOS)}/<llm>/densidade/<oponente>/<postura>/')

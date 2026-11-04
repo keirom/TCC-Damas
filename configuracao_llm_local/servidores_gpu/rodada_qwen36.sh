@@ -14,7 +14,7 @@ cd tcc
 for alvo in $(seq 10 10 "$META"); do
   for op in 1 2 3 4 5 6; do
     echo "=== $(date '+%d/%m %H:%M') meta $alvo | oponente $op"
-    ../venv/bin/python completar_bateria.py --llm qwen36_local --oponente "$op" --meta "$alvo"
+    ../venv/bin/python executar_bateria.py completar --llm qwen36_local --oponente "$op" --meta "$alvo"
   done
 done
 echo "=== $(date '+%d/%m %H:%M') RODADA COMPLETA ($META por postura)"

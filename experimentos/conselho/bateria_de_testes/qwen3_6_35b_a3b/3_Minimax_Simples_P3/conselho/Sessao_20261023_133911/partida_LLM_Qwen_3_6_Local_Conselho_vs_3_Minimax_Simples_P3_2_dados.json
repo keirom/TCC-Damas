@@ -1,0 +1,559 @@
+{
+    "id_partida": 2,
+    "confronto": "LLM_Qwen_3_6_Local_Conselho_vs_3_Minimax_Simples_P3",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Conselho",
+    "jogador_brancas": "3_Minimax_Simples_P3",
+    "algoritmo_oponente": "3_Minimax_Simples_P3",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_3_Minimax_Simples_P3",
+    "total_jogadas": 32,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.3669,
+            "medio_segundos": 0.0229,
+            "max_segundos": 0.0657
+        },
+        "pretas": {
+            "total_segundos": 372.6704,
+            "medio_segundos": 23.2919,
+            "max_segundos": 57.5294,
+            "medio_segundos_sem_retry": 23.8994
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 4,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 16,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            15.905,
+            19.769,
+            11.728,
+            46.579,
+            15.317,
+            25.017,
+            15.098,
+            16.498,
+            57.529,
+            15.476,
+            19.13,
+            13.062,
+            50.511,
+            34.623,
+            8.778,
+            7.65
+        ],
+        "brancas": [
+            0.037,
+            0.007,
+            0.002,
+            0.028,
+            0.042,
+            0.037,
+            0.005,
+            0.066,
+            0.003,
+            0.05,
+            0.056,
+            0.029,
+            0.004,
+            0.001,
+            0.001,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance desenvolve a peça para o centro (casa 4,1), fortalecendo a estrutura inicial sem criar fraquezas imediatas ou entrar em trocas desvantajosas. É uma jogada sólida que busca controle posicional equilibrado.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça para o centro (casa 4,3), pressionando as linhas inimigas e preparando um desenvolvimento mais agressivo sem expor a peça a capturas imediatas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este lance desenvolve a peça para o centro (casa 4,1), fortalecendo a estrutura inicial sem criar fraquezas imediatas nas casas adjacentes. É uma opção segura que prepara futuras ações ofensivas no tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Realiza a captura obrigatória, avançando agressivamente para a casa 4,5 que oferece melhor sustentação defensiva pelas peças vizinhas em (5,4) e (7,4). Evita expor prematuramente a peça capturadora na coluna 3, onde seria mais vulnerável contra o dispositivo inimigo.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "\"Fortalece a defesa central conectando-se às peças amigas em [7,2] e [6,1], evitando expor uma peça isolada na frente como faria ao mover as pedras de quarta linha.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Este lance desvia a peça para uma casa lateral segura (5,4), evitando expor a peça no centro ou nas bordas vulneráveis e mantendo a estrutura defensiva sólida sem criar alvos imediatos. Diferente de [6,1]->[5,0] que entrega material, esta opção preserva o equilíbrio posicional.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[4,5] -> [3,6]",
+            "motivo": "\"Avança para a segunda linha inimiga (3,6), ameaçando as peças W em [2,3] e [1,4] com pressão direta. Esta jogada ativa força o adversário a reagir imediatamente à invasão no seu território.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O lance mantém a peça na fileira defensiva traseira, conectando-a às peças amigas em [6,7] e [7,4] para fortalecer a estrutura sem expor a peça em zonas de ataque adversário. É uma jogada segura que preserva o material e evita avanços prematuros.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Leva a peça da borda para uma posição centralizada na coluna 2, conectando-se melhor à estrutura de apoio das peças em [7,0] e [7,2], enquanto evita expor a peça nas zonas de conflito ativo do centro-direito ou isolar na borda esquerda.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[7,0] -> [5,2]",
+            "motivo": "A captura em [7,0]→[5,2] mantém a peça mais ativa no centro, pressionando a coluna 2 e mantendo contato com as peças amigas à direita. A alternativa [7,2]→[5,0] empurra a peça para a borda do tabuleiro, reduzindo sua mobilidade e influência estratégica.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "O movimento para [5,4] centraliza a peça de forma segura, conectando-a às forças amigas no centro (como a pedra em [6,3]) e evitando expor a peça nas bordas ou em casas vulneráveis a contra-ataques do adversário. Esta posição equilibrada mantém opções futuras sem criar fraquezas imediatas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "\"Avança agressivamente para o setor menos vigiado da borda direita, evitando as linhas centrais saturadas de peças brancas e criando novas ameaças laterais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "O lance recua lateralmente a peça em [5,2] para [4,1], afastando-a do eixo central de pressão das peças brancas (como W[3,4]) e evitando expô-la a capturas diagonais imediatas ou sequências de troca desvantajosas no centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "O movimento avança a peça para o centro (coluna 3), aumentando sua atividade e ameaças potenciais contra as peças brancas no setor esquerdo, ao contrário dos lances que levam à borda. Esta posição central oferece mais mobilidade para futuras manobras ofensivas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[6,7] -> [2,7]",
+            "motivo": "Captura obrigatória de duas peças inimigas, reduzindo o material adversário e ativando minha única peça no setor superior do tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "Avança agressivamente para penetrar no campo adversário, pressionando as peças brancas em [2,5] e [1,6], forçando o inimigo a reagir. É a única jogada legal possível, buscando manter a iniciativa apesar do déficit material.\"}",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Este avanço centraliza uma peça estratégica, controlando casas vitais no meio do tabuleiro e preparando para futuras capturas ou criação de dama, enquanto mantém a estrutura defensiva da linha frontal. Ao ocupar o centro, exercemos pressão imediata sobre o adversário desde o início.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 1,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance desenvolve a peça para o centro (casa 4,1), fortalecendo a estrutura inicial sem criar fraquezas imediatas ou entrar em trocas desvantajosas. É uma jogada sólida que busca controle posicional equilibrado.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 1,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avanço defensivo que fortalece a fileira sem expor a peça, priorizando segurança sobre iniciativa prematura e evitando criar alvos fáceis para o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça para o centro (casa 4,3), pressionando as linhas inimigas e preparando um desenvolvimento mais agressivo sem expor a peça a capturas imediatas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança para o centro (casa 4,3), fortalecendo o controle da coluna central e apoiando as peças adjacentes sem criar fraquezas imediatas ou deixar a peça vulnerável a capturas diretas. Este movimento equilibra desenvolvimento e segurança, alinhado à postura moderada de controlar o tabuleiro gradualmente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Este lance move uma peça da segunda fileira de ataque para uma posição segura na lateral esquerda (casa 5,0), longe das peças avançadas adversárias que ameaçam o centro e a direita. Evita expor a peça a capturas imediatas ou trocas desvantajosas, alinhando-se à postura defensiva de preservar material.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Avança agressivamente para (4,5), pressionando o flanco direito e criando ameaças futuras de captura ou penetração, priorizando a iniciativa sobre movimentos defensivos passivos. Este lance ativa a peça mantendo pressão sem expor materiais desnecessariamente agora.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Este lance desenvolve a peça para o centro (casa 4,1), fortalecendo a estrutura inicial sem criar fraquezas imediatas nas casas adjacentes. É uma opção segura que prepara futuras ações ofensivas no tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[4,3] -> [3,4]",
+            "motivo": "\"Avança para o lado aberto de forma segura, mantendo a coesão da linha central e evitando expor a peça em diagonais vulneráveis.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Realiza a captura obrigatória, avançando agressivamente para a casa 4,5 que oferece melhor sustentação defensiva pelas peças vizinhas em (5,4) e (7,4). Evita expor prematuramente a peça capturadora na coluna 3, onde seria mais vulnerável contra o dispositivo inimigo.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Executa captura obrigatória levando a peça ao centro (casa 4,5), posicionando-a para suporte mútuo com as peças aliadas e evitando o isolamento das bordas do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Este lance captura a peça branca em [5,4], removendo uma ameaça direta. Optei por este movimento sobre o outro para manter a estrutura defensiva do flanco direito (peça em [6,5] intacta) e evitar deixar minha peça exposta na diagonal da peça branca centralizada em [2,3].",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança agressivamente uma pedra central para a 5ª fileira (casa 5,4), ameaçando avançar ainda mais ou forçar trocas futuras que possam criar passantes. Este lance ativa a estrutura sem capturar imediatamente, mas pressiona o adversário a reagir e evita movimentos passivos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Avança a peça do flanco esquerdo para [5,0], ocupando uma casa lateral segura que fortalece a defesa sem expor a peça ou comprometer o centro. Diferente de mover [4,5] para um canto vulnerável, este lance preserva a integridade da estrutura das peças menores.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "\"Fortalece a defesa central conectando-se às peças amigas em [7,2] e [6,1], evitando expor uma peça isolada na frente como faria ao mover as pedras de quarta linha.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[4,5] -> [3,4]",
+            "motivo": "Avança a peça para o centro (casa 3,4), mantendo pressão sobre o tabuleiro e conectando-se melhor às peças amigas, ao contrário do movimento lateral passivo para [3,6]. Esta posição ativa é crucial para criar ameaças futuras sem expor a peça desnecessariamente.\" , \"linha_origem\": 4, \"coluna_origem\": 5, \"linha_destino\": 3, \"coluna_destino\": 4}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Este lance desvia a peça para uma casa lateral segura (5,4), evitando expor a peça no centro ou nas bordas vulneráveis e mantendo a estrutura defensiva sólida sem criar alvos imediatos. Diferente de [6,1]->[5,0] que entrega material, esta opção preserva o equilíbrio posicional.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Este recuo conecta-se às peças amigas em [5,6] e [7,4], fortalecendo a estrutura defensiva sem criar pontos fracos ou expor a peça ao ataque imediato do adversário.\" , \"linha_origem\": 6, \"coluna_origem\": 5, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Este lance recua para uma casa mais segura e conectada às peças amigas em [5,6] e [7,4], fortalecendo a defesa sem expor a peça ou criar fraturas na estrutura.\" , \"linha_origem\": 6, \"coluna_origem\": 5, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": null,
+            "motivo": "Recua a peça para uma posição mais segura e conectada às aliadas em [5,6] e [7,4], evitando expor peças avançadas e fortalecendo a estrutura defensiva central contra possíveis ataques.\" , \"linha_origem\": 6, \"coluna_origem\": 5, \"linha_destino\": 5, \"coluna_destino\": 4",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,5] -> [3,6]",
+            "motivo": "\"Avança para a segunda linha inimiga (3,6), ameaçando as peças W em [2,3] e [1,4] com pressão direta. Esta jogada ativa força o adversário a reagir imediatamente à invasão no seu território.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,5] -> [3,6]",
+            "motivo": "Avança a peça para uma casa segura no flanco direito (3,6), preservando o material e evitando riscos desnecessários ao manter distância do centro disputado.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "\"Recoloca a peça em contato com a estrutura defensiva central, reduzindo o risco de isolamento e capturando uma peça adversária importante que ameaçava a base.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança agressivamente para o centro (casa 5,4), limitando as opções das peças inimigas na base e fortalecendo a conexão com a peça em [6,5]. Esta ocupação central cria pressão sem expor a peça de forma crítica aos flancos.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "\"A peça avança para o centro (5,4), conectando-se à estrutura sem expor a peça a capturas imediatas nas bordas, mantendo um desenvolvimento equilibrado e seguro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "O lance mantém a peça na fileira defensiva traseira, conectando-a às peças amigas em [6,7] e [7,4] para fortalecer a estrutura sem expor a peça em zonas de ataque adversário. É uma jogada segura que preserva o material e evita avanços prematuros.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "\"Avança agressivamente para o centro (5,4), pressionando as colunas inimigas e preparando futuras infiltrações sem expor a peça desnecessariamente.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Leva a peça da borda para uma posição centralizada na coluna 2, conectando-se melhor à estrutura de apoio das peças em [7,0] e [7,2], enquanto evita expor a peça nas zonas de conflito ativo do centro-direito ou isolar na borda esquerda.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Este lance posiciona a peça defensiva da fileira traseira em uma casa central segura (5,2), fortalecendo a estrutura sem avançar para zonas vulneráveis ou criar fraquezas nas bordas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,2] -> [5,0]",
+            "motivo": "\"A opção [7,2]->[5,0] é superior à [7,0]->[5,2] porque evita deixar uma peça exposta na borda lateral (coluna 0), que tem menos opções de fuga. Ambos capturam 1 peça, mas o avanço para a casa 5,0 preserva melhor a mobilidade da pedra.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,0] -> [5,2]",
+            "motivo": "A captura em [7,0]→[5,2] mantém a peça mais ativa no centro, pressionando a coluna 2 e mantendo contato com as peças amigas à direita. A alternativa [7,2]→[5,0] empurra a peça para a borda do tabuleiro, reduzindo sua mobilidade e influência estratégica.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,0] -> [5,2]",
+            "motivo": "A captura em [7,0]->[5,2] é preferível pois termina em casa centralizada e segura, mantendo conexão defensiva com as peças amigas de trás, ao passo que [7,2]->[5,0] expõe a peça no canto vulnerável.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "O movimento [5,2] para [4,3] é a melhor opção pois avança a peça para uma casa segura (sem risco imediato de captura), enquanto as demais opções envolvem movimentos passivos ou peças já comprometidas nas bordas do tabuleiro. Esta jogada mantém o pressão sobre o centro e prepara futuras trocas favoráveis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "O movimento para [5,4] centraliza a peça de forma segura, conectando-a às forças amigas no centro (como a pedra em [6,3]) e evitando expor a peça nas bordas ou em casas vulneráveis a contra-ataques do adversário. Esta posição equilibrada mantém opções futuras sem criar fraquezas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "\"Este lance recua a peça para uma posição mais segura na fileira defensiva inferior (6,1), conectando-a à estrutura amiga em [5,2] e evitando avançar prematuramente para zonas de perigo contra o adversário com vantagem material.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "\"Avança agressivamente para o setor menos vigiado da borda direita, evitando as linhas centrais saturadas de peças brancas e criando novas ameaças laterais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "\"O movimento desenvolve a peça da borda para o centro (6,3) de forma segura, conectando-a à linha defensiva sem expor peças críticas ao contra-ataque inimigo no tabuleiro.\" , \"linha_origem\": 7 , \"coluna_origem\": 2 , \"linha_destino\": 6 , \"coluna_destino\": 3 }",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": null,
+            "motivo": "\"O lance fortalece a estrutura defensiva central sem expor a peça a ataques imediatos, conectando-se às forças amigas em [6,3] e mantendo a integridade da formação.\" , \"linha_origem\": 7 , \"coluna_origem\": 2 , \"linha_destino\": 6 , \"coluna_destino\": 3}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "Mover para [6,3] fortalece a defesa central sem expor a peça a ataques imediatos, conectando-se às forças amigas em [6,5] e mantendo a integridade da formação. Este lance evita criar alvos fáceis no flanco esquerdo inferior.\" , \"linha_origem\": 7 , \"coluna_origem\": 2 , \"linha_destino\": 6 , \"coluna_destino\": 3}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"Avança para o setor central do adversário, ameaçando as peças W em [3,2] e [3,4] com pressão direta e mantendo conexão com a peça aliada em [6,3].\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Desenvolve uma peça da reserva para a quinta fila sem comprometer a estrutura defensiva, evitando os riscos de exposição ou trocas desvantajosas que marcaram o histórico recente e mantendo o equilíbrio posicional.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "O lance recua lateralmente a peça em [5,2] para [4,1], afastando-a do eixo central de pressão das peças brancas (como W[3,4]) e evitando expô-la a capturas diagonais imediatas ou sequências de troca desvantajosas no centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "O movimento avança a peça para o centro (coluna 3), aumentando sua atividade e ameaças potenciais contra as peças brancas no setor esquerdo, ao contrário dos lances que levam à borda. Esta posição central oferece mais mobilidade para futuras manobras ofensivas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "\"A peça avança para o centro do tabuleiro em [4,3], ocupando uma posição estratégica e segura que conecta a estrutura preta sem expor a peça a capturas imediatas dos brancos.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "A peça recua lateralmente para [5,2], fortalecendo a estrutura central e evitando exposição imediata aos peões brancos superiores, priorizando a segurança em vez de avanços arriscados para as bordas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [2,7]",
+            "motivo": "Captura obrigatória de duas peças inimigas, reduzindo o material adversário e ativando minha única peça no setor superior do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [2,7]",
+            "motivo": "\"A captura dupla elimina peças inimigas no setor superior e posiciona a pedra negra profundamente na coluna 7, ameaçando avançar ainda mais para promover-se a dama.\" , \"linha_origem\": 6 , \"coluna_origem\": 7 , \"linha_destino\": 2 , \"coluna_destino\": 7",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [2,7]",
+            "motivo": "Captura obrigatória que remove duas peças adversárias, reduzindo levemente sua vantagem numérica e mantendo a peça preta ativa na coluna lateral.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "Avança agressivamente para penetrar no campo adversário, pressionando as peças brancas em [2,5] e [1,6], forçando o inimigo a reagir. É a única jogada legal possível, buscando manter a iniciativa apesar do déficit material.\"}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "O movimento recua para [1,6], uma casa segura que evita ser capturado imediatamente pelo adversário em [2,5]. Esta manobra de sobrevivência é prioritária dada a superioridade numérica do oponente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "Único lance legal; recua a peça da borda para uma casa mais segura ([1,6]), longe do alcance imediato das peças adversárias e reduzindo o risco de captura imediata.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "SimpleMinimaxAgent",
+            "profundidade_max": 3
+        }
+    }
+}

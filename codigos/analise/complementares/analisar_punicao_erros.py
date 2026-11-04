@@ -19,7 +19,7 @@ from codigos.analise import jogadores as jog
 # profundidade do detector): se caiu, o adversário converteu o erro. Vale
 # para os dois lados, então também mede quanto a LLM aproveita os erros das
 # pessoas (usado em analisar_percepcao_humanos.py).
-SAIDA = RAIZ / "experimentos" / "punicao_erros"
+SAIDA = RAIZ / "analises" / "punicao_erros"
 ENTREGAS = {"ENTREGA_DE_PECA", "ENTREGA_DE_DAMA", "TROCA_RUIM"}
 JANELA = 3
 ALGORITMOS = {

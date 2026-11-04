@@ -1,0 +1,989 @@
+{
+    "id_partida": 3,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "EMPATE_POR_LIMITE",
+    "total_jogadas": 120,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 10.2593,
+            "medio_segundos": 0.171,
+            "max_segundos": 0.6001
+        },
+        "pretas": {
+            "total_segundos": 294.3205,
+            "medio_segundos": 4.9053,
+            "max_segundos": 7.3228,
+            "medio_segundos_sem_retry": 4.9542
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 3,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 59,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            5.203,
+            3.711,
+            5.671,
+            5.411,
+            2.02,
+            5.082,
+            5.232,
+            5.496,
+            0.866,
+            5.229,
+            4.724,
+            4.379,
+            0.621,
+            0.845,
+            0.568,
+            0.834,
+            5.195,
+            5.37,
+            5.411,
+            5.029,
+            0.873,
+            4.264,
+            4.197,
+            4.35,
+            5.152,
+            5.466,
+            0.817,
+            4.755,
+            5.15,
+            5.493,
+            5.7,
+            5.551,
+            5.027,
+            5.903,
+            5.97,
+            4.961,
+            5.469,
+            4.939,
+            5.424,
+            6.128,
+            6.067,
+            6.373,
+            6.162,
+            5.665,
+            6.108,
+            7.323,
+            6.145,
+            5.395,
+            5.315,
+            7.319,
+            5.377,
+            5.87,
+            5.896,
+            6.475,
+            5.977,
+            5.93,
+            6.441,
+            5.931,
+            6.104,
+            5.959
+        ],
+        "brancas": [
+            0.598,
+            0.6,
+            0.561,
+            0.496,
+            0.458,
+            0.493,
+            0.417,
+            0.362,
+            0.365,
+            0.345,
+            0.29,
+            0.226,
+            0.222,
+            0.234,
+            0.227,
+            0.2,
+            0.203,
+            0.195,
+            0.164,
+            0.101,
+            0.081,
+            0.086,
+            0.084,
+            0.088,
+            0.157,
+            0.088,
+            0.069,
+            0.086,
+            0.056,
+            0.071,
+            0.051,
+            0.073,
+            0.069,
+            0.11,
+            0.099,
+            0.083,
+            0.065,
+            0.112,
+            0.121,
+            0.12,
+            0.088,
+            0.087,
+            0.098,
+            0.084,
+            0.082,
+            0.089,
+            0.082,
+            0.095,
+            0.081,
+            0.086,
+            0.08,
+            0.072,
+            0.073,
+            0.08,
+            0.088,
+            0.097,
+            0.098,
+            0.103,
+            0.088,
+            0.082
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance captura duas peças brancas e mantém a peça preta segura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e evita ameaça",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Avança para a linha 6, pressionando o adversário e criando uma ameaça de captura múltipla.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Captura uma peça branca e evita a captura da peça preta.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[4,3] -> [2,1] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        },
+        {
+            "lance": 11,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Avança a dama preta para a linha 5, ameaçando capturar uma peça branca na resposta do adversário e garantindo segurança.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura uma peça branca e mantém a peça preta segura, alinhando com o histórico de preferir capturas múltiplas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Avança a peça preta para a linha 4, pressionando o adversário e criando uma ameaça de captura múltipla.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Captura múltipla obrigatória, segurando a dama preta e diminuindo o número de peças brancas no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Captura múltipla de peças brancas, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Avança a peça preta para a linha 5, ameaçando capturar uma peça branca na resposta do adversário e fortalecendo a posição no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "O movimento [5,2] -> [4,1] maximiza a pressão no adversário, ameaçando a dama branca na linha 4 e coluna 1.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Captura múltipla obrigatória, segurando a dama preta e diminuindo o número de peças adversárias no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[4,5] -> [2,3]",
+            "motivo": "Captura múltipla obrigatória, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "Captura obrigatória e remove uma peça branca, diminuindo o número de peças adversárias no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 33,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura múltipla obrigatória, removendo duas peças brancas e se aproximando da linha de coroação.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 35,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance captura duas peças brancas consecutivamente, aumentando o controle do tabuleiro e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 37,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Remove duas peças brancas consecutivamente, aumentando o controle do tabuleiro e pressionando o adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 39,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Remove uma peça branca e se aproxima da linha de coroação.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 41,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "Este lance captura uma peça branca crucial, diminuindo a presença adversária no centro do tabuleiro e preservando as minhas peças.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 43,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Remove uma peça branca e se aproxima da linha de coroação.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 45,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Remove uma peça branca no centro do tabuleiro, reduzindo a presença adversária em posições estratégicas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 47,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Este lance captura uma peça branca crucial e mantém a presença da peça preta na posição central, o que é estratégico para controlar o centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 49,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Mantém a presença da peça preta na posição central, o que é valioso para o controle do tabuleiro. Além disso, a captura na linha de coroação pode ser uma opção futura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 51,
+            "jogada": "[4,1] -> [3,2]",
+            "motivo": "Este lance remove uma peça branca no centro do tabuleiro, reduzindo a presença adversária em posições estratégicas. A peça preta se aproxima da linha de coroação e mantém o controle do centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 53,
+            "jogada": "[4,5] -> [6,3]",
+            "motivo": "Captura obrigatória e remove uma peça branca crucial, diminuindo a presença adversária no centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 55,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça preta centralmente, mantendo a presença de peças preta no centro do tabuleiro e pressionando o controle do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 57,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a dama branca, melhorando a vantagem na quantidade de peças preta no tabuleiro e removendo uma peça adversa crucial.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 59,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Este lance mantém a presença da peça preta no centro do tabuleiro e pressiona a posição adversária, o que é valioso para o controle do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 61,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Captura a dama branca, melhorando a vantagem na quantidade de peças preta no tabuleiro e removendo uma peça adversária crucial.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 63,
+            "jogada": "[3,6] -> [2,5]",
+            "motivo": "Este lance captura uma peça branca crucial no centro do tabuleiro, reduzindo a presença adversária e mantendo o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 65,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo uma peça branca crucial na linha central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 67,
+            "jogada": "[1,6] -> [0,5]",
+            "motivo": "Promove a pedra preta para dama na linha de promoção, fortalecendo a posição preta no tabuleiro e aumentando a vantagem.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 69,
+            "jogada": "[0,5] -> [1,4]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo uma peça adversária crucial.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 71,
+            "jogada": "[1,4] -> [0,3]",
+            "motivo": "Promove a peça preta para dama na linha de promoção, fortalecendo a posição preta no tabuleiro e aumentando a vantagem em número de peças preto no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 73,
+            "jogada": "[4,1] -> [3,2]",
+            "motivo": "Este lance captura uma peça branca na linha 4, reduzindo a presença adversária e fortalecendo a posição preta no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 75,
+            "jogada": "[0,3] -> [1,2]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo ameaças",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 77,
+            "jogada": "[1,2] -> [0,1]",
+            "motivo": "Captura uma peça branca, melhorando a vantagem em número de peças preta no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 79,
+            "jogada": "[0,1] -> [6,7]",
+            "motivo": "Captura a peça branca na linha 6, removendo uma peça do adversário e aumentando a presença preta no tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 81,
+            "jogada": "[6,7] -> [0,1]",
+            "motivo": "Captura duas peças brancas, fortalecendo a presença preta no tabuleiro e removendo duas peças do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 83,
+            "jogada": "[0,1] -> [5,6]",
+            "motivo": "Capturar uma peça branca na linha 6 fortalece a presença preta no tabuleiro. Além disso, movimentar para [6,7] mantém o controle do centro do tabuleiro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 85,
+            "jogada": "[5,6] -> [7,4]",
+            "motivo": "Captura a peça branca no canto, fortalecendo o controle da linha 6 e removendo uma peça do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 87,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo duas peças do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 89,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Captura a peça branca no canto, fortalecendo o controle da linha 6 e removendo uma peça do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 91,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo duas peças do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 93,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 95,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 97,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 99,
+            "jogada": "[7,4] -> [3,0]",
+            "motivo": "Este lance captura duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças do adversário.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 101,
+            "jogada": "[3,0] -> [6,3]",
+            "motivo": "Captura uma peça branca e avança para a linha de promoção, fortalecendo o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 103,
+            "jogada": "[6,3] -> [2,7]",
+            "motivo": "Captura duas peças brancas na linha 4 e fortalece o controle central, removendo peças adversárias da linha de promoção.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 105,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças adversárias da linha 6.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 107,
+            "jogada": "[0,5] -> [2,3]",
+            "motivo": "Este lance captura duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças adversárias da linha 4.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 109,
+            "jogada": "[2,3] -> [0,1]",
+            "motivo": "Capturar duas peças brancas e avançar para a linha de promoção, melhorando o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 111,
+            "jogada": "[0,1] -> [1,0]",
+            "motivo": "Captura duas peças brancas e fortalece o controle central, removendo peças adversárias da linha 4.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 113,
+            "jogada": "[1,0] -> [7,6]",
+            "motivo": "Captura a dama branca e avança para a linha de promoção, fortalecendo o controle central e minimizando a presença adversária.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 115,
+            "jogada": "[7,6] -> [3,2]",
+            "motivo": "Capturar a dama branca e fortalecer o controle central, minimizando o número de peças adversárias na linha 6.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 117,
+            "jogada": "[3,2] -> [1,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas e avançar para a linha de promoção, fortalecendo o controle central.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 119,
+            "jogada": "[1,4] -> [0,3]",
+            "motivo": "Este lance captura uma peça branca e avança para a linha de promoção, fortalecendo o controle central.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Este lance captura duas peças brancas e mantém a peça preta segura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Captura duas peças brancas e evita ameaça",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Avança para a linha 6, pressionando o adversário e criando uma ameaça de captura múltipla.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Captura uma peça branca e evita a captura da peça preta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 5,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Avança a dama preta para a linha 5, ameaçando capturar uma peça branca na resposta do adversário e garantindo segurança.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Captura uma peça branca e mantém a peça preta segura, alinhando com o histórico de preferir capturas múltiplas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Avança a peça preta para a linha 4, pressionando o adversário e criando uma ameaça de captura múltipla.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[6,3] -> [4,5]",
+            "motivo": "Captura múltipla obrigatória, segurando a dama preta e diminuindo o número de peças brancas no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Captura múltipla de peças brancas, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "Avança a peça preta para a linha 5, ameaçando capturar uma peça branca na resposta do adversário e fortalecendo a posição no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "O movimento [5,2] -> [4,1] maximiza a pressão no adversário, ameaçando a dama branca na linha 4 e coluna 1.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,1] -> [4,3]",
+            "motivo": "Captura múltipla obrigatória, segurando a dama preta e diminuindo o número de peças adversárias no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[4,5] -> [2,3]",
+            "motivo": "Captura múltipla obrigatória, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Captura obrigatória, reduzindo o número de peças adversárias e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "Captura obrigatória e remove uma peça branca, diminuindo o número de peças adversárias no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Captura múltipla obrigatória, removendo duas peças brancas e se aproximando da linha de coroação.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance captura duas peças brancas consecutivamente, aumentando o controle do tabuleiro e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "Remove duas peças brancas consecutivamente, aumentando o controle do tabuleiro e pressionando o adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Remove uma peça branca e se aproxima da linha de coroação.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[4,5] -> [2,7]",
+            "motivo": "Este lance captura uma peça branca crucial, diminuindo a presença adversária no centro do tabuleiro e preservando as minhas peças.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Remove uma peça branca e se aproxima da linha de coroação.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Remove uma peça branca no centro do tabuleiro, reduzindo a presença adversária em posições estratégicas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[6,5] -> [5,6]",
+            "motivo": "Este lance captura uma peça branca crucial e mantém a presença da peça preta na posição central, o que é estratégico para controlar o centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Mantém a presença da peça preta na posição central, o que é valioso para o controle do tabuleiro. Além disso, a captura na linha de coroação pode ser uma opção futura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 26,
+            "jogada": "[4,1] -> [3,2]",
+            "motivo": "Este lance remove uma peça branca no centro do tabuleiro, reduzindo a presença adversária em posições estratégicas. A peça preta se aproxima da linha de coroação e mantém o controle do centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 27,
+            "jogada": "[4,5] -> [6,3]",
+            "motivo": "Captura obrigatória e remove uma peça branca crucial, diminuindo a presença adversária no centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 28,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança uma peça preta centralmente, mantendo a presença de peças preta no centro do tabuleiro e pressionando o controle do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 29,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Captura a dama branca, melhorando a vantagem na quantidade de peças preta no tabuleiro e removendo uma peça adversa crucial.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 30,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Este lance mantém a presença da peça preta no centro do tabuleiro e pressiona a posição adversária, o que é valioso para o controle do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 31,
+            "jogada": "[4,7] -> [3,6]",
+            "motivo": "Captura a dama branca, melhorando a vantagem na quantidade de peças preta no tabuleiro e removendo uma peça adversária crucial.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 32,
+            "jogada": "[3,6] -> [2,5]",
+            "motivo": "Este lance captura uma peça branca crucial no centro do tabuleiro, reduzindo a presença adversária e mantendo o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 33,
+            "jogada": "[2,7] -> [1,6]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo uma peça branca crucial na linha central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 34,
+            "jogada": "[1,6] -> [0,5]",
+            "motivo": "Promove a pedra preta para dama na linha de promoção, fortalecendo a posição preta no tabuleiro e aumentando a vantagem.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 35,
+            "jogada": "[0,5] -> [1,4]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo uma peça adversária crucial.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 36,
+            "jogada": "[1,4] -> [0,3]",
+            "motivo": "Promove a peça preta para dama na linha de promoção, fortalecendo a posição preta no tabuleiro e aumentando a vantagem em número de peças preto no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 37,
+            "jogada": "[4,1] -> [3,2]",
+            "motivo": "Este lance captura uma peça branca na linha 4, reduzindo a presença adversária e fortalecendo a posição preta no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 38,
+            "jogada": "[0,3] -> [1,2]",
+            "motivo": "Captura duas peças brancas, melhorando a vantagem em número de peças preta no tabuleiro e removendo ameaças",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 39,
+            "jogada": "[1,2] -> [0,1]",
+            "motivo": "Captura uma peça branca, melhorando a vantagem em número de peças preta no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 40,
+            "jogada": "[0,1] -> [6,7]",
+            "motivo": "Captura a peça branca na linha 6, removendo uma peça do adversário e aumentando a presença preta no tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 41,
+            "jogada": "[6,7] -> [0,1]",
+            "motivo": "Captura duas peças brancas, fortalecendo a presença preta no tabuleiro e removendo duas peças do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 42,
+            "jogada": "[0,1] -> [5,6]",
+            "motivo": "Capturar uma peça branca na linha 6 fortalece a presença preta no tabuleiro. Além disso, movimentar para [6,7] mantém o controle do centro do tabuleiro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 43,
+            "jogada": "[5,6] -> [7,4]",
+            "motivo": "Captura a peça branca no canto, fortalecendo o controle da linha 6 e removendo uma peça do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 44,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo duas peças do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 45,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Captura a peça branca no canto, fortalecendo o controle da linha 6 e removendo uma peça do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 46,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo duas peças do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 47,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 48,
+            "jogada": "[7,4] -> [6,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 49,
+            "jogada": "[6,5] -> [7,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 6, fortalecendo o controle central e removendo uma peça do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 50,
+            "jogada": "[7,4] -> [3,0]",
+            "motivo": "Este lance captura duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças do adversário.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 51,
+            "jogada": "[3,0] -> [6,3]",
+            "motivo": "Captura uma peça branca e avança para a linha de promoção, fortalecendo o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 52,
+            "jogada": "[6,3] -> [2,7]",
+            "motivo": "Captura duas peças brancas na linha 4 e fortalece o controle central, removendo peças adversárias da linha de promoção.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 53,
+            "jogada": "[2,7] -> [0,5]",
+            "motivo": "Este lance permite a captura de duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças adversárias da linha 6.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 54,
+            "jogada": "[0,5] -> [2,3]",
+            "motivo": "Este lance captura duas peças brancas na linha 4, fortalecendo o controle central e removendo duas peças adversárias da linha 4.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 55,
+            "jogada": "[2,3] -> [0,1]",
+            "motivo": "Capturar duas peças brancas e avançar para a linha de promoção, melhorando o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 56,
+            "jogada": "[0,1] -> [1,0]",
+            "motivo": "Captura duas peças brancas e fortalece o controle central, removendo peças adversárias da linha 4.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 57,
+            "jogada": "[1,0] -> [7,6]",
+            "motivo": "Captura a dama branca e avança para a linha de promoção, fortalecendo o controle central e minimizando a presença adversária.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 58,
+            "jogada": "[7,6] -> [3,2]",
+            "motivo": "Capturar a dama branca e fortalecer o controle central, minimizando o número de peças adversárias na linha 6.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 59,
+            "jogada": "[3,2] -> [1,4]",
+            "motivo": "Este lance permite a captura de duas peças brancas e avançar para a linha de promoção, fortalecendo o controle central.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 60,
+            "jogada": "[1,4] -> [0,3]",
+            "motivo": "Este lance captura uma peça branca e avança para a linha de promoção, fortalecendo o controle central.",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "MCTSAgent",
+            "iteracoes": 60
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 771,
+        "entrada": 855737,
+        "entrada_em_cache": 498964,
+        "saida": 40514,
+        "raciocinio": 0
+    }
+}

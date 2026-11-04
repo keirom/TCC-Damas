@@ -13,7 +13,7 @@ from codigos.analise import estatistica as est
 from codigos.analise import lances_ruins
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from executar_experimento_contexto import ler_partida
+from codigos.analise.arquivo_lances import ler_partida
 
 # Quando o Qwen 3.6 erra o formato da chamada, as coordenadas costumam vir
 # escritas dentro do texto da justificativa. Este script as recupera, refaz a
@@ -22,7 +22,7 @@ from executar_experimento_contexto import ler_partida
 # que se esperaria de um lance sorteado na mesma posição.
 CAMPOS = ("linha_origem", "coluna_origem", "linha_destino", "coluna_destino")
 PADRAO = {c: re.compile(rf'"?{c}"?\s*[:=]\s*"?(\d+)') for c in CAMPOS}
-SAIDA = RAIZ / "experimentos" / "lances_pretendidos"
+SAIDA = RAIZ / "analises" / "lances_pretendidos"
 
 
 def coordenadas(texto):

@@ -13,7 +13,7 @@ from codigos.analise.etapa8_analises_complementares import ALEGACOES, _alega, _n
 # Validação da leitura automática das justificativas: uma amostra é marcada à
 # mão (a justificativa AFIRMA que este lance faz isso?) e comparada com as
 # expressões regulares da Etapa 8 pelo kappa de Cohen, por alegação.
-PASTA = RAIZ / "experimentos" / "kappa_justificativas"
+PASTA = RAIZ / "analises" / "kappa_justificativas"
 PLANILHA = PASTA / "marcar_justificativas.csv"
 GABARITO = PASTA / "gabarito_automatico.csv"
 NOMES = [nome for nome, *_ in ALEGACOES]

@@ -20,9 +20,9 @@ COMPL = "codigos/analise/complementares/"
 # "Separacao por confronto" no README). A ordem dos números é a ordem de
 # execução: cada etapa só depende das de número menor.
 ETAPAS = [
-    (0, "executar_referencia_aleatoria.py",
+    (0, "executar_bateria.py",
      "Jogador aleatório x os 6 algoritmos, com os lances avaliados -> dados_processados/referencia_aleatoria/",
-     [["--partidas", "300", "--avaliar-lances"]], False),
+     [["aleatorio", "--partidas", "300", "--avaliar-lances"]], False),
     (1, ETAPAS_DIR + "etapa1_taxonomia_jogadas.py",
      "Classifica cada lance (tipo + impacto) -> dados_processados/taxonomia_*.csv", [[]], False),
     (2, ETAPAS_DIR + "etapa2_entropia_diversidade.py",
@@ -41,29 +41,29 @@ ETAPAS = [
      "Desfecho c/ IC, aprendizado, comparação entre LLMs, postura x estilo, justificativa, "
      "material, tempo x qualidade e humanos -> graficos/<desfecho|aprendizado|...>/", [[]], False),
     (9, COMPL + "analisar_forca_bradley_terry.py",
-     "Escala de força comum (Bradley-Terry) de LLMs, algoritmos, aleatório e pessoas -> experimentos/forca/",
+     "Escala de força comum (Bradley-Terry) de LLMs, algoritmos, aleatório e pessoas -> analises/forca/",
      [[]], False),
     (10, COMPL + "analisar_historico_humanos.py",
-     "Nível de histórico da LLM contra pessoas, dentro de cada domínio -> experimentos/historico_humanos/",
+     "Nível de histórico da LLM contra pessoas, dentro de cada domínio -> analises/historico_humanos/",
      [[]], False),
     (11, COMPL + "analisar_punicao_erros.py",
-     "Quem aproveita os erros (entregas de material) de cada lado -> experimentos/punicao_erros/", [[]], False),
+     "Quem aproveita os erros (entregas de material) de cada lado -> analises/punicao_erros/", [[]], False),
     (12, COMPL + "analisar_percepcao_humanos.py",
-     "Avaliação de cada pessoa x o que a LLM fez nos jogos dela (usa a 11) -> experimentos/percepcao_humanos/",
+     "Avaliação de cada pessoa x o que a LLM fez nos jogos dela (usa a 11) -> analises/percepcao_humanos/",
      [[]], False),
     (13, COMPL + "analisar_justificativa_qualidade.py",
-     "Justificativa falsa ou verdadeira x lance ruim -> experimentos/justificativa_qualidade/", [[]], False),
+     "Justificativa falsa ou verdadeira x lance ruim -> analises/justificativa_qualidade/", [[]], False),
     (14, COMPL + "analisar_dificuldade_posicao.py",
-     "Regressão logística do lance ruim pelas características da posição -> experimentos/dificuldade_posicao/",
+     "Regressão logística do lance ruim pelas características da posição -> analises/dificuldade_posicao/",
      [["--recalcular"]], False),
     (15, COMPL + "validar_lances_ruins.py",
-     "Detector de lances ruins (3 meios-lances) x busca de 6 meios-lances -> experimentos/validacao_lances_ruins/",
+     "Detector de lances ruins (3 meios-lances) x busca de 6 meios-lances -> analises/validacao_lances_ruins/",
      [[]], False),
     (16, COMPL + "analisar_lances_pretendidos.py",
-     "Lances que o Qwen 3.6 escreveu na justificativa ao errar o formato -> experimentos/lances_pretendidos/",
+     "Lances que o Qwen 3.6 escreveu na justificativa ao errar o formato -> analises/lances_pretendidos/",
      [[]], False),
     (17, COMPL + "analisar_poder.py",
-     "Menor diferença de vitória detectável por tamanho de amostra -> experimentos/poder/", [[]], False),
+     "Menor diferença de vitória detectável por tamanho de amostra -> analises/poder/", [[]], False),
     (18, COMPL + "analisar_experimento_contexto.py",
      "Modo conversa x turno único nas mesmas posições, por modelo e janela -> experimentos/contexto/",
      [["qwen_local"], ["qwen_local", "qwen2_5_7b_8k"], ["qwen_local", "qwen2_5_7b_16k"],
@@ -71,14 +71,26 @@ ETAPAS = [
     (19, COMPL + "analisar_experimento_variantes.py",
      "Turno único sem a lista de lances e com temperatura 0 -> experimentos/variantes/", [[]], False),
     (20, COMPL + "analisar_experimento_raciocinio.py",
-     "Qwen 3.6 com o raciocínio ligado (janelas de 8192 e 16384) -> experimentos/raciocinio/resultados/",
+     "Qwen 3.6 com o raciocínio ligado (janelas de 8192 e 16384) e GPT-6 Luna com raciocínio médio -> experimentos/raciocinio*/resultados/",
      [[]], False),
     (21, COMPL + "kappa_justificativas.py",
      "Kappa entre a marcação manual das justificativas e o classificador (só depois de marcar a planilha) "
-     "-> experimentos/kappa_justificativas/", [["--calcular"]], False),
+     "-> analises/kappa_justificativas/", [["--calcular"]], False),
     (22, COMPL + "analisar_entregas_por_fase.py",
      "Entregas de peças no início, meio e fim do jogo, cada lance avaliado por busca de 6 meios-lances "
-     "(a 1ª vez leva horas; depois só avalia partidas novas) -> experimentos/entregas_por_fase/", [[]], False),
+     "(a 1ª vez leva horas; depois só avalia partidas novas) -> analises/entregas_por_fase/", [[]], False),
+    (23, COMPL + "analisar_experimento_conselho.py",
+     "Conselho de agentes (três posturas propõem, um gerente escolhe) x agente único, e a escolha do "
+     "gerente entre as propostas -> experimentos/conselho/resultados/", [[]], False),
+    (24, COMPL + "analisar_elo.py",
+     "Rating Elo sequencial (como nos sites de xadrez) com as mesmas partidas da etapa 9 -> analises/elo/",
+     [[]], False),
+    (25, COMPL + "analisar_experimento_arvore.py",
+     "Árvore de jogadas (e variantes) x agente único moderado, entregas por busca de 6 meios-lances e "
+     "gráfico com e sem raciocínio por modelo -> experimentos/arvore/resultados/", [[]], False),
+    (26, ETAPAS_DIR + "reunir_resultados.py",
+     "Reúne o que entra na monografia, por seção, com um índice, e atualiza as figuras da monografia "
+     "-> resultados/", [["--monografia"]], False),
 ]
 PRINCIPAIS = {n for n, *_ in ETAPAS if n <= 8}
 
@@ -143,7 +155,8 @@ def executar(etapas_escolhidas):
         print(f"Concluído COM ERROS nas etapas: {', '.join(map(str, falhas))}")
     else:
         print("Todas as etapas solicitadas terminaram sem erro.")
-    print("Resultados em: graficos/, tabelas/, relatorios/, dados_processados/ e experimentos/")
+    print("O que entra na monografia: resultados/ (índice em resultados/LEIA-ME.md)")
+    print("Saídas completas: graficos/, tabelas/, relatorios/, analises/ e experimentos/<experimento>/resultados/")
     print("=" * 74)
     return 1 if falhas else 0
 

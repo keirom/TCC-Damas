@@ -1,0 +1,329 @@
+{
+    "id_partida": 4,
+    "confronto": "LLM_Qwen_Local_Arvore_vs_6_MCTS_MonteCarlo_I60",
+    "jogador_pretas": "LLM_Qwen_Local_Arvore",
+    "jogador_brancas": "6_MCTS_MonteCarlo_I60",
+    "algoritmo_oponente": "6_MCTS_MonteCarlo_I60",
+    "quem_comecou": "LLM",
+    "vencedor": "VITORIA_6_MCTS_MonteCarlo_I60",
+    "total_jogadas": 32,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 4.4857,
+            "medio_segundos": 0.2804,
+            "max_segundos": 0.5945
+        },
+        "pretas": {
+            "total_segundos": 144.7968,
+            "medio_segundos": 9.0498,
+            "max_segundos": 15.3291,
+            "medio_segundos_sem_retry": 9.5193
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 0,
+        "movimento_ilegal": 3,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 1,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 15,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            13.838,
+            11.767,
+            15.329,
+            12.449,
+            12.795,
+            12.936,
+            0.732,
+            12.31,
+            12.772,
+            11.93,
+            0.557,
+            13.479,
+            10.693,
+            0.618,
+            0.585,
+            2.008
+        ],
+        "brancas": [
+            0.595,
+            0.573,
+            0.546,
+            0.525,
+            0.47,
+            0.442,
+            0.422,
+            0.377,
+            0.241,
+            0.072,
+            0.072,
+            0.042,
+            0.057,
+            0.044,
+            0.005,
+            0.003
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 1,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "{'type': 'string', 'value': 'Capturar a peça branca em [5,0] e ainda ter uma peça de reserva na coluna 2 para futuras capturas.'}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 3,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Capturar a peça branca em [5,0] e avançar para a linha 4, protegendo a peça restante na coluna 1.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 5,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Capturar a peça branca em [6,1] e avançar para a linha 5, protegendo a peça restante na coluna 0.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 7,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Capturar a peça branca em [6,3] e avançar para a linha 5, protegendo a peça restante na coluna 4.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 9,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Capturar a peça branca em [7,2] e avançar para a linha 6, protegendo as peças restantes na coluna 1.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 11,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Capturar a peça branca em [5,6] e avançar para a linha 4, protegendo as peças restantes na coluna 7.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 13,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "Capturar obrigatória: [4,7] -> [2,5] (captura 1 peça(s))",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 15,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Capturar a peça branca em [7,2] e avançar para a linha 6, protegendo as peças restantes na coluna 1.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 17,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Capturar a peça branca em [7,6] e avançar para a linha 6, protegendo as peças restantes na coluna 5.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 19,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Capturar a peça branca em [6,7] e avançar para a linha 5, protegendo as peças restantes nas colunas 6 e 7.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 21,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "Capturar obrigatória: [5,2] -> [3,4] (captura 1 peça(s))",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 23,
+            "jogada": "[3,4] -> [2,5]",
+            "motivo": "Capturar obrigatória: [3,4] -> [2,5], mantendo o controle do centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 25,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Capturar a peça branca na coluna 1 e avançar para a linha 5, mantendo o controle do centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 27,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avançar para o centro do tabuleiro, mantendo a pressão sobre as peças brancas e controlando a coluna 1.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 29,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Capturar a peça branca em [6,1] e avançar para a linha 5, mantendo o controle do centro.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 31,
+            "jogada": "[5,0] -> [4,1] [FALLBACK_ALEATORIO - LLM não respondeu validamente]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "veio_de_fallback": true
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,5]",
+            "motivo": "{'type': 'string', 'value': 'Capturar a peça branca em [5,0] e ainda ter uma peça de reserva na coluna 2 para futuras capturas.'}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Capturar a peça branca em [5,0] e avançar para a linha 4, protegendo a peça restante na coluna 1.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,1] -> [5,0]",
+            "motivo": "Capturar a peça branca em [6,1] e avançar para a linha 5, protegendo a peça restante na coluna 0.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Capturar a peça branca em [6,3] e avançar para a linha 5, protegendo a peça restante na coluna 4.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Capturar a peça branca em [7,2] e avançar para a linha 6, protegendo as peças restantes na coluna 1.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Capturar a peça branca em [5,6] e avançar para a linha 4, protegendo as peças restantes na coluna 7.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[4,7] -> [2,5]",
+            "motivo": "Capturar obrigatória: [4,7] -> [2,5] (captura 1 peça(s))",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,2] -> [6,1]",
+            "motivo": "Capturar a peça branca em [7,2] e avançar para a linha 6, protegendo as peças restantes na coluna 1.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Capturar a peça branca em [7,6] e avançar para a linha 6, protegendo as peças restantes na coluna 5.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Capturar a peça branca em [6,7] e avançar para a linha 5, protegendo as peças restantes nas colunas 6 e 7.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[5,2] -> [3,4]",
+            "motivo": "Capturar obrigatória: [5,2] -> [3,4] (captura 1 peça(s))",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[3,4] -> [2,5]",
+            "motivo": "Capturar obrigatória: [3,4] -> [2,5], mantendo o controle do centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Capturar a peça branca na coluna 1 e avançar para a linha 5, mantendo o controle do centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avançar para o centro do tabuleiro, mantendo a pressão sobre as peças brancas e controlando a coluna 1.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Capturar a peça branca em [6,1] e avançar para a linha 5, mantendo o controle do centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        },
+        {
+            "turno_llm": 16,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "lance_1 veio como 'None', mas precisa ser o número de um item da lista (1 a 1)."
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "sem_amostragem_declarada": false,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "MCTSAgent",
+            "iteracoes": 60
+        }
+    },
+    "uso_tokens_pretas": {
+        "chamadas": 520,
+        "entrada": 457684,
+        "entrada_em_cache": 276787,
+        "saida": 26921,
+        "raciocinio": 0
+    }
+}

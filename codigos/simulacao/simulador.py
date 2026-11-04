@@ -280,6 +280,7 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
         if isinstance(agente_p, LLMAdversarialAgent):
             print(f"   [Alucinações Comportamentais {nome_pretas} (Pretas)]: {agente_p.registro_alucinacoes}")
             print(f"   [Justificativas ausentes (Pretas)]: {agente_p.registro_justificativas}")
+            print(f"   [Tokens (Pretas)]: {agente_p.uso_tokens}")
 
         logger.salvar_partida(
             id_partida=partida_id,
@@ -307,6 +308,8 @@ def executar_confronto(nome_confronto, nome_pretas, agente_pretas,
             alucinacoes_detalhadas_brancas=agente_b.alucinacoes_detalhadas if isinstance(agente_b, LLMAdversarialAgent) else None,
             quem_comecou=quem_comecou,
             protocolo=protocolo_final,
+            uso_tokens_pretas=getattr(agente_p, "uso_tokens", None),
+            uso_tokens_brancas=getattr(agente_b, "uso_tokens", None),
         )
         resultados.append({
             "partida_id": partida_id, "interrompida": False,

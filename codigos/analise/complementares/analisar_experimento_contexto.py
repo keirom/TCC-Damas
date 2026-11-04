@@ -10,6 +10,7 @@ import seaborn as sns
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ))
+from codigos import caminhos
 from codigos.analise import estatistica as est
 from codigos.analise import descricao as desc
 
@@ -101,7 +102,7 @@ def main():
     fig.suptitle(f"{desc.modelo(nome_llm)}: as mesmas posições respondidas em modo conversa e em turno único "
                  f"({n_partidas} partidas reapresentadas)", fontsize=11.5)
     fig.tight_layout()
-    desc.salvar(fig, saida / "grafico_conversa_turno.png", dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminhos.pasta_de_graficos(caminhos.PASTA_GRAFICOS_EXPERIMENTOS, "contexto", pasta.name) / "grafico_conversa_turno.png", dpi=300, bbox_inches="tight")
     print(f"\nSaídas em {saida}")
 
 
@@ -159,7 +160,7 @@ def comparar():
     fig.suptitle("As mesmas posições respondidas em modo conversa e em turno único (100 partidas por rodada)", fontsize=11.5)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, fontsize=9, frameon=False)
-    desc.salvar(fig, saida / "grafico_rodadas.png", dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminhos.pasta_de_graficos(caminhos.PASTA_GRAFICOS_EXPERIMENTOS, "contexto") / "grafico_rodadas.png", dpi=300, bbox_inches="tight")
     print(f"Saídas em {saida}")
 
 

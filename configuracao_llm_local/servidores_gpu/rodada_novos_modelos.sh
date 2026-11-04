@@ -40,7 +40,7 @@ EOF
   for oponente in 1 2 3 4 5 6; do
     for tentativa in 1 2 3; do
       echo "=== $(date '+%d/%m %H:%M') $llm x oponente $oponente (tentativa $tentativa)"
-      $PY completar_bateria.py --llm "$llm" --oponente "$oponente" --meta 100
+      $PY executar_bateria.py completar --llm "$llm" --oponente "$oponente" --meta 100
     done
   done
   "$B" stop "$($PY -c "from codigos.ai import llm_providers as p; print(p.PROVEDORES_LLM['$llm']['modelo_padrao'])")" || true

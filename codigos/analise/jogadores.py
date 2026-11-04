@@ -6,7 +6,7 @@ from codigos.ai import llm_providers, posturas
 
 ALGORITMO = "Algoritmo"
 
-# Lado de um PARTICIPANTE HUMANO (`jogar_humano.py`). O autor do lance vem
+# Lado de um PARTICIPANTE HUMANO (`executar_bateria.py pessoas`). O autor do lance vem
 # gravado como "0_Humano_Brancas". Sem esta categoria, os lances da pessoa
 # cairiam em "Algoritmo" (o autor não começa com "LLM") e apareceriam nos
 # gráficos como se um algoritmo clássico tivesse jogado.

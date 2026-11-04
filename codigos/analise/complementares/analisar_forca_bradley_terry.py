@@ -23,7 +23,7 @@ from codigos.analise import descricao as desc
 # aleatório e pessoas x Qwen2.5 7B. Empate vale meia vitória para cada lado.
 # Um prior normal muito largo (DP de 10 na escala logit) só impede que um
 # jogador sem nenhuma derrota tenha força infinita.
-SAIDA = RAIZ / "experimentos" / "forca"
+SAIDA = RAIZ / "analises" / "forca"
 ELO = 400 / np.log(10)
 DP_PRIOR = 10.0
 REPETICOES = 1000
@@ -34,7 +34,7 @@ ALGORITMOS = {
     "5_Approx_Q_Learning": "Q-Learning aproximado", "6_MCTS_MonteCarlo_I60": "MCTS",
 }
 DOMINIO = {"baixo": "Pessoas, domínio baixo", "medio": "Pessoas, domínio médio", "avancado": "Pessoas, domínio avançado"}
-GRUPO_COR = {"LLM": "#2a78d6", "Algoritmo": "#eb6834", "Pessoas": "#1baf7a", "Referência": "#eda100"}
+GRUPO_COR = {"Algoritmo": "#2b6cb0", "Pessoas": "#6c3483", "Referência": "#7f7f7f"}
 
 
 def grupo(nome):
@@ -43,6 +43,19 @@ def grupo(nome):
     if nome.startswith("Pessoas"):
         return "Pessoas"
     return "Referência" if nome == ALEATORIO else "LLM"
+
+
+def cor_jogador(nome):
+    """A mesma cor em todos os gráficos de força: cada LLM com a sua, os
+    algoritmos em azul, as pessoas em roxo e o aleatório em cinza."""
+    g = grupo(nome)
+    if g == "LLM":
+        return desc.COR_DA_PASTA.get(next((p for p, m in desc.MODELO_DA_PASTA.items() if m == nome), ""), "#555555")
+    return GRUPO_COR[g]
+
+
+def chance_contra_aleatorio(forca_elo):
+    return 100 / (1 + 10 ** (-np.asarray(forca_elo, float) / 400))
 
 
 def partidas():
@@ -142,29 +155,44 @@ def main():
     for r in conf.reindex(conf["desvio"].abs().sort_values(ascending=False).index).head(6).itertuples():
         print(f"  {r.a} x {r.b}: observado {r.pct_observado:.1f}%, previsto {r.pct_previsto:.1f}% ({r.partidas} partidas)")
 
-    fig, ax = plt.subplots(figsize=(8.5, 0.42 * len(tab) + 1.2))
+    fig, ax = plt.subplots(figsize=(9, 0.42 * len(tab) + 1.9))
     y = np.arange(len(tab))[::-1]
-    ax.axvline(0, color="#9a9a96", lw=1, zorder=0)
-    for g, cor in GRUPO_COR.items():
-        lim = tab["limite_inferior"].to_numpy(bool)
-        for k in np.where((tab["grupo"] == g).to_numpy() & lim)[0]:
-            ax.annotate("", xy=(tab["forca_elo"].iloc[k] + 120, y[k]), xytext=(tab["forca_elo"].iloc[k], y[k]),
+    ax.axvspan(-400, 0, color="#f1efea", zorder=0)
+    ax.axvline(0, color="#7f7f7f", lw=1.2, ls="--", zorder=1)
+    ax.text(-8, len(tab) - 0.35, "abaixo do\njogador aleatório", ha="right", va="top", fontsize=8, color="#6b6b68")
+    ax.text(8, len(tab) - 0.35, "acima do jogador aleatório  →", ha="left", va="top", fontsize=8, color="#6b6b68")
+    lim = tab["limite_inferior"].to_numpy(bool)
+    for k, (nome, r) in enumerate(tab.iterrows()):
+        cor = cor_jogador(nome)
+        if lim[k]:
+            ax.annotate("", xy=(r.forca_elo + 120, y[k]), xytext=(r.forca_elo, y[k]),
                         arrowprops=dict(arrowstyle="->", color=cor, lw=2))
-            ax.plot(tab["forca_elo"].iloc[k], y[k], "o", ms=8, mfc="white", mec=cor, mew=2)
-        m = (tab["grupo"] == g).to_numpy() & ~lim
-        if m.any():
-            ax.errorbar(tab["forca_elo"][m], y[m], xerr=[(tab["forca_elo"] - tab["ic95_inf"])[m], (tab["ic95_sup"] - tab["forca_elo"])[m]],
-                        fmt="o", ms=8, color=cor, ecolor=cor, elinewidth=2, capsize=0, label=g,
-                        markeredgecolor="white", markeredgewidth=1.5)
-    ax.set_yticks(y, [f"{n} (sem derrota)" if lim else n for n, lim in zip(tab.index, tab["limite_inferior"])])
-    ax.set_xlabel(f"força na escala Elo, relativa ao {ALEATORIO.lower()} (IC de 95%)")
+            ax.plot(r.forca_elo, y[k], "o", ms=8, mfc="white", mec=cor, mew=2)
+            continue
+        ax.errorbar(r.forca_elo, y[k], xerr=[[r.forca_elo - r.ic95_inf], [r.ic95_sup - r.forca_elo]], fmt="o", ms=8,
+                    color=cor, ecolor=cor, elinewidth=2, capsize=0, markeredgecolor="white", markeredgewidth=1.5, zorder=3)
+        ax.text(max(r.ic95_sup, r.forca_elo) + 18, y[k], f"{r.forca_elo:+.0f}".replace("-", "−"), va="center",
+                fontsize=8, color="#2b2b2b")
+    ax.set_yticks(y, [f"{n} (sem derrota)" if l else n for n, l in zip(tab.index, lim)])
+    for rotulo, nome in zip(ax.get_yticklabels(), tab.index):
+        rotulo.set_color(cor_jogador(nome))
+    ax.set_xlim(-280, max(1500, tab["ic95_sup"].max() + 120))
+    ax.set_xlabel(f"força em pontos Elo, relativa ao {ALEATORIO.lower()} (barras: IC de 95%)")
+    topo = ax.secondary_xaxis("top", functions=(chance_contra_aleatorio,
+                                                lambda p: -400 * np.log10(100 / np.clip(p, 1e-6, 100 - 1e-6) - 1)))
+    topo.set_xticks([25, 50, 75, 90, 97, 99])
+    topo.set_xticklabels(["25%", "50%", "75%", "90%", "97%", "99%"], fontsize=8.5)
+    topo.set_xlabel("chance de vencer o jogador aleatório", fontsize=9)
     ax.grid(axis="x", color="#e6e6e3")
     ax.grid(axis="y", visible=False)
-    for lado in ("top", "right", "left"):
+    for lado in ("right", "left"):
         ax.spines[lado].set_visible(False)
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    for g, nome in (("Algoritmo", "algoritmos"), ("Pessoas", "pessoas"), ("Referência", "referência")):
+        ax.plot([], [], "o", color=GRUPO_COR[g], label=nome)
+    ax.plot([], [], "o", color="#555555", label="LLMs (cor de cada modelo)")
+    ax.legend(loc="lower right", frameon=False, fontsize=8.5)
     fig.tight_layout()
-    desc.salvar(fig, SAIDA / "grafico_forca.png", dpi=300, bbox_inches="tight")
+    desc.salvar(fig, caminhos.pasta_de_graficos(caminhos.PASTA_GRAFICOS_ANALISES, "forca") / "grafico_forca.png", dpi=300, bbox_inches="tight")
     print(f"\nSaídas em {SAIDA}")
 
 

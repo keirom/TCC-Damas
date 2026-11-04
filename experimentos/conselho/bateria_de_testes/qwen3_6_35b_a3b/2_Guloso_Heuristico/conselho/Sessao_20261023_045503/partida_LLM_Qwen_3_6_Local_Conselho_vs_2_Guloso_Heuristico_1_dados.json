@@ -1,0 +1,962 @@
+{
+    "id_partida": 1,
+    "confronto": "LLM_Qwen_3_6_Local_Conselho_vs_2_Guloso_Heuristico",
+    "jogador_pretas": "LLM_Qwen_3_6_Local_Conselho",
+    "jogador_brancas": "2_Guloso_Heuristico",
+    "algoritmo_oponente": "2_Guloso_Heuristico",
+    "quem_comecou": "2_Guloso_Heuristico",
+    "vencedor": "VITORIA_LLM",
+    "total_jogadas": 56,
+    "metricas_tempo": {
+        "brancas": {
+            "total_segundos": 0.0176,
+            "medio_segundos": 0.0006,
+            "max_segundos": 0.0015
+        },
+        "pretas": {
+            "total_segundos": 647.7465,
+            "medio_segundos": 23.1338,
+            "max_segundos": 62.7757,
+            "medio_segundos_sem_retry": 19.5877
+        }
+    },
+    "taxonomia_alucinacoes_comportamentais_pretas": {
+        "erro_json_sintatico": 12,
+        "movimento_ilegal": 0,
+        "violacao_lei_maioria": 0
+    },
+    "taxonomia_alucinacoes_comportamentais_brancas": {},
+    "falhas_infraestrutura_api_pretas": {
+        "falha_api_ou_resposta": 0
+    },
+    "falhas_infraestrutura_api_brancas": {},
+    "fallbacks_aleatorios_pretas": 0,
+    "fallbacks_aleatorios_brancas": 0,
+    "qualidade_justificativas_pretas": {
+        "lances_com_justificativa": 28,
+        "justificativas_ausentes_ou_vazias": 1
+    },
+    "qualidade_justificativas_brancas": {
+        "lances_com_justificativa": 0,
+        "justificativas_ausentes_ou_vazias": 0
+    },
+    "tempos_por_lance_segundos": {
+        "pretas": [
+            20.405,
+            8.281,
+            38.622,
+            6.87,
+            43.299,
+            17.483,
+            12.42,
+            39.117,
+            7.289,
+            16.832,
+            32.144,
+            7.425,
+            16.86,
+            14.437,
+            60.37,
+            8.112,
+            8.612,
+            8.095,
+            17.194,
+            62.776,
+            9.893,
+            10.244,
+            20.567,
+            37.997,
+            10.016,
+            59.518,
+            45.105,
+            7.766
+        ],
+        "brancas": [
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.001,
+            0.001,
+            0.0,
+            0.001,
+            0.0,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        ]
+    },
+    "justificativas_pretas": [
+        {
+            "lance": 2,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça para [4,3], centralizando-a no tabuleiro e preparando uma futura troca ou ataque contra as peças brancas do centro, seguindo a postura agressiva de ganhar espaço. Este movimento é seguro pois não expõe a peça a captura imediata e cria novas linhas de ação.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 4,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "\"Executa a única captura legal obrigatória da rodada, [4,3]->[2,1], que remove uma peça adversária e posiciona minha pedra em zona ativa para futuros avanços.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 6,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para [4,3], ocupando um ponto central forte que restringe as peças adversárias e prepara futuros ataques nas diagonais laterais, sendo mais ativo do que os outros lances disponíveis.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 8,
+            "jogada": "[6,3] -> [2,3]",
+            "motivo": "\"Executa a captura obrigatória de maior valor, removendo duas peças inimigas e estabelecendo pressão no campo oposto.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 10,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Avança uma peça da base para uma posição centralizada e segura no tabuleiro, controlando casas importantes sem expor a peça a capturas imediatas ou riscos desnecessários, alinhando-se com o desenvolvimento equilibrado.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 12,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança agressivamente para [5,4], pressionando o centro do tabuleiro e limitando as opções de manobra das peças brancas adjacentes, enquanto cria uma ameaça indireta de captura futura.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 14,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança para [4,3], ocupando o centro e ameaçando as peças brancas em [3,2] e [3,4], forçando uma reação defensiva do adversário. Este lance é mais ativo que os outros movimentos laterais, criando pressão imediata no tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 16,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "A peça em [7,6] não pode mover para a direita pois está bloqueada pela dama adversária em WK([7,4]) e pelas peças brancas adjacentes, mas o movimento válido listado é na verdade um erro de interpretação minha: olhando o tabuleiro, [7,6] tem à frente [6,5] que está vazio. Mover para [6,5] desenvolve a peça da base para uma casa segura no setor direito, fortalecendo a estrutura defensiva sem se e...",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 18,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça inimiga importante em [3,4] para aliviar a pressão central e criar contra-ameaças futuras.\"}, {\"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 3, \"coluna_destino\": 4}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 20,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "\"Move a peça de [7,2] para [6,3], mantendo-a na fileira base e ocupando o centro sem avançar perigosamente, evitando expor a peça à dama adversária em WK([2,3]).\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 22,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para o centro (5,4), ocupando uma casa estratégica que limita a mobilidade da dama adversária e cria pressão imediata no tabuleiro médio, forçando uma resposta passiva do inimigo.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 24,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "\"Executa a captura obrigatória em [3,2], eliminando uma peça adversária chave que bloqueava o avanço das minhas peças centrais e reduzindo o material inimigo.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 26,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Avança para [5,2], pressionando o centro e preparando um eventual avanço para [4,1] ou [4,3], enquanto mantém a peça segura nas fileiras intermediárias. Este lance é mais ativo do que as opções passivas de espera.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 28,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança para [6,1], desenvolvendo uma peça da base para posições mais ativas no tabuleiro sem comprometer a estrutura defensiva ou criar alvos imediatos. Esta opção é equilibrada e segura comparada às alternativas passivas ou menos desenvolvidas.\"}, {\"linha_origem\": 7, \"coluna_origem\": 0, \"linha_destino\": 6, \"coluna_destino\": 1}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 30,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança para [4,3], ocupando uma casa central que restringe os movimentos da dama adversária em WK[7,2] e prepara um ataque direto à fileira inimiga. Este lance é mais ativo do que a promoção defensiva em [5,6] ou avanços laterais menos ameaçadores.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 32,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Executa a captura obrigatória em [2,5], eliminando uma peça adversária para reduzir o efetivo inimigo e manter pressão central.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 34,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando a peça adversária em [1,6] e promovendo imediatamente a dama, o que aumenta drasticamente o poder de fogo e mobilidade das peças negras. A promoção para BK em [0,7] cria uma nova ameaça transversal no topo do tabuleiro.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 36,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária avançada que ameaçava meu flanco esquerdo e libertando a linha diagonal para possível pressão futura. Este lance remove material inimigo mantendo minha estrutura segura.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 38,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "A Dama avança pelo diagonal longo para [3,4], ocupando uma casa central ativa que ameaça peças adversárias e prepara futuras capturas, sendo mais agressiva e segura do que os avanços passivos das pedras menores.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 40,
+            "jogada": "[3,4] -> [0,7]",
+            "motivo": "Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle do tabuleiro para futuras capturas.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 42,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Captura uma peça adversária enquanto posiciona a Dama no centro do tabuleiro ([3,4]), maximizando seu controle diagonal e restringindo a mobilidade da dama inimiga em WK[7,0], o que é estrategicamente superior aos lances laterais.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 44,
+            "jogada": "[3,4] -> [1,2]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária avançada que ameaçava nossa estrutura. O lance mantém a dama ativa no centro e reduz o material inimigo sem expor a peça em rotas perigosas.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 46,
+            "jogada": "[1,0] -> [0,1]",
+            "motivo": "Promove imediatamente à dama ao atingir a última linha, aumentando drasticamente o poder de fogo e a mobilidade da peça. A nova dama poderá pressionar o adversário e criar ameaças futuras mais perigosas do que as peças comuns.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 48,
+            "jogada": "[0,1] -> [3,4]",
+            "motivo": "A Dama avança para [3,4], ocupando uma casa central ativa que controla diagonais críticas e ameaça a peça 'W' em [3,2], equilibrando ataque com boa posição. Esta é a jogada mais forte da dama disponível.\"}, linha_origem: 0, coluna_origem: 1, linha_destino: 3, coluna_destino: 4}",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 50,
+            "jogada": "[3,4] -> [5,2]",
+            "motivo": "Elimina a peça adversária que bloqueava o centro e desobstrui diagonais críticas para minha Dama, preparando ataques futuros. É a única captura obrigatória disponível e remove um ameaça imediata ao meu flanco esquerdo.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 52,
+            "jogada": "[5,2] -> [0,7]",
+            "motivo": "\"Promove imediatamente a peça à dama ao atingir a última linha, aumentando drasticamente seu poder de controle do tabuleiro e criando novas ameaças diagonais.\"",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 54,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Posiciona a Dama no centro do tabuleiro para controlar diagonais cruciais e manter pressão ofensiva, equilibrando ataque e segurança sem expor a peça desnecessariamente.",
+            "veio_de_fallback": false
+        },
+        {
+            "lance": 56,
+            "jogada": "[3,4] -> [5,6]",
+            "motivo": "Executa a única captura obrigatória disponível para eliminar a Dama adversária, removendo a maior ameaça e simplificando para um final de jogo favorável com múltiplas pedras contra zero.",
+            "veio_de_fallback": false
+        }
+    ],
+    "justificativas_brancas": [],
+    "tentativas_justificativa_pretas": [
+        {
+            "turno_llm": 1,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança a peça para [4,3], centralizando-a no tabuleiro e preparando uma futura troca ou ataque contra as peças brancas do centro, seguindo a postura agressiva de ganhar espaço. Este movimento é seguro pois não expõe a peça a captura imediata e cria novas linhas de ação.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 1,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Este lance desdobra a peça para uma coluna mais centralizada (coluna 1), fortalecendo o controle do tabuleiro e preparando avanços futuros, enquanto evita movimentos laterais que poderiam deixar a estrutura exposta ou passiva. É um desenvolvimento equilibrado que alinha com a postura moderada de ganhar espaço sem criar fraquezas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 1,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Movimento defensivo que recoloca a peça na borda do tabuleiro, evitando exposição prematura ao centro onde o adversário pode pressionar. Preserva a integridade da formação inicial sem forçar trocas imediatas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "\"Executa a única captura legal obrigatória da rodada, [4,3]->[2,1], que remove uma peça adversária e posiciona minha pedra em zona ativa para futuros avanços.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "\"Captura obrigatória da peça em [3,2], eliminando uma unidade adversária que pressionava o centro e abrindo linhas no setor superior esquerdo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 2,
+            "jogada": "[4,3] -> [2,1]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça adversária e avançando para posição mais ativa no centro do tabuleiro. Este movimento elimina um oponente enquanto mantém a estrutura defensiva das demais peças nas fileiras traseiras.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança agressivamente para [4,3], ocupando um ponto central forte que restringe as peças adversárias e prepara futuros ataques nas diagonais laterais, sendo mais ativo do que os outros lances disponíveis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "\"Centraliza a peça no tabuleiro sem criar vulnerabilidades imediatas, controlando uma área estratégica e ganhando mobilidade para futuras jogadas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 3,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para [5,4], ocupando o centro com segurança já que não há ponte branca imediata nas diagonais de ataque (como em [4,3]), evitando os riscos das capturas laterais e fortalecendo a estrutura defensiva interna.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [2,3]",
+            "motivo": "\"Executa a captura obrigatória de maior valor, removendo duas peças inimigas e estabelecendo pressão no campo oposto.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [2,3]",
+            "motivo": "Executa a única captura obrigatória da rodada, removendo 2 peças adversárias de uma vez e reduzindo seu material inferioridade numérica, sem expor a peça capturadora imediatamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 4,
+            "jogada": "[6,3] -> [2,3]",
+            "motivo": "Executa a única captura obrigatória da rodada, removendo duas peças adversárias para ganhar vantagem material significativa. Este lance é forçado e seguro pois não há outras opções de captura disponíveis neste momento.\"},",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,6] -> [4,7]",
+            "motivo": "Avança pela ala direita para ampliar o controle do tabuleiro e criar novas ameaças laterais, fugindo do contato direto com as peças adversárias concentradas no centro-esquerda. Este movimento é mais ativo que os demais, pois expande a influência sem comprometer material.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[7,4] -> [6,3]",
+            "motivo": "Avança uma peça da base para uma posição centralizada e segura no tabuleiro, controlando casas importantes sem expor a peça a capturas imediatas ou riscos desnecessários, alinhando-se com o desenvolvimento equilibrado.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 5,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Movimento defensivo que reforça a estrutura da ala esquerda sem expor a peça ao ataque imediato do adversário no centro. Evita avançar para casas mais vulneráveis como o tabuleiro central, mantendo a segurança das peças conforme a postura cautelosa.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança agressivamente para [5,4], pressionando o centro do tabuleiro e limitando as opções de manobra das peças brancas adjacentes, enquanto cria uma ameaça indireta de captura futura.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "\"A peça em [6,3] é central e ativa; movê-la para [5,4] ocupa um ponto estratégico no tabuleiro, pressionando as linhas adversárias sem criar vulnerabilidades imediatas que as capturas alternativas não oferecem.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 6,
+            "jogada": "[6,5] -> [5,4]",
+            "motivo": "Avança uma peça da fileira de apoio para uma casa central que não está sob ataque imediato das peças adversárias (W em [3,2], [3,4], etc.), mantendo a integridade estrutural e evitando expor a peça a trocas desvantajosas ou capturas simples, alinhando-se com a postura defensiva de segurança material.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança para [4,3], ocupando o centro e ameaçando as peças brancas em [3,2] e [3,4], forçando uma reação defensiva do adversário. Este lance é mais ativo que os outros movimentos laterais, criando pressão imediata no tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[5,4] -> [4,3]",
+            "motivo": "Avança para [4,3], ocupando um ponto central crucial que restringe as peças adversárias e prepara contra-ataques futuros, mantendo a peça protegida pela estrutura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 7,
+            "jogada": "[6,3] -> [5,2]",
+            "motivo": "\"Move [6,3] para [5,2], posicionando a peça de forma segura no centro do tabuleiro sem expô-la imediatamente a capturas adversárias.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[5,6] -> [4,5]",
+            "motivo": "Avança a peça de [5,6] para [4,5], ocupando um ponto central estratégico que restringe os movimentos da dama adversária em [7,4] e prepara ataques futuros na diagonal principal.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "A peça em [7,6] não pode mover para a direita pois está bloqueada pela dama adversária em WK([7,4]) e pelas peças brancas adjacentes, mas o movimento válido listado é na verdade um erro de interpretação minha: olhando o tabuleiro, [7,6] tem à frente [6,5] que está vazio. Mover para [6,5] desenvolve a peça da base para uma casa segura no setor direito, fortalecendo a estrutura defensiva sem se e...",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 8,
+            "jogada": "[7,6] -> [6,5]",
+            "motivo": "Move a peça para uma casa segura (6,5), fortalecendo a defesa do lado direito e evitando expor a pedra à dama adversária em [7,4], mantendo a coesão da formação.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça inimiga importante em [3,4] para aliviar a pressão central e criar contra-ameaças futuras.\"}, {\"linha_origem\": 5, \"coluna_origem\": 6, \"linha_destino\": 3, \"coluna_destino\": 4}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça adversária para manter o equilíbrio material e reduzir a pressão no centro.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 9,
+            "jogada": "[5,6] -> [3,4]",
+            "motivo": "\"A captura é obrigatória e este é o único lance disponível; remove a peça em [3,4] para reduzir a densidade de ataque inimiga.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Ativa a pedra do canto para criar ameaças futuras no flanco direito, evitando expor as peças centrais à poderosa dama adversária em [2,3].\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Avança para [5,2] fortalecendo o controle central e preparando futuras trocas, enquanto mantém a estrutura defensiva das peças laterais intacta.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 10,
+            "jogada": "[7,2] -> [6,3]",
+            "motivo": "\"Move a peça de [7,2] para [6,3], mantendo-a na fileira base e ocupando o centro sem avançar perigosamente, evitando expor a peça à dama adversária em WK([2,3]).\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "Avança para o centro (5,4), ocupando uma casa estratégica que limita a mobilidade da dama adversária e cria pressão imediata no tabuleiro médio, forçando uma resposta passiva do inimigo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,3] -> [5,4]",
+            "motivo": "\"Avança para [5,4], fortalecendo o controle do centro e mantendo a peça segura em uma casa intermediária, alinhado à postura equilibrada.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 11,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança uma peça do flanco direito para posição intermediária segura, fortalecendo a formação defensiva lateral sem expor a peça a riscos imediatos da dama inimiga.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "\"Executa a captura obrigatória em [3,2], eliminando uma peça adversária chave que bloqueava o avanço das minhas peças centrais e reduzindo o material inimigo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça inimiga importante em [3,2] para enfraquecer o controle do adversário no tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 12,
+            "jogada": "[5,4] -> [3,2]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo uma peça inimiga em [3,2]. Ao aterrissar em [3,2], a peça fica protegida pela nossa pedra em [4,1] (se existisse) ou pelo flanco esquerdo consolidado, sendo mais segura que outras possíveis casas de aterrisco expostas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Avança para [5,2], pressionando o centro e preparando um eventual avanço para [4,1] ou [4,3], enquanto mantém a peça segura nas fileiras intermediárias. Este lance é mais ativo do que as opções passivas de espera.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança para [4,1], desenvolvendo uma peça lateral de forma segura e mantendo a estrutura defensiva sem expor a peça a contra-ataques imediatos da dama adversária.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 13,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "\"Move a pedra de [5,0] para [4,1], fortalecendo a estrutura defensiva na ala esquerda e ocupando uma casa estratégica sem expor a peça à ação imediata da dama inimiga.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[5,2] -> [4,1]",
+            "motivo": "Avança para [4,1], pressionando o centro e bloqueando a progressão da dama adversária em WK([7,2]), enquanto prepara um possível avanço futuro para [3,0]. Este movimento ativo é superior às opções passivas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "Avança para [6,1], desenvolvendo uma peça da base para posições mais ativas no tabuleiro sem comprometer a estrutura defensiva ou criar alvos imediatos. Esta opção é equilibrada e segura comparada às alternativas passivas ou menos desenvolvidas.\"}, {\"linha_origem\": 7, \"coluna_origem\": 0, \"linha_destino\": 6, \"coluna_destino\": 1}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 14,
+            "jogada": "[7,0] -> [6,1]",
+            "motivo": "\"Move a peça do canto [7,0] para [6,1], retirando-a da defesa estática e evitando bloqueios futuros, já que as outras opções expõem peças à dama adversária ou não resolvem o problema de mobilidade.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[5,2] -> [4,3]",
+            "motivo": "Avança para [4,3], ocupando uma casa central que restringe os movimentos da dama adversária em WK[7,2] e prepara um ataque direto à fileira inimiga. Este lance é mais ativo do que a promoção defensiva em [5,6] ou avanços laterais menos ameaçadores.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Ativa a peça isolada na borda direita, integrando-a ao desenvolvimento geral sem avançar excessivamente, mantendo o equilíbrio posicional e evitando passividade.\" , \"linha_origem\": 6 , \"coluna_origem\": 7 , \"linha_destino\": 5 , \"coluna_destino\": 6",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 15,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "Avança a peça isolada do flanco direito para [5,6], posicionando-a fora do alcance imediato da dama adversária em [7,2] e evitando expô-la na borda ou no centro vulnerável. Mantém a estrutura defensiva sem abrir brechas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Executa a captura obrigatória em [2,5], eliminando uma peça adversária para reduzir o efetivo inimigo e manter pressão central.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Executa a captura obrigatória em [2,5], eliminando a peça W[3,4] e avançando para uma casa ativa no tabuleiro sem comprometer a segurança da peça.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 16,
+            "jogada": "[4,3] -> [2,5]",
+            "motivo": "\"Captura obrigatória única que elimina a peça W[3,4], reduzindo o material adversário e removendo um ponto de ataque próximo às minhas peças.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando a peça adversária em [1,6] e promovendo imediatamente a dama, o que aumenta drasticamente o poder de fogo e mobilidade das peças negras. A promoção para BK em [0,7] cria uma nova ameaça transversal no topo do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "Executa a captura obrigatória única disponível, eliminando uma peça adversária. O lance promove a peça à dama em [0,7], aumentando drasticamente o poder de manobra e controle do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 17,
+            "jogada": "[2,5] -> [0,7]",
+            "motivo": "\"Executa a captura obrigatória em [1,6] e promove a peça para dama (BK), ganhando mobilidade de longo alcance vital para o controle defensivo do tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária avançada que ameaçava meu flanco esquerdo e libertando a linha diagonal para possível pressão futura. Este lance remove material inimigo mantendo minha estrutura segura.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "\"Executa a captura obrigatória única disponível, removendo um oponente e reposicionando a peça em [1,0] para maior segurança periférica.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 18,
+            "jogada": "[3,2] -> [1,0]",
+            "motivo": "\"Executa a única captura obrigatória disponível em [1,0], eliminando uma peça adversária para reduzir seu efetivo ofensivo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "A Dama avança pelo diagonal longo para [3,4], ocupando uma casa central ativa que ameaça peças adversárias e prepara futuras capturas, sendo mais agressiva e segura do que os avanços passivos das pedras menores.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[0,7] -> [5,2]",
+            "motivo": "A Dama ocupa [5,2] para controlar o centro e restringir os movimentos adversários, mantendo segurança e influência estratégica no tabuleiro. Este lance equilibra pressão ofensiva com estabilidade posicional, evitando zonas periféricas vulneráveis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 19,
+            "jogada": "[0,7] -> [2,5]",
+            "motivo": "Move a dama para [2,5], uma casa central segura que mantém o controle do tabuleiro sem se expor às pedras adversárias próximas, evitando riscos de captura imediata.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": null,
+            "motivo": "\"Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle do tabuleiro para futuras capturas.\" , \"linha_origem\": 3 , \"coluna_origem\": 4 , \"linha_destino\": 0 , \"coluna_destino\": 7}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 20,
+            "jogada": null,
+            "motivo": "\"Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle do tabuleiro para futuras capturas.\" , \"linha_origem\": 3 , \"coluna_origem\": 4 , \"linha_destino\": 0 , \"coluna_destino\": 7}",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[3,4] -> [0,7]",
+            "motivo": "Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle do tabuleiro para futuras capturas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[3,4] -> [5,2]",
+            "motivo": "Posiciona a dama em [5,2], uma casa central ativa na metade inferior que controla diagonais importantes sem se expor a capturas imediatas, equilibrando influência e segurança conforme a postura moderada.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 20,
+            "jogada": null,
+            "motivo": null,
+            "aceita": false,
+            "erro": "Não chamou a ferramenta mover_peca."
+        },
+        {
+            "turno_llm": 20,
+            "jogada": "[3,4] -> [0,7]",
+            "motivo": "A Dama avança para [0,7], ocupando a linha de base adversária (promoção) em uma casa segura que controla diagonais cruciais sem se expor a contra-ataques imediatos das peças inimigas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Captura uma peça adversária enquanto posiciona a Dama no centro do tabuleiro ([3,4]), maximizando seu controle diagonal e restringindo a mobilidade da dama inimiga em WK[7,0], o que é estrategicamente superior aos lances laterais.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Executa captura obrigatória mantendo a dama ativa no centro, maximizando seu alcance tático sobre o tabuleiro em vez de recuar para bordas menos influentes. Esta opção oferece melhor posicionamento estratégico que [4,3] ou [5,2].",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 21,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Captura a peça em [3,4], centralizando-se na casa segura [3,4] para controlar o tabuleiro e evitar ficar preso nas bordas.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[3,4] -> [1,2]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária avançada que ameaçava nossa estrutura. O lance mantém a dama ativa no centro e reduz o material inimigo sem expor a peça em rotas perigosas.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 22,
+            "jogada": null,
+            "motivo": "\"Executa a captura obrigatória única disponível, removendo uma peça adversária em [2,3] para reduzir o efetivo inimigo.\" , \"linha_origem\": 3 , \"coluna_origem\": 4 , \"linha_destino\": 1 , \"coluna_destino\": 2 }",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 22,
+            "jogada": null,
+            "motivo": "Executa a captura obrigatória única, removendo uma pedra adversária em [2,3] para reduzir seu efetivo. O movimento mantém a dama ativa no centro enquanto elimina ameaça imediata.\" , \"linha_origem\": 3 , \"coluna_origem\": 4 , \"linha_destino\": 1 , \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 22,
+            "jogada": null,
+            "motivo": "Executa a captura obrigatória única, removendo uma pedra adversária em [2,3] para reduzir seu efetivo. O movimento mantém a dama ativa no centro enquanto elimina ameaça imediata.\" , \"linha_origem\": 3 , \"coluna_origem\": 4 , \"linha_destino\": 1 , \"coluna_destino\": 2",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[3,4] -> [1,2]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 22,
+            "jogada": "[3,4] -> [1,2]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária para reduzir seu efetivo e manter a pressão ofensiva com segurança.\"},\\n{\"linha_origem\": 3,\\n\"coluna_origem\": 4,\\n\"linha_destino\": 1,\\n\"coluna_destino\": 2}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[1,0] -> [0,1]",
+            "motivo": "Promove imediatamente à dama ao atingir a última linha, aumentando drasticamente o poder de fogo e a mobilidade da peça. A nova dama poderá pressionar o adversário e criar ameaças futuras mais perigosas do que as peças comuns.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[1,0] -> [0,1]",
+            "motivo": "Promove a pedra à dama ao atingir a última linha ([0,1]), aumentando o poder material e a mobilidade da minha força restante contra a única dama adversária.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 23,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "\"A peça avança para a coluna lateral ([5,6]) evitando expor as peças centrais à pressão da dama e da pedra adversária, preservando a integridade da formação.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[0,1] -> [4,5]",
+            "motivo": "\"Executa captura obrigatória da peça W em [2,3], eliminando um adversário ativo e posicionando a Dama centralizada em [4,5] para exercer pressão contínua sobre o tabuleiro.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[0,1] -> [3,4]",
+            "motivo": "A Dama avança para [3,4], ocupando uma casa central ativa que controla diagonais críticas e ameaça a peça 'W' em [3,2], equilibrando ataque com boa posição. Esta é a jogada mais forte da dama disponível.\"}, linha_origem: 0, coluna_origem: 1, linha_destino: 3, coluna_destino: 4}",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 24,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "\"Avança a peça de [6,1] para [5,2], aproximando-se do centro sem expô-la a captura imediata pelas peças adversárias visíveis (WK em [7,2] e W em [3,2]), mantendo a segurança da formação defensiva.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[3,4] -> [5,2]",
+            "motivo": "Elimina a peça adversária que bloqueava o centro e desobstrui diagonais críticas para minha Dama, preparando ataques futuros. É a única captura obrigatória disponível e remove um ameaça imediata ao meu flanco esquerdo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[3,4] -> [5,2]",
+            "motivo": "\"Executa a captura obrigatória única disponível, removendo a peça adversária em [4,5] enquanto posiciona a Dama na linha 5 para ampliar seu alcance defensivo e ofensivo.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 25,
+            "jogada": "[3,4] -> [5,2]",
+            "motivo": "Executa a única captura obrigatória disponível, eliminando uma peça adversária avançada que ameaçava a base das minhas peças e reduzindo o material inimigo.\"},\\n\"linha_origem\": 3,\\n\"coluna_origem\": 4,\\n\"linha_destino\": 5,\\n\"coluna_destino\": 2",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 26,
+            "jogada": "[5,2] -> [0,7]",
+            "motivo": "\"Promove imediatamente a peça à dama ao atingir a última linha, aumentando drasticamente seu poder de controle do tabuleiro e criando novas ameaças diagonais.\"",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 26,
+            "jogada": null,
+            "motivo": "Avança a pedra de suporte para uma posição mais ativa e centralizada ([5,6]), fortalecendo o controle do tabuleiro e preparando-se para futuras manobras cooperativas com as outras peças.\" , \"linha_origem\": 6, \"coluna_origem\": 7, \"linha_destino\": 5, \"coluna_destino\": 6",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 26,
+            "jogada": null,
+            "motivo": "Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle sobre o tabuleiro.\" , \"linha_origem\": 5, \"coluna_origem\": 2, \"linha_destino\": 0, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 26,
+            "jogada": null,
+            "motivo": "Promove a peça à dama ao atingir a última linha, ampliando drasticamente sua mobilidade e poder de controle sobre o tabuleiro.\" , \"linha_origem\": 5, \"coluna_origem\": 2, \"linha_destino\": 0, \"coluna_destino\": 7",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 26,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 26,
+            "jogada": "[5,0] -> [4,1]",
+            "motivo": "Avança a pedra para [4,1], uma casa segura fora das diagonais de ataque imediata da Dama adversária em [4,5]. Este lance evita expor peças sensíveis e mantém a estrutura defensiva sem entrar em riscos desnecessários.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 27,
+            "jogada": null,
+            "motivo": "Avança para [4,3], uma casa central segura que controla as diagonais principais e pressiona a Dama adversária em [7,2], mantendo a iniciativa sem riscos desnecessários. Esta posição bloqueia o avanço branco e prepara futuras ameaças de captura na diagonal principal.\" , \"linha_origem\": 0, \"coluna_origem\": 7, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 27,
+            "jogada": null,
+            "motivo": "Posiciona a Dama em [4,3], uma casa central ativa que controla diagonais vitais e pressiona a peça branca em [7,2], mantendo a iniciativa ofensiva com segurança. Esta posição bloqueia o avanço inimigo e prepara futuras ameaças de captura na diagonal principal.\" , \"linha_origem\": 0, \"coluna_origem\": 7, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 27,
+            "jogada": null,
+            "motivo": "Avança a Dama para [4,3], ocupando uma casa central estratégica que controla diagonais críticas e pressiona a peça adversária em [7,2], mantendo a iniciativa ofensiva com segurança. Esta posição bloqueia o avanço branco e prepara futuras ameaças de captura na diagonal principal.\" , \"linha_origem\": 0, \"coluna_origem\": 7, \"linha_destino\": 4, \"coluna_destino\": 3",
+            "aceita": false,
+            "erro": "Argumentos de coordenada ausentes ou não-inteiros."
+        },
+        {
+            "turno_llm": 27,
+            "jogada": "[6,7] -> [5,6]",
+            "motivo": "(jogada aleatória do sistema -- a LLM não respondeu validamente)",
+            "aceita": false,
+            "erro": "Fallback aleatório do sistema após esgotar as tentativas."
+        },
+        {
+            "turno_llm": 27,
+            "jogada": "[0,7] -> [3,4]",
+            "motivo": "Posiciona a Dama no centro do tabuleiro para controlar diagonais cruciais e manter pressão ofensiva, equilibrando ataque e segurança sem expor a peça desnecessariamente.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 27,
+            "jogada": "[6,1] -> [5,2]",
+            "motivo": "Move a peça que estava na linha de ataque direto da Dama adversária ([7,2]) para [5,2], tirando-a do alcance imediato e protegendo-a contra futuras capturas ou manobras hostis.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 28,
+            "jogada": "[3,4] -> [5,6]",
+            "motivo": "Executa a única captura obrigatória disponível para eliminar a Dama adversária, removendo a maior ameaça e simplificando para um final de jogo favorável com múltiplas pedras contra zero.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 28,
+            "jogada": "[3,4] -> [5,6]",
+            "motivo": "Executa a única captura obrigatória disponível, removendo a dama adversária crítica. Esta troca é extremamente favorável ao remover o único contrapeso do oponente sem risco de exposição imediata.",
+            "aceita": true,
+            "erro": null
+        },
+        {
+            "turno_llm": 28,
+            "jogada": "[3,4] -> [5,6]",
+            "motivo": "\"A Dama captura obrigatoriamente a única peça adversária restante em [4,5], eliminando qualquer possibilidade de contra-ataque e consolidando a vitória com supremacia material.\"",
+            "aceita": true,
+            "erro": null
+        }
+    ],
+    "tentativas_justificativa_brancas": [],
+    "protocolo": {
+        "limite_lances": 120,
+        "modo_prompt": "turno_unico",
+        "temperatura": 0.7,
+        "top_p": 0.9,
+        "amostragem_enviada": true,
+        "manter_tentativas_rejeitadas_no_historico": true,
+        "oponente": {
+            "classe": "GreedyHeuristicAgent"
+        }
+    }
+}

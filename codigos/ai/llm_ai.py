@@ -3,6 +3,7 @@ import random
 import time
 from collections import Counter, defaultdict
 from copy import deepcopy
+from types import SimpleNamespace
 
 from openai import OpenAI
 
@@ -34,6 +35,16 @@ class CotaDiariaEsgotada(BateriaInterrompida):
         "Rode a bateria de novo quando a cota renovar (amanhã, ou com chaves "
         "novas) -- a sessão nova soma com esta na análise, e a memória do "
         "confronto continua de onde parou."
+    )
+
+
+class CreditoEsgotado(BateriaInterrompida):
+    """O saldo pré-pago da conta acabou: nenhuma chamada passa até recarregar."""
+
+    ORIENTACAO = (
+        "Compre mais créditos (ou confira o limite de gasto da conta) e rode a "
+        "bateria de novo -- a sessão nova soma com esta na análise, e a memória "
+        "do confronto continua de onde parou."
     )
 
 
@@ -188,6 +199,13 @@ class LLMAdversarialAgent:
         "invalid auth key", "permission_denied",
     )
 
+    # Saldo pré-pago esgotado (OpenAI). Também vem como 429, mas não passa com
+    # espera: insistir só trocaria os lances do modelo por lances sorteados.
+    MARCADORES_SEM_CREDITO = (
+        "credit_balance_exhausted", "insufficient_quota",
+        "exceeded your current quota", "billing_hard_limit",
+    )
+
     def __init__(self, provider_key, cor, api_key=None, model_name=None,
                  postura=posturas.MODERADO, nome_oponente=None, base_url=None):
         if cor not in (PRETO, BRANCO):
@@ -242,7 +260,8 @@ class LLMAdversarialAgent:
         # Idem para temperature/top_p: se algum provedor recusar, o agente
         # para de enviá-los -- e AVISA, porque isso quebra a igualdade de
         # amostragem entre os braços do experimento.
-        self._enviar_amostragem = True
+        # Provedor que já se sabe que recusa (sem_amostragem) nem tenta.
+        self._enviar_amostragem = not self.provider_cfg.get("sem_amostragem")
 
         self.registro_alucinacoes = {
             "erro_json_sintatico": 0,   # "não chamou a ferramenta / args malformados"
@@ -253,6 +272,10 @@ class LLMAdversarialAgent:
             "falha_api_ou_resposta": 0
         }
         self.ultimo_erro_api = None
+        # Tokens que o provedor informou em cada resposta, somados na partida
+        # (inclusive retentativas): é o que a conta da API cobra.
+        self.uso_tokens = {"chamadas": 0, "entrada": 0, "entrada_em_cache": 0,
+                           "saida": 0, "raciocinio": 0}
 
         # Qualidade da JUSTIFICATIVA. Registro separado do de alucinações
         # de propósito: não informar o motivo é uma falha de resposta ao
@@ -402,13 +425,14 @@ class LLMAdversarialAgent:
                 print(f"   [ROTAÇÃO API] {self.provider_label} -> chave no índice "
                       f"[{self.indice_chave_atual}] devido a uma falha/limite.")
 
-    def _chamar_modelo(self, mensagens):
+    def _chamar_modelo(self, mensagens, ferramenta=None):
         """Faz a chamada de chat completion, sempre com a mesma amostragem
-        (`TEMPERATURA`/`TOP_P`) para todos os provedores."""
+        (`TEMPERATURA`/`TOP_P`) para todos os provedores. `ferramenta`
+        troca a `mover_peca` por outra (o gerente do conselho de agentes)."""
         parametros = {
             "model": self.model_name,
             "messages": mensagens,
-            "tools": [self._tool_schema],
+            "tools": [ferramenta or self._tool_schema],
             "tool_choice": self._tool_choice_atual,
         }
         if self._enviar_amostragem:
@@ -417,22 +441,75 @@ class LLMAdversarialAgent:
         if self.provider_cfg.get("extra_body"):
             parametros["extra_body"] = self.provider_cfg["extra_body"]
         try:
-            return self.client.chat.completions.create(**parametros)
+            if self.provider_cfg.get("api_responses"):
+                resposta = self._chamar_responses(parametros)
+            else:
+                resposta = self.client.chat.completions.create(**parametros)
+            self._somar_uso(resposta)
+            return resposta
         except Exception as e:
             msg = str(e).lower()
             if self._tool_choice_atual == "required" and "tool_choice" in msg:
                 self._tool_choice_atual = "auto"
-                return self._chamar_modelo(mensagens)
+                return self._chamar_modelo(mensagens, ferramenta)
             if self._enviar_amostragem and ("temperature" in msg or "top_p" in msg):
                 print(f"   [AMOSTRAGEM] AVISO: {self.provider_label} recusou "
                       f"temperature/top_p ({e}). Seguindo com o padrão do "
                       f"provedor -- a amostragem deste braço NÃO é mais igual à "
                       f"dos outros; registre isso na metodologia.")
                 self._enviar_amostragem = False
-                return self._chamar_modelo(mensagens)
+                return self._chamar_modelo(mensagens, ferramenta)
             raise
 
+    def _chamar_responses(self, parametros):
+        """Mesma chamada pela API Responses da OpenAI (a única que aceita
+        ferramentas com o raciocínio ligado). Converte as mensagens e a
+        ferramenta do formato de chat e devolve a resposta no formato de chat,
+        para o resto do agente não mudar."""
+        entrada = []
+        for m in parametros["messages"]:
+            if m["role"] == "tool":
+                entrada.append({"type": "function_call_output", "call_id": m["tool_call_id"],
+                                "output": m["content"]})
+                continue
+            if m.get("content"):
+                entrada.append({"role": m["role"], "content": m["content"]})
+            for tc in m.get("tool_calls") or []:
+                entrada.append({"type": "function_call", "call_id": tc["id"],
+                                "name": tc["function"]["name"], "arguments": tc["function"]["arguments"]})
+        ferramentas = [{"type": "function", **t["function"]} for t in parametros["tools"]]
+        extras = {}
+        if "temperature" in parametros:
+            extras.update(temperature=parametros["temperature"], top_p=parametros["top_p"])
+        r = self.client.responses.create(
+            model=parametros["model"], input=entrada, tools=ferramentas,
+            tool_choice=parametros["tool_choice"], store=False,
+            reasoning={"effort": self.provider_cfg.get("raciocinio", "low")}, **extras)
+
+        chamadas = [SimpleNamespace(id=o.call_id, function=SimpleNamespace(name=o.name, arguments=o.arguments))
+                    for o in r.output if o.type == "function_call"]
+        u = r.usage
+        uso = SimpleNamespace(
+            prompt_tokens=u.input_tokens, completion_tokens=u.output_tokens,
+            prompt_tokens_details=SimpleNamespace(cached_tokens=getattr(u.input_tokens_details, "cached_tokens", 0)),
+            completion_tokens_details=SimpleNamespace(reasoning_tokens=getattr(u.output_tokens_details, "reasoning_tokens", 0)),
+        ) if u else None
+        mensagem = SimpleNamespace(content=r.output_text or None, tool_calls=chamadas or None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=mensagem)], usage=uso)
+
     # Helpers de leitura/escrita via MCP
+    def _somar_uso(self, resposta):
+        uso = getattr(resposta, "usage", None)
+        if uso is None:
+            return
+        detalhes_entrada = getattr(uso, "prompt_tokens_details", None)
+        detalhes_saida = getattr(uso, "completion_tokens_details", None)
+        self.uso_tokens["chamadas"] += 1
+        self.uso_tokens["entrada"] += getattr(uso, "prompt_tokens", 0) or 0
+        self.uso_tokens["entrada_em_cache"] += getattr(detalhes_entrada, "cached_tokens", 0) or 0
+        self.uso_tokens["saida"] += getattr(uso, "completion_tokens", 0) or 0
+        self.uso_tokens["raciocinio"] += getattr(detalhes_saida, "reasoning_tokens", 0) or 0
+
     def _mcp_chamar(self, mcp_server, method, params, req_id=0):
         payload = json.dumps({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params})
         resposta = json.loads(mcp_server.handle_request(payload))
@@ -698,6 +775,10 @@ class LLMAdversarialAgent:
         msg = str(erro).lower()
         eh_cota = ("429" in msg or "resource_exhausted" in msg or "quota" in msg)
         return eh_cota and any(marca in msg for marca in self.MARCADORES_COTA_DIARIA)
+
+    def _eh_sem_credito(self, erro):
+        msg = str(erro).lower()
+        return any(m in msg for m in self.MARCADORES_SEM_CREDITO)
 
     def _eh_chave_inutilizavel(self, erro):
         msg = str(erro).lower()
@@ -967,6 +1048,12 @@ class LLMAdversarialAgent:
                 tempo_total_turno += (fim - inicio)
                 self.registro_falhas_infra["falha_api_ou_resposta"] += 1
                 self.ultimo_erro_api = str(e)
+
+                if self._eh_sem_credito(e):
+                    raise CreditoEsgotado(
+                        f"Saldo da conta de {self.provider_label} ({self.model_name}) "
+                        f"esgotado. Último erro: {e}"
+                    )
 
                 # --- Cota DIÁRIA: esperar não resolve -----------------------
                 # Não consome `tentativas_infra` de propósito: cada chave tem

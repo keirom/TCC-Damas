@@ -82,7 +82,7 @@ def preparar(pool, copiar_modelo=False):
                 ok = _rodar(["ssh", *OPCOES_SSH, s.ssh, f"{ambiente}bash ~/{DESTINO}/preparar_servidor.sh"])
             print(f"=== {s.nome}: {'OK' if ok else 'FALHOU'} ===")
             tudo_ok = tudo_ok and ok
-    print("\nPróximo passo: python servidor_testes.py --tuneis --verificar")
+    print("\nPróximo passo: python executar_bateria.py pessoas --tuneis --verificar")
     return tudo_ok
 
 
