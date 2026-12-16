@@ -38,7 +38,7 @@ ETAPAS = [
     (7, ETAPAS_DIR + "etapa7_tabelas_latex.py",
      "Tabelas em LaTeX do benchmark -> tabelas/latex/", [[]], True),
     (8, ETAPAS_DIR + "etapa8_analises_complementares.py",
-     "Desfecho c/ IC, aprendizado, comparação entre LLMs, postura x estilo, justificativa, "
+     "Desfecho c/ IC, aprendizado, comparação entre LLMs, persona x estilo, justificativa, "
      "material, tempo x qualidade e humanos -> graficos/<desfecho|aprendizado|...>/", [[]], False),
     (9, COMPL + "analisar_forca_bradley_terry.py",
      "Escala de força comum (Bradley-Terry) de LLMs, algoritmos, aleatório e pessoas -> analises/forca/",
@@ -80,7 +80,7 @@ ETAPAS = [
      "Entregas de peças no início, meio e fim do jogo, cada lance avaliado por busca de 6 meios-lances "
      "(a 1ª vez leva horas; depois só avalia partidas novas) -> analises/entregas_por_fase/", [[]], False),
     (23, COMPL + "analisar_experimento_conselho.py",
-     "Conselho de agentes (três posturas propõem, um gerente escolhe) x agente único, e a escolha do "
+     "Conselho de agentes (três personas propõem, um gerente escolhe) x agente único, e a escolha do "
      "gerente entre as propostas -> experimentos/conselho/resultados/", [[]], False),
     (24, COMPL + "analisar_elo.py",
      "Rating Elo sequencial (como nos sites de xadrez) com as mesmas partidas da etapa 9 -> analises/elo/",
@@ -91,6 +91,9 @@ ETAPAS = [
     (26, ETAPAS_DIR + "reunir_resultados.py",
      "Reúne o que entra na monografia, por seção, com um índice, e atualiza as figuras da monografia "
      "-> resultados/", [["--monografia"]], False),
+    (27, ETAPAS_DIR + "explicar_graficos.py",
+     "Escreve em cada pasta de graficos/ um explicacao_dos_graficos.txt explicando cada gráfico "
+     "(eixos, cálculo, intervalo de confiança, intuição e cuidados) -> graficos/", [[]], False),
 ]
 PRINCIPAIS = {n for n, *_ in ETAPAS if n <= 8}
 

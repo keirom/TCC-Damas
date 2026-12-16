@@ -74,9 +74,7 @@ sns.set_theme(style="whitegrid")
 
 
 def nome_limpo_oponente(nome: str) -> str:
-    """Remove o prefixo numérico (ex.: '3_Minimax_Simples_P3' -> 'Minimax Simples P3')."""
-    import re
-    return re.sub(r'^\d+_', '', nome).replace('_', ' ')
+    return desc.oponente(nome)
 
 
 # 2. Define uma ORDEM FIXA de categorias (tipos de jogada), pela frequência

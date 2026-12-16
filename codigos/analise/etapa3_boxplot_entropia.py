@@ -42,7 +42,7 @@ df = recorte.filtrar(df, LLM_ALVO)
 
 
 def nome_legivel(nome: str) -> str:
-    return re.sub(r'^\d+_', '', str(nome)).replace('_', ' ')
+    return desc.oponente(nome)
 
 
 def _chave_ordenacao_oponente(nome):
@@ -54,11 +54,11 @@ def _chave_ordenacao_oponente(nome):
     return (0, int(prefixo)) if prefixo.isdigit() else (1, str(nome))
 
 
-# Ordena os oponentes pela taxa de vitória sobre a LLM (mesma ordem de
-# "força" usada na Figura 2(b) do artigo), quando esse dado existir;
-# senão cai para ordem alfabética dos prefixos numéricos originais.
+# Ordena pela taxa de vitória sobre a LLM quando esse dado existe; senão, pela ordem fixa dos oponentes.
 caminho_forca = saida('entropia_media_por_algoritmo.csv')
-if os.path.exists(caminho_forca):
+ORDEM_POR_FORCA = os.path.exists(caminho_forca)
+SUFIXO_ORDEM = ' (ordenado por taxa de vitória sobre a LLM, do mais fraco ao mais forte)' if ORDEM_POR_FORCA else ''
+if ORDEM_POR_FORCA:
     forca = pd.read_csv(caminho_forca).sort_values('taxa_vitoria_algoritmo')
     presentes = set(df['oponente'].unique())
     oponentes_ordenados = [o for o in forca['oponente'].tolist() if o in presentes]
@@ -111,12 +111,12 @@ def plotar_boxplot_algoritmo_vs(jogador_llm, nome_arquivo):
 
     ax.set_xticks(range(len(rotulos_x)))
     ax.set_xticklabels(rotulos_x, rotation=20, ha='right', fontsize=10)
-    ax.set_xlabel('Oponente (ordenado por taxa de vitória sobre a LLM, do mais fraco ao mais forte)', fontsize=10.5)
+    ax.set_xlabel('Oponente' + SUFIXO_ORDEM, fontsize=10.5)
     ax.set_ylabel('Entropia normalizada por janela', fontsize=10.5)
     ax.set_ylim(0, 1.15)
     ax.set_title(f'Distribuição da entropia (diversidade de jogadas): Algoritmo vs. {jog.rotulo(jogador_llm)}', fontsize=14, fontweight='bold')
     handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[:2], labels[:2], title=None, fontsize=10, loc='upper left')
+    ax.legend(handles[:2], [jog.rotulo(l) for l in labels[:2]], title=None, fontsize=10, loc='upper left')
     fig.tight_layout()
     caminho = saida(nome_arquivo, jogador=jogador_llm)
     desc.salvar(fig, caminho, dpi=300, bbox_inches='tight')
@@ -168,13 +168,13 @@ for jogador_alvo in jog.jogadores_presentes(df):
         plotar_boxplot_individual(
             jogador_alvo, nome_arquivo,
             'Distribuição da entropia das jogadas -- Algoritmos clássicos',
-            'Algoritmo (ordenado por taxa de vitória sobre a LLM)',
+            'Algoritmo' + SUFIXO_ORDEM,
         )
     else:
         plotar_boxplot_individual(
             jogador_alvo, nome_arquivo,
             f'Distribuição da entropia das jogadas -- {jog.rotulo(jogador_alvo)}, por confronto',
-            'Confronto (ordenado pela taxa de vitória do algoritmo sobre a LLM)',
+            'Confronto' + SUFIXO_ORDEM,
         )
 
 # 4. Estatísticas descritivas de apoio (pra conferir os boxplots por número)

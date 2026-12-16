@@ -15,8 +15,8 @@ SAIDA = RAIZ / "analises" / "poder"
 # 15 testes (alfa 0,05/15).
 ALEATORIO_N = 300
 TAXAS_ALEATORIO = {"Gulosos (cerca de 50%)": 0.50, "Q-Learning (20,7%)": 0.207, "Busca (cerca de 0,5%)": 0.005}
-AMOSTRAS_LLM = {"Gemini, 30 partidas": 30, "Gemini, 10 partidas (uma postura)": 10,
-                "Modelos locais, 300 partidas": 300, "Modelos locais, 100 partidas (uma postura)": 100}
+AMOSTRAS_LLM = {"Gemini, 30 partidas": 30, "Gemini, 10 partidas (uma persona)": 10,
+                "Modelos locais, 300 partidas": 300, "Modelos locais, 100 partidas (uma persona)": 100}
 ALFAS = {"sem correção": 0.05, "Holm, pior caso": 0.05 / 15}
 PODER, REPETICOES = 0.80, 2000
 

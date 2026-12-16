@@ -1,0 +1,106 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/gemini_2_5_flash/aprendizado/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Gemini 2.5 Flash (API do Google); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_aprendizado_resumo.png
+====================================================================================================
+
+O QUE MOSTRA
+O resumo, em um mapa, da tendência da LLM Gemini 2.5 Flash ao longo das partidas, com as três
+personas somadas.
+
+(EIXOS E ELEMENTOS)
+Linha: oponente. Coluna: medida. O número é o ρ de Spearman com o sinal ajustado para que positivo
+seja sempre melhora. Verde = melhora, amarelo claro = sem tendência, vermelho = piora. Cinza =
+medida que não variou. Estrelas: * p < 0,05, ** p < 0,01, *** p < 0,001.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há; as estrelas vêm do teste de Spearman, sem correção para múltiplos testes.
+
+O QUE APARECE AQUI
+Há 9 correlações calculáveis, e o maior |ρ| é 0,25. Só por acaso, cerca de 0,5 teriam p < 0,05; aqui
+foram 0.
+
+INTUIÇÃO: PARA QUE SERVE
+Responde de uma vez se a memória entre partidas ajuda. Uma célula isolada com estrela não basta: com
+até 18 testes, cerca de uma aparece por acaso.
+
+CUIDADOS
+A ordem é contada dentro de cada persona, então as três são sobrepostas, e não encadeadas.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Estrelas (*, ** e ***)
+  O que é: uma forma curta de mostrar o valor p dentro da figura.
+  Valores: * quer dizer p < 0,05; ** quer dizer p < 0,01; *** quer dizer p < 0,001. Sem estrela, p
+    de 0,05 ou mais.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Múltiplos testes
+  O que é: o problema que a correção de Holm resolve: quanto mais comparações se fazem, maior a
+    chance de alguma parecer significativa só por sorte.
+  Valores: com 20 testes e nenhuma diferença real, espera-se 1 com p < 0,05.
+
+JOGADORES E ALGORITMOS
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Memória entre partidas
+  O que é: resumo das partidas anteriores contra o mesmo adversário, que a LLM recebe no início de
+    cada partida nova.

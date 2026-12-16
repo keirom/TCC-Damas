@@ -1,0 +1,124 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/qwen3_6_35b_a3b/aprendizado/4_Minimax_AlphaBeta_P5
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Qwen3.6 35B-A3B (MoE com 3B ativos, Ollama local); contra Alpha-Beta (d=5)
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_aprendizado.png
+====================================================================================================
+
+O QUE MOSTRA
+Se a LLM Qwen3.6 35B-A3B melhora ao longo das partidas contra o Minimax com poda Alpha-Beta
+(profundidade 5): vitórias, lances que perdem vantagem e alucinações, por persona.
+
+(EIXOS E ELEMENTOS)
+Eixo X: ordem da partida no confronto (1 = a primeira; a memória das anteriores vai crescendo). Eixo
+Y: a medida de cada painel. A linha é a média móvel de 20 partidas, por isso só começa na partida
+20. Os pontos claros são as partidas, menos no painel de vitórias.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há faixa. A legenda traz o ρ de Spearman entre a ordem e a medida (de -1 a 1, 0 = sem tendência)
+e o p, calculados com as partidas, e não com a linha suavizada. Quando a medida não variou, a
+legenda mostra 'ρ = -, p = -', e as três linhas ficam sobrepostas.
+
+O QUE APARECE AQUI
+  vitórias: agressiva sem variação; moderada sem variação; defensiva sem variação
+  lances que perdem vantagem: agressiva ρ = 0,06 (p = 0,581), média de 42,9 na 1ª metade e 45,0 na
+    2ª; moderada ρ = 0,13 (p = 0,215), média de 43,9 na 1ª metade e 43,6 na 2ª; defensiva ρ = 0,02
+    (p = 0,819), média de 43,4 na 1ª metade e 41,8 na 2ª
+  alucinações: agressiva ρ = -0,13 (p = 0,182), média de 19,7 na 1ª metade e 17,2 na 2ª; moderada ρ
+    = 0,07 (p = 0,490), média de 9,8 na 1ª metade e 13,9 na 2ª; defensiva ρ = 0,01 (p = 0,956),
+    média de 12,0 na 1ª metade e 12,1 na 2ª
+
+INTUIÇÃO: PARA QUE SERVE
+Se a memória entre partidas ajudasse, as vitórias subiriam e os erros e alucinações cairiam.
+
+CUIDADOS
+Médias móveis criam ondas que parecem tendência mesmo em dados aleatórios: confie no ρ, e não no
+desenho.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Média móvel
+  O que é: a média das últimas partidas, recalculada a cada partida nova. Serve para ver a tendência
+    sem o sobe e desce de cada uma.
+
+JOGADORES E ALGORITMOS
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.
+
+Memória entre partidas
+  O que é: resumo das partidas anteriores contra o mesmo adversário, que a LLM recebe no início de
+    cada partida nova.

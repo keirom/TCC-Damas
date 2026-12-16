@@ -1,0 +1,195 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/heatmap/4_Minimax_AlphaBeta_P5/postura_defensivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); contra Alpha-Beta (d=5); persona defensiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Tag principal: cada lance recebe uma ou mais etiquetas (tags), como captura simples, entrega de peça
+ou controle do centro. A tag principal é uma só por lance, escolhida por prioridade, nesta ordem:
+captura múltipla, captura simples, captura subótima, entrega de peça, troca desfavorável, ameaça
+dupla, bloqueio de ameaça, nova ameaça aberta, promoção desperdiçada, sacrifício, promoção, controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Há
+17 tags, mas só 16 aparecem como principal: a captura subótima nunca, porque toda captura subótima
+também é simples ou múltipla. Pelo mesmo motivo, uma captura que termina em troca desfavorável
+aparece como captura.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. heatmap_transicoes.png
+====================================================================================================
+
+O QUE MOSTRA
+A chance de cada tipo de lance depois de cada tipo, para a LLM Llama 3.1 8B na persona defensiva,
+contra o Minimax com poda Alpha-Beta (profundidade 5).
+
+(EIXOS E ELEMENTOS)
+Linha: tipo do lance atual. Coluna: tipo do lance seguinte do mesmo jogador (e não a resposta do
+adversário). O número é a probabilidade; cada linha soma 1. Cor: amarelo = perto de 0, roxo escuro =
+perto de 1. O título traz o total de transições.
+
+COMO É CALCULADO
+Em cada partida, percorre-se a sequência de lances do jogador e conta-se cada par (atual, seguinte).
+Depois, cada linha é dividida pelo seu total.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+São 1.947 transições. As mais prováveis, entre as linhas com pelo menos 30 casos: depois de
+sacrifício, captura simples (0,79); depois de avanço posicional simples, entrega de peça (0,50);
+depois de troca desfavorável, troca desfavorável (0,43). Linhas com menos de 30 casos, que não devem
+ser interpretadas: captura múltipla, ameaça dupla (garfo), bloqueio de ameaça, nova ameaça aberta.
+
+INTUIÇÃO: PARA QUE SERVE
+Revela sequências típicas. Algumas são consequência da regra: como a captura é obrigatória, depois
+de um sacrifício é comum o próprio jogador recapturar, e por isso a coluna de captura simples
+costuma ser escura.
+
+CUIDADOS
+Uma linha com poucos casos pode mostrar 1,00 por causa de um único par. As contagens estão na tabela
+transicoes_contagem, em tabelas/csv/.
+
+====================================================================================================
+2. heatmap_transicoes_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+A chance de ganhar vantagem, perder vantagem ou não alterar, conforme o que aconteceu no lance
+anterior do mesmo jogador: a LLM Llama 3.1 8B na persona defensiva, contra o Minimax com poda
+Alpha-Beta (profundidade 5).
+
+(EIXOS E ELEMENTOS)
+Linha: impacto do lance atual. Coluna: impacto do lance seguinte do mesmo jogador. Cada linha soma
+1.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Depois de um lance que perde vantagem (909 casos), o seguinte ganha em 14,5% e perde de novo em
+41,4%. Para comparar, depois de um lance neutro o seguinte perde em 60,8% e, depois de um que ganha,
+em 61,3%.
+
+INTUIÇÃO: PARA QUE SERVE
+Pergunta se um erro puxa outro. A leitura correta compara as linhas: só há efeito cascata se a
+chance de perder depois de uma perda for bem maior que depois de um lance neutro.
+
+CUIDADOS
+A diferença entre linhas também reflete a fase e a dificuldade da posição, que duram mais de um
+lance.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+TIPOS DE GRÁFICO
+
+Heatmap (mapa de calor) e matriz de transição
+  O que é: tabela colorida em que a cor representa o valor da célula. Na matriz de transição, a
+    linha é o lance atual, a coluna é o lance seguinte, e o número é a chance de um vir depois do
+    outro.
+
+JOGADORES E ALGORITMOS
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

@@ -26,6 +26,7 @@ from codigos.engine.piece import Piece          # noqa: E402
 from codigos.engine.constants import BRANCO, PRETO  # noqa: E402
 from codigos.analise.categorias_jogadas import categoria_da_tag  # noqa: E402
 from codigos.analise import lances_ruins as ruins  # noqa: E402
+from codigos.analise.dados_partidas import sessao_desistida  # noqa: E402
 
 
 # 1) Parsing dos arquivos *_lances.txt
@@ -757,7 +758,7 @@ def varrer_resultados(resultados_dir, out_dir):
     sessoes = sorted(
         str(d.relative_to(raiz_resultados))
         for d in raiz_resultados.rglob("Sessao_*")
-        if d.is_dir()
+        if d.is_dir() and not sessao_desistida(d.as_posix())
     )
 
     if not sessoes:

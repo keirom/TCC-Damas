@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import threading
 import time
@@ -20,8 +21,27 @@ def pastas_dos_humanos():
     return pastas
 
 
+PREFIXO_LONGO = "\\\\?\\"
+
+
+def caminho_longo(p):
+    """No Windows, o prefixo \\\\?\\ libera caminhos acima de 260 caracteres."""
+    p = Path(p).expanduser().resolve()
+    s = str(p)
+    if os.name != "nt" or s.startswith(PREFIXO_LONGO):
+        return p
+    return Path(PREFIXO_LONGO + "UNC\\" + s[2:]) if s.startswith("\\\\") else Path(PREFIXO_LONGO + s)
+
+
+def sem_prefixo(p):
+    s = str(p)
+    if s.startswith(PREFIXO_LONGO + "UNC\\"):
+        return "\\\\" + s[len(PREFIXO_LONGO) + 4:]
+    return s[len(PREFIXO_LONGO):] if s.startswith(PREFIXO_LONGO) else s
+
+
 def _raiz_comum(pasta):
-    for raiz in (caminhos.RAIZ, Path(caminhos.DADOS_TESTE or caminhos.RAIZ)):
+    for raiz in (Path(caminhos.DADOS_TESTE or caminhos.RAIZ), caminhos.RAIZ):
         try:
             return pasta.resolve().relative_to(Path(raiz).resolve())
         except ValueError:
@@ -34,7 +54,7 @@ class Backup:
     a cada série encerrada. Só copia o que mudou e nunca apaga nada no destino."""
 
     def __init__(self, destino):
-        self.destino = Path(destino).expanduser() / "backup_tcc_participantes"
+        self.destino = caminho_longo(destino) / "backup_tcc_participantes"
         self.ultimo = None
         self.erro = None
         self._pedido = threading.Event()
@@ -66,7 +86,7 @@ class Backup:
                 self.erro = None
             except Exception as e:
                 self.erro = f"{type(e).__name__}: {e}"
-                print(f"[BACKUP] FALHOU ({self.erro}) -- confira se {self.destino} está acessível")
+                print(f"[BACKUP] FALHOU ({self.erro}) -- confira se {sem_prefixo(self.destino)} está acessível")
             return copiados
 
     def _laco(self):
@@ -77,4 +97,4 @@ class Backup:
             self.agora()
 
     def estado(self):
-        return {"destino": str(self.destino), "ultimo": self.ultimo, "erro": self.erro}
+        return {"destino": sem_prefixo(self.destino), "ultimo": self.ultimo, "erro": self.erro}

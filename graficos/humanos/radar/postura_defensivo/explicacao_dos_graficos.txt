@@ -1,0 +1,191 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/radar/postura_defensivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas; persona defensiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Porcentagem por tag: conta todas as tags do lance, não só a principal. É o número de lances com
+aquela tag dividido pelo número de lances do jogador. Como um lance pode ter várias tags, as
+porcentagens não somam 100%.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_radar_categorias.png
+====================================================================================================
+
+O QUE MOSTRA
+As categorias de jogada da LLM Qwen2.5 7B na persona defensiva, num radar com um eixo por categoria
+e uma linha só, porque as pessoas formam um único grupo de adversários.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor. O valor de um eixo é a
+soma das porcentagens das tags da categoria.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Soma das porcentagens das tags de cada categoria (o eixo 'Outras' é omitido de propósito):
+  Capturas: 19,0
+  Erros e Sacrifícios: 85,1
+  Táticas de Ameaça: 12,2
+  Promoção: 0,9
+  Posicionais: 109,0
+
+INTUIÇÃO: PARA QUE SERVE
+Compara muitos grupos de uma vez. Olhe cada eixo separadamente: a área do polígono não tem
+significado.
+
+CUIDADOS
+Como um lance pode ter duas tags da mesma categoria, um eixo pode passar de 100 (Posicionais costuma
+passar). ATENÇÃO: o eixo 'Outras' não é uma categoria de jogada. Por um defeito do código, ele soma
+as três classes de impacto (que já dão 100) e as colunas de lances ruins, passa sempre de 100 e
+achata os demais eixos. Ignore-o.
+
+====================================================================================================
+2. grafico_radar_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+O impacto dos lances da LLM Qwen2.5 7B na persona defensiva num radar de três eixos, com uma linha
+só, porque as pessoas formam um único grupo de adversários.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+Em 2.302 lances: ganha 14,4%, perde 38,0%, não altera 47,6%. O adversário perde vantagem em 16,1%
+dos lances dele, ou seja, a LLM perde vantagem 22,0 pontos percentuais a mais.
+
+INTUIÇÃO: PARA QUE SERVE
+São os mesmos números das barras de impacto, em outra forma, útil para ver se os grupos se
+sobrepõem.
+
+CUIDADOS
+Em cada linha os três valores somam 100, então um só aumenta se outro diminuir.
+
+====================================================================================================
+3. grafico_radar_tipos.png
+====================================================================================================
+
+O QUE MOSTRA
+Quatro radares com 13 categorias de lance, comparando as pessoas (roxo) e a LLM Qwen2.5 7B na
+persona defensiva.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor. Painel 1, ataque:
+captura, promoção, ataque (garfo). Painel 2, posição: defesa, desenvolvimento, ocupação de espaço.
+Painel 3, riscos: exposição de peça, perda de material, troca mal calculada, oportunidade perdida.
+Painel 4, alucinações, só da LLM: falha de formato, violação de regra, percepção do tabuleiro.
+
+COMO É CALCULADO
+% dos lances do jogador em que a categoria aparece, contando todas as tags e o tipo de lance ruim.
+Nas alucinações, turnos com ao menos uma tentativa recusada daquele tipo, divididos pelos lances da
+LLM. Aqui o algoritmo conta só as partidas contra esta persona.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Categorias em que a LLM aparece mais que as pessoas: Exposição de peça (38,2% contra 16,1%), Perda
+de material (21,4% contra 3,5%), Troca mal calculada (29,6% contra 12,0%). Categorias em que aparece
+menos: Captura (18,4% contra 40,7%), Promoção (0,9% contra 6,0%), Ocupação de espaço (41,5% contra
+45,8%). Alucinações da LLM, em % dos lances: Falha de formato 0,0, Violação de regra 1,5, Percepção
+do tabuleiro 1,5.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra em quais aspectos os dois lados diferem no mesmo confronto.
+
+CUIDADOS
+A LLM não está necessariamente do lado pior: contra os gulosos, por exemplo, é comum ela expor menos
+peças que eles. A escala de cada painel é a mesma em todos os confrontos deste modelo, e o das
+alucinações tem escala própria, bem menor.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE GRÁFICO
+
+Radar
+  O que é: gráfico em forma de teia, com um eixo para cada medida saindo do centro. Quanto mais
+    longe do centro, maior o valor. Compara-se eixo por eixo; a área da figura não tem significado.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.

@@ -11,6 +11,7 @@ from codigos.ai import llm_providers, posturas
 from codigos.ai.llm_ai import LLMAdversarialAgent
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
+from codigos.humano import modo_arvore
 from codigos.humano.memoria_serie import MemoriaDaSerie
 from codigos.humano.web.servidores_llm import PROVEDOR, _get_json
 
@@ -119,7 +120,11 @@ def teste_carga(pool, jogadores, lances=15, pensar=(4.0, 12.0)):
         postura = rng.choice(posturas.ORDEM_POSTURAS)
         memoria = MemoriaDaSerie(PROVEDOR, f"ZZCARGA{i:02d}", "avancado")
         memoria.definir_postura(postura)
-        agente = _agente(servidor, postura, memoria)
+        if modo_arvore.ATIVO:
+            agente = modo_arvore.criar_agente(PROVEDOR, PRETO, ["ollama"], base_url=servidor.url)
+            agente.memoria = memoria
+        else:
+            agente = _agente(servidor, postura, memoria)
         gc = GameController(primeiro_jogador=BRANCO)
         try:
             for _ in range(lances):

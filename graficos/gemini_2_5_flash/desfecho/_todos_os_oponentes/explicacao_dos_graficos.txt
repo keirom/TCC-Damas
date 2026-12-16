@@ -1,0 +1,169 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/gemini_2_5_flash/desfecho/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Gemini 2.5 Flash (API do Google); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_desfecho.png
+====================================================================================================
+
+O QUE MOSTRA
+As vitórias, os empates e as derrotas da LLM Gemini 2.5 Flash em cada confronto, por persona (10
+partidas por barra).
+
+(EIXOS E ELEMENTOS)
+Cada barra vai de 0 a 100%: verde = vitória da LLM, cinza = empate, vermelho = derrota. À direita, a
+% de vitórias e o n. O traço preto é o intervalo de confiança da vitória. Hachura indica menos de 30
+partidas (todos os confrontos do Gemini e do GPT-6 Luna).
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, sobre a % de vitórias. Com 100 partidas e 50% de vitórias, a margem é de cerca de 10
+pontos para cada lado; com 10 partidas, de cerca de 26.
+
+O QUE APARECE AQUI
+  Guloso Material: 56,7% de vitórias nas 30 partidas (IC 39,2% a 72,6%), empates: 0; por persona:
+    agressiva 20%, moderada 60%, defensiva 90% (p = 0,007)
+  Guloso Heurístico: 43,3% de vitórias nas 30 partidas (IC 27,4% a 60,8%), empates: 0; por persona:
+    agressiva 40%, moderada 20%, defensiva 70% (p = 0,100)
+  Minimax: 0,0% de vitórias nas 30 partidas (IC 0,0% a 11,4%), empates: 0; por persona: agressiva
+    0%, moderada 0%, defensiva 0% (p não calculável)
+  Alpha-Beta: 0,0% de vitórias nas 30 partidas (IC 0,0% a 11,4%), empates: 0; por persona: agressiva
+    0%, moderada 0%, defensiva 0% (p não calculável)
+  Q-Learning: 33,3% de vitórias nas 30 partidas (IC 19,2% a 51,2%), empates: 0; por persona:
+    agressiva 30%, moderada 20%, defensiva 50% (p = 0,506)
+  MCTS: 0,0% de vitórias nas 30 partidas (IC 0,0% a 11,4%), empates: 0; por persona: agressiva 0%,
+    moderada 0%, defensiva 0% (p não calculável)
+
+INTUIÇÃO: PARA QUE SERVE
+É o resultado principal. O p no título de cada bloco testa se a persona muda a chance de vitória
+naquele confronto (qui-quadrado, ou permutação quando há poucos casos). Intervalos que se sobrepõem
+muito são coerentes com ausência de efeito.
+
+CUIDADOS
+Os p não têm correção para múltiplos testes; a correção de Holm está no relatório geral, seção 10.
+'p não calculável' ou 'sem variação' aparece quando todas as partidas tiveram o mesmo resultado.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste qui-quadrado
+  O que é: verifica se duas classificações têm relação, por exemplo a persona e o resultado. Compara
+    a contagem de cada combinação com a que seria esperada se uma não tivesse nada a ver com a
+    outra.
+  Valores: o resultado é um valor p. Um p pequeno diz que há relação, mas não diz se ela é forte
+    (isso é o V de Cramér) nem onde está (isso é o resíduo ajustado). Quando alguma contagem
+    esperada é menor que 5, o p é calculado por permutação.
+  Exemplo: a LLM venceu 15 dos 317 jogos contra pessoas. Se o domínio não importasse, seriam
+    esperadas 7,8 vitórias nos 165 jogos contra pessoas de domínio baixo. Foram 13, e p = 0,026.
+
+Teste de permutação
+  O que é: calcula o p embaralhando os próprios dados. Se a persona não importa, trocar as personas
+    entre as partidas não deveria mudar nada. O computador embaralha 5.000 vezes e conta em quantas
+    a diferença ficou tão grande quanto a real.
+  Valores: a fração de embaralhamentos que igualam ou passam a diferença real é o valor p. Serve
+    para amostras pequenas, em que a fórmula comum não é confiável.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+Múltiplos testes
+  O que é: o problema que a correção de Holm resolve: quanto mais comparações se fazem, maior a
+    chance de alguma parecer significativa só por sorte.
+  Valores: com 20 testes e nenhuma diferença real, espera-se 1 com p < 0,05.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Desfecho
+  O que é: o resultado final da partida: vitória, empate ou derrota.

@@ -22,6 +22,31 @@ def normalizar_sessao(sessao) -> str:
     return str(sessao).replace("\\", "/")
 
 
+def chave_sessao(sessao) -> str:
+    """'.../humanos/0_Humano/agressivo/Sessao_x' -> 'agressivo/Sessao_x'."""
+    return "/".join(normalizar_sessao(sessao).rstrip("/").split("/")[-2:])
+
+
+@lru_cache(maxsize=None)
+def sessoes_desistidas() -> frozenset:
+    """Jogos em que a pessoa desistiu: ficam fora de todas as análises das
+    pessoas, porque a vitória da LLM não veio do tabuleiro."""
+    import json
+    chaves = set()
+    for arq in sorted((Path(caminhos.PARTICIPANTES) / "series").glob("*.json")):
+        try:
+            s = json.loads(arq.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        chaves.update(chave_sessao(j.get("sessao", "")) for j in s.get("jogos", []) if j.get("desistencia"))
+    return frozenset(chaves)
+
+
+def sessao_desistida(caminho) -> bool:
+    partes = normalizar_sessao(caminho).split("/")
+    return OPONENTE_HUMANO in partes and chave_sessao(caminho) in sessoes_desistidas()
+
+
 def rotulo_llm(pasta_llm: str) -> str:
     """"qwen2_5_7b" -> "Qwen Local" (o mesmo rótulo da coluna `llm` da Etapa 1)."""
     if pasta_llm == caminhos.PASTA_HUMANOS:
@@ -61,7 +86,7 @@ def descontar_fallbacks_do_servidor(d, pasta_sessao):
 
 def carregar_partidas(incluir_humano=False) -> pd.DataFrame:
     """Uma linha por partida CONCLUÍDA (o simulador só grava o benchmark no
-    fim da partida). Colunas extras: llm, oponente, postura, sessao,
+    fim da partida). Colunas extras: llm, oponente, persona, sessao,
     partida, resultado, vitoria (0/1), ordem (1 = primeira partida daquele
     confronto, em ordem cronológica -- é a ordem em que a memória entre
     partidas foi acumulando)."""
@@ -70,7 +95,7 @@ def carregar_partidas(incluir_humano=False) -> pd.DataFrame:
     for csv in sorted(raiz.glob("*/*/*/Sessao_*/benchmark_global.csv")):
         rel = csv.parent.relative_to(raiz)
         pasta_llm, oponente, postura, _ = rel.parts
-        if oponente == OPONENTE_HUMANO and not incluir_humano:
+        if oponente == OPONENTE_HUMANO and (not incluir_humano or sessao_desistida(rel.as_posix())):
             continue
         try:
             d = pd.read_csv(csv)

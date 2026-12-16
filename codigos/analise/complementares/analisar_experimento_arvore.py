@@ -305,7 +305,7 @@ def grafico_arvore(por_op, dec, caminho):
     base = principal.drop_duplicates("oponente").set_index("oponente")
     x = np.arange(len(ops))
     ax.bar(x - 0.4 + largura / 2, base.loc[ops, "vitorias_bateria_pct"], largura, color=COR["bateria"],
-           label="sem árvore (bateria, postura moderada)")
+           label="sem árvore (bateria, persona moderada)")
     for xx, val in zip(x - 0.4 + largura / 2, base.loc[ops, "vitorias_bateria_pct"]):
         ax.text(xx, val + 1.2, f"{val:.0f}", ha="center", fontsize=7.5, color="#555555")
     for k, v in enumerate(variantes):
@@ -346,11 +346,11 @@ def bracos_de_raciocinio(total):
     """(modelo, mecanismo, confrontos, partidas sem, % sem, IC sem, partidas com, % com, IC com)."""
     bracos = []
     leituras = [
-        ("GPT-6 Luna", "raciocínio estendido (nível médio)", "6 oponentes, 3 posturas",
+        ("GPT-6 Luna", "raciocínio estendido (nível médio)", "6 oponentes, 3 personas",
          EXP / "raciocinio_gpt" / "resultados" / "resumo.csv", "Raciocínio desligado (bateria)", "Raciocínio médio"),
         ("Qwen3.6 35B-A3B", "raciocínio estendido (janela de 16.384)", "Guloso Material, moderada",
          EXP / "raciocinio" / "resultados" / "resumo.csv", "Raciocínio desligado (bateria)", "Raciocínio ligado, janela 16384"),
-        ("Qwen3 14B", "raciocínio estendido (janela de 16.384)", "Guloso Material e Q-Learning, 3 posturas",
+        ("Qwen3 14B", "raciocínio estendido (janela de 16.384)", "Guloso Material e Q-Learning, 3 personas",
          EXP / "raciocinio_14b" / "resultados" / "resumo.csv", "Raciocínio desligado (bateria)", "Raciocínio ligado, janela 16384"),
     ]
     for modelo, mecanismo, confrontos, arq, sem, com in leituras:

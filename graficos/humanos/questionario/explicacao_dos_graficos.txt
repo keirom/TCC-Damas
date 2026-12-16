@@ -1,0 +1,247 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/questionario
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_questionario_avaliacao.png
+====================================================================================================
+
+O QUE MOSTRA
+As respostas dos 104 participantes às sete afirmações sobre a LLM e à pergunta de dificuldade.
+
+(EIXOS E ELEMENTOS)
+Barras divergentes: vermelho = discorda, azul = concorda; o neutro fica metade de cada lado do zero.
+À direita de cada uma, a % que concorda (4 ou 5). Painel direito: dificuldade.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: é a distribuição completa das respostas.
+
+O QUE APARECE AQUI
+Concordam: faziam sentido 57,7%; aproveitou meus erros 62,5%; justificativas ajudaram 45,2%; jogou
+como humano 39,4%; se adaptou 34,6%; evitou erros grosseiros 30,8%; fortes 29,8%. Dificuldade: 73 de
+104 acharam fácil ou muito fácil, e 2, difícil ou muito difícil.
+
+INTUIÇÃO: PARA QUE SERVE
+Barra deslocada para a direita indica concordância. As pessoas acham que a LLM faz sentido e
+aproveita erros, mas não que joga bem ou evita erros grosseiros, o que combina com as medidas
+automáticas.
+
+CUIDADOS
+As respostas vêm depois da série, quase sempre de quem venceu, o que pode influenciar a avaliação.
+
+====================================================================================================
+2. grafico_questionario_correlacoes.png
+====================================================================================================
+
+O QUE MOSTRA
+Quais respostas e características andam juntas entre os 104 participantes.
+
+(EIXOS E ELEMENTOS)
+Cada célula é o ρ de Spearman entre duas variáveis: vermelho = sobem juntas, azul = uma sobe e a
+outra desce. Só metade da matriz, porque a outra é igual.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. Estrelas: * p < 0,05, ** p < 0,01, *** p < 0,001, sem correção para múltiplos testes.
+
+O QUE APARECE AQUI
+Mais fortes: dificuldade e jogadas fortes 0,71; fortes e faziam sentido 0,66; evitou erros e fortes
+0,62; parecia humano e faziam sentido 0,60.
+
+INTUIÇÃO: PARA QUE SERVE
+Os itens de avaliação formam um bloco vermelho: quem gostou de um aspecto tende a gostar de todos.
+Isso sugere uma impressão geral única, mais do que julgamentos separados.
+
+CUIDADOS
+Correlação não indica causa. São 78 pares, e cerca de 4 teriam p < 0,05 só por acaso. A faixa etária
+se correlaciona com sete dos oito itens (0,21 a 0,36), mas 101 das 104 pessoas estão nas duas
+primeiras faixas, e só 3 têm 35 anos ou mais, portanto na prática a comparação é entre 18 a 24 e 25
+a 34 anos.
+
+====================================================================================================
+3. grafico_questionario_percepcao.png
+====================================================================================================
+
+O QUE MOSTRA
+Se as pessoas perceberam a persona da LLM em cada jogo.
+
+(EIXOS E ELEMENTOS)
+Esquerda: da persona real para a resposta, com faixas proporcionais. Direita: cada linha é a persona
+real, e as células trazem a contagem e a % da linha; o contorno verde é o acerto.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, no título, para a % de acerto; e o p do teste binomial contra 1/3.
+
+O QUE APARECE AQUI
+89 acertos em 317 (28,1%, IC 23% a 33%, p = 0,049). Agressiva 33%, moderada 37%, defensiva 15%. 'Não
+percebi' em 14,5%.
+
+INTUIÇÃO: PARA QUE SERVE
+Se a persona mudasse o jogo de forma visível, as respostas se concentrariam no contorno verde. Em
+vez disso, as três linhas são parecidas, com 'moderado' em primeiro lugar em todas: as pessoas
+tendem a responder o meio da escala, qualquer que seja a persona.
+
+CUIDADOS
+'Não percebi' conta como erro, então o acaso de 1/3 é uma referência exigente: acertar menos que 33%
+não significa perceber ao contrário. Os jogos da mesma pessoa não são independentes.
+
+====================================================================================================
+4. grafico_questionario_por_grupo.png
+====================================================================================================
+
+O QUE MOSTRA
+A nota média (1 a 5) de cada pergunta por grupo: domínio, histórico da LLM e quem venceu a série.
+
+(EIXOS E ELEMENTOS)
+Azul = nota alta, vermelho = baixa, branco = 3. Na dificuldade, azul seria difícil. À direita, o p
+de Kruskal-Wallis de cada bloco.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. Kruskal-Wallis compara os grupos pela ordem das respostas, o que é adequado a escalas de 1 a
+5.
+
+O QUE APARECE AQUI
+Quem perdeu a série deu notas mais altas em seis dos oito itens (p de 0,002 a 0,038): fortes 4,0
+contra 2,7, se adaptou 4,3 contra 2,8, dificuldade 3,3 contra 1,9. Com mais histórico, a LLM pareceu
+fazer mais sentido (p = 0,047) e se adaptar mais (p = 0,028). Nenhum item mudou com o domínio.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra se a avaliação depende de quem a pessoa é ou do que aconteceu com ela. A avaliação quase não
+muda com o domínio e muda com o resultado da série.
+
+CUIDADOS
+O grupo em que a LLM venceu tem só 6 pessoas. São 24 testes, sem correção; alguns p < 0,05 são
+esperados por acaso. Histórico e domínio andam juntos.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Estrelas (*, ** e ***)
+  O que é: uma forma curta de mostrar o valor p dentro da figura.
+  Valores: * quer dizer p < 0,05; ** quer dizer p < 0,01; *** quer dizer p < 0,001. Sem estrela, p
+    de 0,05 ou mais.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste de Kruskal-Wallis
+  O que é: é o Mann-Whitney para três ou mais grupos (com dois, os dois dão praticamente o mesmo).
+    Verifica, pela ordem dos valores, se pelo menos um grupo é diferente dos outros.
+  Valores: o resultado é um valor p. Um p pequeno diz que há diferença entre os grupos, mas não diz
+    quais.
+  Exemplo: o tempo por lance das pessoas de domínio baixo (3,5 s), médio (3,0 s) e avançado (2,7 s)
+    tem p < 0,001.
+
+Teste binomial
+  O que é: verifica se uma porcentagem observada é compatível com um valor fixo, como acertar por
+    chute.
+  Valores: o resultado é um valor p.
+  Exemplo: as pessoas acertaram a persona em 89 de 317 jogos (28,1%). Chutando entre três opções,
+    seriam esperados cerca de 106 (33,3%). O p é 0,049: elas acertaram menos que o chute.
+
+Múltiplos testes
+  O que é: o problema que a correção de Holm resolve: quanto mais comparações se fazem, maior a
+    chance de alguma parecer significativa só por sorte.
+  Valores: com 20 testes e nenhuma diferença real, espera-se 1 com p < 0,05.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+Escala Likert
+  O que é: escala de resposta de Rensis Likert, com cinco opções, de 1 (discordo totalmente) a 5
+    (concordo totalmente), sendo 3 o neutro.
+
+TIPOS DE GRÁFICO
+
+Heatmap (mapa de calor) e matriz de transição
+  O que é: tabela colorida em que a cor representa o valor da célula. Na matriz de transição, a
+    linha é o lance atual, a coluna é o lance seguinte, e o número é a chance de um vir depois do
+    outro.
+
+Diagrama de fluxo (aluvial)
+  O que é: mostra como os casos de uma divisão, à esquerda, se distribuem em outra, à direita. A
+    largura de cada faixa é a quantidade de casos.
+
+Barras divergentes
+  O que é: barras que saem de um centro para os dois lados, aqui a discordância para a esquerda e a
+    concordância para a direita.
+
+JOGADORES E ALGORITMOS
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.
+
+Histórico da LLM
+  O que é: a quantidade de lições de partidas anteriores que a LLM recebe antes de jogar contra a
+    pessoa: baixo, médio ou avançado.
+
+Justificativa e coerência
+  O que é: justificativa é o motivo que a LLM escreve para cada lance. Coerência é a porcentagem das
+    afirmações dela que o tabuleiro confirma.

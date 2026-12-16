@@ -1,0 +1,125 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_analises/elo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Rating Elo sequencial com todas as
+partidas, como nos sites de xadrez
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_elo.png
+====================================================================================================
+
+O QUE MOSTRA
+As mesmas partidas num rating Elo, como nos sites de xadrez, e a comparação com Bradley-Terry.
+
+(EIXOS E ELEMENTOS)
+Painel A: eixo X = partidas processadas; eixo Y = rating; todos partem de 1.200 (pontilhado). Painel
+B: círculo = Elo final, losango = Bradley-Terry deslocado para a mesma média; a linha mostra a
+distância, e o número de partidas aparece quando ela passa de 150 pontos.
+
+COMO É CALCULADO
+A cada partida, novo rating = rating + 20 x (resultado - esperado), com esperado = 1 / (1 +
+10^((rating do adversário - rating) / 400)) e resultado 1, 0,5 ou 0. As partidas passam em 1.000
+ordens sorteadas, e o final é a média.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há intervalo de confiança. O arquivo analises/elo/elo.csv traz a faixa entre ordens (percentis
+2,5 e 97,5 de 1.000 ordens), que mede só quanto o rating depende da ordem das partidas. Para
+incerteza, use o gráfico de força.
+
+O QUE APARECE AQUI
+Alpha-Beta 1.832, Minimax 1.769, MCTS 1.722, pessoas médio 1.464, baixo 1.436, avançado 1.406,
+Q-Learning 1.127, Qwen2.5 7B 1.037, Gemini 981, Qwen3 14B 962, Guloso Material 944, Guloso
+Heurístico 928, aleatório 927, Qwen3.6 924, Llama 886, GPT-6 Luna 855.
+
+INTUIÇÃO: PARA QUE SERVE
+O Elo é familiar e intuitivo; o Bradley-Terry é a estimativa adequada. O painel B mostra onde o
+primeiro engana.
+
+CUIDADOS
+Com K = 20, cada partida move no máximo 20 pontos, e quem jogou pouco não tem tempo de chegar à sua
+força. É o caso das pessoas de domínio médio (91 partidas) e avançado (61), que ficam 316 e 304
+pontos abaixo do Bradley-Terry. As curvas do painel A são médias de ordens sorteadas e não mostram
+aprendizado.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Modelo de Bradley-Terry
+  O que é: estima uma força para cada jogador a partir de quem venceu quem, e foi proposto por Ralph
+    Bradley e Milton Terry. Quanto maior a diferença de força entre dois jogadores, maior a chance
+    do mais forte vencer. Usa todas as partidas de uma vez, e compara até jogadores que nunca se
+    enfrentaram, por meio dos adversários em comum.
+  Valores: só as diferenças importam, por isso o jogador aleatório foi fixado em 0. Na escala usada,
+    0 de diferença é 50% de chance de vencer, 100 é 64%, 200 é 76% e 400 é 91%.
+  Exemplo: o Qwen2.5 7B tem 123 pontos: venceria o jogador aleatório em cerca de 67% das partidas
+    (contando empate como meia vitória).
+
+Rating Elo
+  O que é: o sistema de Arpad Elo, usado nos sites de xadrez. Cada jogador tem uma pontuação que
+    sobe quando ele vence e desce quando perde; vencer alguém mais forte vale mais.
+  Valores: todos começam com 1.200. O K (aqui, 20) é o máximo que uma partida pode mudar. 400 pontos
+    de diferença equivalem a 10 vitórias para cada derrota. Como depende da ordem das partidas, elas
+    foram passadas em 1.000 ordens sorteadas.
+  Exemplo: o Alpha-Beta termina com 1.837 e o GPT-6 Luna com 858.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.

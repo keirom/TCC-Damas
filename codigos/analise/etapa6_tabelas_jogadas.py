@@ -65,10 +65,7 @@ def _preparar_melted(df_jogador: pd.DataFrame, colunas: list) -> pd.DataFrame:
         df_melted['Tipo de Jogada'].str.replace('pct_', '', regex=False)
         .str.replace('_', ' ').str.title()
     )
-    df_melted['oponente'] = (
-        df_melted['oponente'].str.replace(r'^\d+_', '', regex=True)
-        .str.replace('_', ' ')
-    )
+    df_melted['oponente'] = df_melted['oponente'].map(desc.oponente)
     return df_melted
 
 
@@ -139,7 +136,7 @@ def _grafico_radar(df_categorias: pd.DataFrame, titulo_legenda: str, caminho_sai
 def gerar_saidas_para_jogador(df_jogador: pd.DataFrame, rotulo: str, sufixo_arquivo: str):
     """Gera tabela de %, tabela de contagens, gráfico combinado (ordem
     decrescente), um gráfico por categoria (ordem decrescente) e um radar
-    de categorias -- tudo para um jogador ("Algoritmo" ou uma postura da
+    de categorias -- tudo para um jogador ("Algoritmo" ou uma persona da
     LLM, ex.: "LLM_Agressivo")."""
 
     titulo_legenda = 'Algoritmo' if rotulo == jog.ALGORITMO else 'Algoritmo oponente'
@@ -188,7 +185,7 @@ def gerar_saidas_para_jogador(df_jogador: pd.DataFrame, rotulo: str, sufixo_arqu
         if any(cat == categoria for cat in CATEGORIA_DA_COLUNA_PCT.values())
     })
     df_categorias.index = (
-        df_jogador['oponente'].str.replace(r'^\d+_', '', regex=True).str.replace('_', ' ').values
+        df_jogador['oponente'].map(desc.oponente).values
     )
     caminho_radar = saida('grafico_radar_categorias.png', jogador=rotulo)
     gerado = _grafico_radar(df_categorias, titulo_legenda, caminho_radar)
@@ -227,8 +224,7 @@ def _tabela_impacto(df_jogador: pd.DataFrame, percentual: bool = True) -> pd.Dat
 
 
 def nome_limpo_oponente(nome) -> str:
-    import re
-    return re.sub(r"^\d+_", "", str(nome)).replace("_", " ")
+    return desc.oponente(nome)
 
 
 def gerar_saidas_de_impacto(df_jogador: pd.DataFrame, rotulo: str, sufixo_arquivo: str):
@@ -271,14 +267,14 @@ def gerar_saidas_de_impacto(df_jogador: pd.DataFrame, rotulo: str, sufixo_arquiv
 
 
 def gerar_radar_de_posturas(df_todos: pd.DataFrame):
-    """Radar comparando os JOGADORES entre si (Algoritmo vs cada postura da
+    """Radar comparando os JOGADORES entre si (Algoritmo vs cada persona da
     LLM), agregando TODOS os oponentes -- pergunta diferente da de
     `gerar_saidas_de_impacto` (que fixa um jogador e compara oponentes):
     aqui as linhas do radar SÃO os jogadores."""
     colunas_n = [f"n_impacto_{imp.slug(i)}" for i in imp.ORDEM_IMPACTOS]
     faltando = [c for c in colunas_n if c not in df_todos.columns]
     if faltando:
-        print("[AVISO] Sem colunas de impacto no CSV para o radar por postura; "
+        print("[AVISO] Sem colunas de impacto no CSV para o radar por persona; "
               "rode a Etapa 1 de novo.")
         return
 
@@ -291,14 +287,14 @@ def gerar_radar_de_posturas(df_todos: pd.DataFrame):
     tabela_pct.index = [jog.rotulo(j) for j in presentes]
 
     if len(tabela_pct) < 2:
-        print("[AVISO] Só um jogador presente; radar por postura pulado (nada para comparar).")
+        print("[AVISO] Só um jogador presente; radar por persona pulado (nada para comparar).")
         return
 
     # Sem `oponente` nem `jogador`: fica em <llm>/_todos_os_oponentes/,
     # porque compara TODOS os jogadores de uma vez, cruzando oponentes.
     caminho = saida("grafico_radar_impacto_posturas.png")
-    if gimp.grafico_radar(tabela_pct, "Jogador", caminho, min_linhas=2):
-        print(f"[OK] Gráfico radar de impacto por postura salvo em: {caminho}")
+    if gimp.grafico_radar(tabela_pct, "Jogador", caminho, min_linhas=2, cores=[jog.cor(j) for j in presentes]):
+        print(f"[OK] Gráfico radar de impacto por persona salvo em: {caminho}")
 
 
 def gerar_saidas_por_confronto(df_todos: pd.DataFrame):

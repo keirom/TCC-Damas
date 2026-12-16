@@ -5,7 +5,7 @@ biblioteca extra. Pedido do orientador (01/10): junto com os princípios de
 "Storytelling with Data" (declutter, rótulo direto em vez de depender só de
 legenda, cor só onde ajuda), usar alluvial para deixar mais claro como uma
 categoria à ESQUERDA se reparte em categorias à DIREITA -- ex.: quem começou
-a partida -> quem venceu; postura real da LLM -> estilo que a pessoa
+a partida -> quem venceu; persona real da LLM -> estilo que a pessoa
 percebeu.
 
 Por que não um Sankey "de verdade" (plotly etc.): o projeto já gera tudo

@@ -65,6 +65,7 @@ def embelezar(nome_interno: str) -> str:
 def carregar_todas_as_sessoes(pasta: str) -> pd.DataFrame:
     arquivos = sorted(
         str(caminho) for caminho in Path(pasta).rglob("Sessao_*/benchmark_global.csv")
+        if not dados_partidas.sessao_desistida(caminho.parent.as_posix())
     )
     if not arquivos:
         sys.exit(
@@ -105,9 +106,9 @@ def preparar(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _colunas_agrupamento(df: pd.DataFrame) -> list:
-    """Agrupa só por Algoritmo_Oponente quando há uma única postura de LLM
+    """Agrupa só por Algoritmo_Oponente quando há uma única persona de LLM
     nos dados (tabelas mais enxutas); passa a agrupar também por
-    `postura_llm` assim que houver mais de uma postura presente (ex.:
+    `postura_llm` assim que houver mais de uma persona presente (ex.:
     agressiva E defensiva contra o mesmo oponente), pra nunca misturar as
     duas na mesma linha."""
     if df["postura_llm"].nunique() > 1:
@@ -161,7 +162,7 @@ def renomear_indice(t: pd.DataFrame) -> pd.DataFrame:
         # nível da postura já vem com rótulo pronto ("LLM (Agressivo)"
         # etc.).
         t.index = t.index.set_levels(t.index.levels[0].map(embelezar), level=0)
-        t.index = t.index.set_names(["Oponente", "Postura LLM"])
+        t.index = t.index.set_names(["Oponente", "Persona LLM"])
     else:
         t = t.rename(index=embelezar)
         t.index.name = "Oponente"

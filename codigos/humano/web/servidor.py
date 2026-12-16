@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from codigos.humano import controlador as mod_controlador
-from codigos.humano import questionarios, retirada, serie as mod_serie, termo
+from codigos.humano import modo_arvore, questionarios, retirada, serie as mod_serie, termo
 from codigos.humano.textos import TEXTO_REGRAS
 from codigos.humano.web import energia
 
@@ -116,7 +116,9 @@ class Aplicacao:
             "afirmacoes": questionarios.AFIRMACOES,
             "dificuldade": questionarios.DIFICULDADE,
             "estilos": questionarios.ESTILOS,
+            "perguntar_estilo": questionarios.PERGUNTAR_ESTILO,
             "max_jogos": mod_serie.MAX_JOGOS,
+            "texto_pensando": modo_arvore.TEXTO_PENSANDO if modo_arvore.ATIVO else "A LLM está pensando...",
         }
 
     def entrar(self, dados, endereco=""):
@@ -169,8 +171,9 @@ class Aplicacao:
                 raise ErroHTTP(409, "o questionário inicial já foi respondido")
             s.servidor = self.pool.alocar(s.token)
             if s.servidor is None:
-                raise ErroHTTP(503, "Todos os computadores que rodam a LLM estão ocupados agora. "
-                                    "Aguarde um ou dois minutos e clique em Continuar de novo.")
+                raise ErroHTTP(503, modo_arvore.TEXTO_LOTADO if modo_arvore.ATIVO else (
+                    "Todos os computadores que rodam a LLM estão ocupados agora. "
+                    "Aguarde um ou dois minutos e clique em Continuar de novo."))
             try:
                 s.nivel = questionarios.registrar_antes(s.id_participante, respostas)
                 s.controlador = mod_controlador.ControladorDaSerie(
@@ -286,7 +289,7 @@ class Aplicacao:
                 raise ErroHTTP(400, "dificuldade inválida")
             limpas["dificuldade_percebida"] = respostas["dificuldade_percebida"]
             estilos = {v for v, _ in questionarios.ESTILOS}
-            for vaga in s.vagas:
+            for vaga in (s.vagas if questionarios.PERGUNTAR_ESTILO else []):
                 chave = f"estilo_percebido_jogo_{vaga}"
                 if respostas.get(chave) not in estilos:
                     raise ErroHTTP(400, f"estilo inválido para o jogo {vaga}")

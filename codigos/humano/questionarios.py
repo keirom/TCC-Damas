@@ -15,6 +15,7 @@ PASTA = caminhos.PARTICIPANTES
 # compartilhados e os códigos já entregues que ainda não têm nada em disco.
 _TRAVA = threading.RLock()
 _RESERVADOS = set()
+PREFIXO_CODIGO = "P"
 
 # ANTES DO JOGO
 _NIVEIS_COMPUTACAO = [
@@ -88,6 +89,7 @@ ESTILOS = [
 ]
 
 MAX_JOGOS_NA_AVALIACAO = 5
+PERGUNTAR_ESTILO = True
 
 CAMPOS_DEPOIS = (
     ["id_participante", "quando"]
@@ -153,9 +155,9 @@ def _primeiro_livre() -> str:
     ocupados |= _RESERVADOS
     ocupados |= codigos_retirados()
     n = 1
-    while f"P{n:03d}" in ocupados:
+    while f"{PREFIXO_CODIGO}{n:03d}" in ocupados:
         n += 1
-    return f"P{n:03d}"
+    return f"{PREFIXO_CODIGO}{n:03d}"
 
 
 def _anexar_csv(caminho, campos, linha):

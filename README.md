@@ -316,6 +316,10 @@ complementares ficam em `codigos/analise/complementares/`.
 | 25 | `complementares/analisar_experimento_arvore.py` | `experimentos/arvore*/bateria_de_testes/` + a bateria moderada do mesmo modelo e o cache da etapa 22 → `experimentos/arvore/resultados/` (inclui o gráfico com e sem raciocínio por modelo) |
 | 26 | `reunir_resultados.py --monografia` | saídas das etapas anteriores → `resultados/<seção>/` com o índice `resultados/LEIA-ME.md`, e as figuras em `img/resultados/` da monografia |
 
+As Figuras 3 a 6 da monografia reduzida (`llms_desfecho`, `conselho`, `humanos_questionario` e
+`elo_ranking`, em `img/resultados/`) são geradas à parte, no tamanho de impressão, por
+`python codigos/analise/figuras_monografia.py`, depois das etapas de análise.
+
 ### Uma hierarquia só: `<llm>/<algoritmo>/<postura>/`
 
 Desde 19/09 a **mesma** hierarquia vale para a saída bruta, para a memória
@@ -1318,6 +1322,42 @@ O que a etapa 25 mede:
 - **Entregas:** pela busca de 6 meios-lances da etapa 22, também descontada a perda de um lance sorteado na mesma posição.
 - **Origem do lance nos turnos com árvore:** compara, em entregas, a 1ª proposta, a escolha da LLM, o lance do minimax, a melhor proposta e um sorteio entre as propostas.
 - **Variantes:** `arvore_p1`, `arvore_p2` e `arvore_material` entram sozinhas quando suas pastas existirem em `experimentos/`.
+
+### Sessão com pessoas contra a árvore (`--arvore`)
+
+Ideia da orientação: as pessoas jogam contra a árvore em vez do agente de chamada única.
+
+```
+python executar_bateria.py pessoas --arvore --tuneis
+```
+
+O que muda em relação à sessão normal (`codigos/humano/modo_arvore.py`):
+- **Agente:** `ArvoreDeJogadas` com profundidade 4, feixe 3 e 3 opções, a mesma árvore da validação `experimentos/arvore_p4`. A profundidade 6 não cabe na GPU com várias pessoas ao mesmo tempo.
+- **Postura e histórico:** sempre moderada e nível de histórico baixo para todos, isto é, só a memória da própria série, como a árvore da bateria tinha só a memória contra o mesmo algoritmo.
+- **Série:** melhor de 3 (2 vitórias), em vez de melhor de 5.
+- **Justificativa na tela:** a que o modelo dá ao ler a árvore pronta e escolher entre os candidatos, quando ele escolhe o mesmo lance que o minimax jogou; senão, a da proposta inicial (`motivo_da_escolha=True`; o `_arvore.json` grava `motivo_mostrado` e `origem_motivo_mostrado`). Nas baterias continua a da proposta.
+- **Questionário final:** as 7 frases e a dificuldade iguais às sessões anteriores, mais "A LLM pareceu antecipar as minhas respostas." (coluna `antecipou_minhas_respostas`). Sem a pergunta de estilo por jogo, porque todos os jogos são moderados.
+- **Tempo:** sem limite por lance; cada chamada ao modelo espera até 15 minutos. A tela mostra o tempo de espera e explica que a LLM simula as jogadas à frente. O termo informa a nova duração.
+- **Dados:** tudo vai para `experimentos/arvore_pessoas/` (via `TCC_DADOS_TESTE`), com códigos `A001`, `A002`... Nada se mistura com as 104 pessoas das sessões anteriores. O backup vai para a subpasta `arvore_pessoas` do `TCC_PASTA_BACKUP`, espelhando os caminhos a partir de `experimentos/arvore_pessoas/` (o mesmo lugar onde a retirada de participante procura a cópia). Os caminhos do backup passam dos 260 caracteres que o Windows aceita por padrão, por isso o destino usa o prefixo `\\?\` (`caminho_longo` em `codigos/humano/web/backup.py`).
+- **GPU:** o Ollama das pessoas precisa de 16 vagas (`OLLAMA_NUM_PARALLEL=16`). `executar_bateria.py pessoas --arvore --gpus iniciar` já liga assim.
+- **Lotação:** no máximo 25 pessoas jogam ao mesmo tempo (`MAX_JOGADORES`, que substitui o `max_jogadores` de `servidores.json` nos servidores que não são reserva); a 26ª vê um aviso para esperar alguém terminar. No teste de carga com 13 jogadores, a árvore levou mediana de 36 s por lance (90% abaixo de 47 s); o tempo cresce com o número de pessoas jogando ao mesmo tempo, porque as chamadas além das 16 vagas do Ollama entram em fila.
+
+Com `--arvore`, as outras opções valem igual: `--modo-teste`, `--teste-carga N`, `--relatorio` e `--retirar A003`.
+
+### Análise da sessão contra a árvore
+
+```
+python codigos/analise/complementares/analisar_arvore_pessoas.py
+```
+
+Fica fora do `executar_analises.py` e não entra em nenhuma análise das 104 pessoas anteriores. Elas aparecem só como referência lado a lado (a LLM sozinha), nunca somadas a estes dados. Lê `experimentos/arvore_pessoas/` e a validação `experimentos/arvore_p4/` (120 partidas da árvore de profundidade 4 contra os algoritmos, 20 por oponente). Grava em `analises/arvore_pessoas/` e `graficos/_analises/arvore_pessoas/`.
+
+- **Quem entra:** as mesmas regras de `analise_humanos.carregar`, ou seja, série completa e avaliação respondida. O `A001` fica de fora (`EXCLUIDOS`), porque foi o teste do pesquisador antes da sessão.
+- **Desfechos:** % de jogos vencidos pelas pessoas, por domínio, contra todos os jogos e contra só os jogos moderados da LLM sozinha. A comparação usa um bootstrap por participante (os jogos de uma pessoa não são independentes) e o exato de Fisher, com Holm.
+- **Questionário:** médias com IC por bootstrap e Mann-Whitney contra as 104 pessoas, com Holm; a frase de antecipação só existe nesta sessão.
+- **Tempo:** segundos por lance da LLM e da pessoa e duração da série.
+- **Entregas:** cada lance dos dois lados pela busca de 6 meios-lances do gráfico de entregas, como excesso sobre um lance sorteado na mesma posição; nos turnos da árvore, também cada proposta da raiz (1ª proposta, minimax, escolha da LLM). O cálculo fica em cache em `avaliacao_lances.csv` e `avaliacao_turnos.csv`.
+- **Força:** uma escala Bradley-Terry separada, com os jogadores da escala principal mais a árvore P4 (pelas 120 partidas contra os algoritmos e pelos jogos contra as pessoas) e as pessoas desta sessão como jogadores novos, por domínio. Grupo sem derrota recebe o limite inferior, como na escala principal.
 
 ## Avisos para a análise dos resultados
 

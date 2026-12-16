@@ -33,7 +33,7 @@ from codigos.analise.categorias_jogadas import (  # noqa: E402
 from codigos.analise import descricao as desc  # noqa: E402
 
 POSTURAS = list(posturas.ORDEM_POSTURAS)
-ROTULO_POSTURA = {p: p.capitalize() for p in POSTURAS}
+ROTULO_POSTURA = desc.ROTULO_PERSONA
 COR_POSTURA = {
     posturas.AGRESSIVO: jog.cor(jog.LLM_AGRESSIVO),
     posturas.MODERADO: jog.cor(jog.LLM_MODERADO),
@@ -88,7 +88,7 @@ def salvar_csv(df, nome, **kw):
 
 
 def p_postura(p) -> str:
-    """p-valor do teste postura x vitória; sem variação (ex.: a LLM perdeu
+    """p-valor do teste persona x vitória; sem variação (ex.: a LLM perdeu
     todas) o teste não existe."""
     return "sem variação no resultado" if p is None or (isinstance(p, float) and math.isnan(p)) else est.fmt_p(p)
 
@@ -161,7 +161,7 @@ def tabela_desfecho(partidas) -> pd.DataFrame:
     linhas = []
     for (llm, op), g in partidas.groupby(["llm", "oponente"]):
         teste = est.teste_independencia(pd.crosstab(g["postura"], g["vitoria"]))
-        est.registrar(llm, f"postura x vitória: {nome_op(op)}", teste["p"])
+        est.registrar(llm, f"persona x vitória: {nome_op(op)}", teste["p"])
         grupos = [(p, g[g["postura"] == p]) for p in POSTURAS if (g["postura"] == p).any()]
         for postura, h in grupos + [("todas", g)]:
             n = len(h)
@@ -185,11 +185,11 @@ def grafico_desfecho(tab, llm):
     oponentes = ordenar_oponentes(t["oponente"])
     fig_h = 0.34 * (len(oponentes) * len(POSTURAS) + 1.6 * len(oponentes)) + 1.6
     fig, ax = plt.subplots(figsize=(10, fig_h))
-    y, yticks, ylabels = 0.0, [], []
+    y, yticks, ylabels, chaves = 0.0, [], [], []
     for op in oponentes:
         bloco = t[t["oponente"] == op].set_index("postura")
         p_teste = bloco["p_postura_x_vitoria"].iloc[0]
-        ax.text(0, y - 0.15, f"{nome_op(op)}   (postura × vitória: {p_postura(p_teste)})",
+        ax.text(0, y - 0.15, f"{nome_op(op)}   (persona × vitória: {p_postura(p_teste)})",
                 fontsize=9.5, fontweight="bold", va="bottom")
         y += 0.75
         for postura in POSTURAS:
@@ -202,6 +202,7 @@ def grafico_desfecho(tab, llm):
                         color="#777777", style="italic")
                 yticks.append(y)
                 ylabels.append(ROTULO_POSTURA[postura])
+                chaves.append(postura)
                 y += 1
                 continue
             r = bloco.loc[postura]
@@ -219,12 +220,13 @@ def grafico_desfecho(tab, llm):
                     va="center", fontsize=8.5)
             yticks.append(y)
             ylabels.append(ROTULO_POSTURA[postura])
+            chaves.append(postura)
             y += 1
         y += 0.6
     ax.set_yticks(yticks)
     ax.set_yticklabels(ylabels)
-    for rotulo, postura in zip(ax.get_yticklabels(), ylabels):
-        rotulo.set_color(COR_POSTURA.get(postura.lower(), "black"))
+    for rotulo, postura in zip(ax.get_yticklabels(), chaves):
+        rotulo.set_color(COR_POSTURA.get(postura, "black"))
     ax.set_ylim(y - 0.4, -0.9)
     ax.set_xlim(0, 122)
     ax.set_xticks(range(0, 101, 20))
@@ -233,9 +235,10 @@ def grafico_desfecho(tab, llm):
         Patch(facecolor="white", edgecolor="gray", hatch="///", label=f"menos de {PEQUENA} partidas"),
         plt.Line2D([], [], color="black", marker="|", lw=0.9, label="IC 95% da vitória"),
     ]
+    fig.subplots_adjust(bottom=min(0.45, 0.85 / fig_h))
     fig.legend(handles=legenda, loc="upper center", bbox_to_anchor=(0.5, 0.0),
                ncol=5, fontsize=8.5, frameon=False)
-    ax.set_title(f"{rot(llm)}: resultado das partidas por confronto e postura", fontsize=12)
+    ax.set_title(f"{rot(llm)}: resultado das partidas por confronto e persona", fontsize=12)
     ax.grid(axis="y", visible=False)
     salvar_fig(fig, "grafico_desfecho.png", llm=llm)
 
@@ -263,14 +266,15 @@ def grafico_llms_desfecho(tab, llms, ref=None):
                         yerr=est.barra_erro(r["pct_vitoria"], r["ic95_inf"], r["ic95_sup"]),
                         fmt="none", ecolor="black", capsize=1.8, lw=0.8)
             ax.text(xx, min(r["ic95_sup"], 100) + 1.2, est.num(r["pct_vitoria"], 0),
-                    ha="center", va="bottom", fontsize=6.5)
+                    ha="center", va="bottom", fontsize=6.5, zorder=5,
+                    bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.9))
         if ref is not None and (ref["oponente"] == op).any():
             v = ref[ref["oponente"] == op].iloc[0]["pct_vitoria"]
             ax.plot([i - 0.46, i + 0.46], [v, v], color="#c62828", lw=1.6, ls="--")
     ax.set_xticks(range(len(oponentes)))
     ax.set_xticklabels([nome_op(o) for o in oponentes], fontsize=9)
     ax.set_ylim(0, 100)
-    ax.set_ylabel("% de vitórias da LLM (as 3 posturas somadas)")
+    ax.set_ylabel("% de vitórias da LLM (as 3 personas somadas)")
 
     def rotulo(llm):
         ns = n_por_llm.get(llm, set())
@@ -288,12 +292,12 @@ def grafico_llms_desfecho(tab, llms, ref=None):
 
 
 def relatar_desfecho(tab, llm, rel):
-    rel.add(llm, "1) DESFECHO (vitórias da LLM, 3 posturas somadas)")
+    rel.add(llm, "1) DESFECHO (vitórias da LLM, 3 personas somadas)")
     t = tab[(tab["llm"] == llm) & (tab["postura"] == "todas")]
     for _, r in t.set_index("oponente").loc[ordenar_oponentes(t["oponente"])].reset_index().iterrows():
         rel.add(llm, f"  {nome_op(r['oponente']):22s} {est.num(r['pct_vitoria'], 1):>5}%  "
                      f"[IC {est.num(r['ic95_inf'], 0)}-{est.num(r['ic95_sup'], 0)}%]  n={int(r['partidas'])}"
-                     f"  | postura muda a vitória? {p_postura(r['p_postura_x_vitoria'])}"
+                     f"  | persona muda a vitória? {p_postura(r['p_postura_x_vitoria'])}"
                      + ("  (amostra pequena)" if r["amostra_pequena"] else ""))
     rel.add(llm)
 
@@ -432,7 +436,7 @@ def aprendizado(j, llm, rel):
     plt.setp(ax.get_xticklabels(), rotation=0, fontsize=8.5)
     salvar_fig(fig, "grafico_aprendizado_resumo.png", llm=llm)
 
-    rel.add(llm, "2) APRENDIZADO AO LONGO DAS PARTIDAS (Spearman com a ordem, posturas somadas)")
+    rel.add(llm, "2) APRENDIZADO AO LONGO DAS PARTIDAS (Spearman com a ordem, personas somadas)")
     sig = todas[todas["p"] < 0.05]
     if sig.empty:
         rel.add(llm, "  Nenhuma tendência significativa (p < 0,05): a memória entre partidas não")
@@ -589,8 +593,8 @@ def estilo_postura(tax, tab_desf, llm, rel):
     tab = pd.crosstab(d["postura"], d["categoria"]).reindex(index=ordem_p, columns=colunas, fill_value=0)
     teste = est.teste_independencia(tab)
     teste_imp = est.teste_independencia(pd.crosstab(d["postura"], d["impacto"]))
-    est.registrar(llm, "postura x tipo de jogada", teste["p"])
-    est.registrar(llm, "postura x impacto do lance", teste_imp["p"])
+    est.registrar(llm, "persona x tipo de jogada", teste["p"])
+    est.registrar(llm, "persona x impacto do lance", teste_imp["p"])
     res = est.residuos_ajustados(tab)
     pct = tab.div(tab.sum(axis=1), axis=0) * 100
 
@@ -598,8 +602,8 @@ def estilo_postura(tax, tab_desf, llm, rel):
     for op, g in d.groupby("oponente"):
         t_cat = est.teste_independencia(pd.crosstab(g["postura"], g["categoria"]))
         t_imp = est.teste_independencia(pd.crosstab(g["postura"], g["impacto"]))
-        est.registrar(llm, f"postura x tipo de jogada: {nome_op(op)}", t_cat["p"])
-        est.registrar(llm, f"postura x impacto do lance: {nome_op(op)}", t_imp["p"])
+        est.registrar(llm, f"persona x tipo de jogada: {nome_op(op)}", t_cat["p"])
+        est.registrar(llm, f"persona x impacto do lance: {nome_op(op)}", t_imp["p"])
         dsf = tab_desf[(tab_desf["llm"] == llm) & (tab_desf["oponente"] == op) & (tab_desf["postura"] == "todas")]
         por_op.append({"oponente": op, "lances": len(g),
                        "v_cramer_tipo": t_cat["v_cramer"], "p_tipo": t_cat["p"],
@@ -621,8 +625,8 @@ def estilo_postura(tax, tab_desf, llm, rel):
     ax.set_xlabel("")
     ax.set_ylabel("")
     plt.setp(ax.get_xticklabels(), rotation=30, ha="right", fontsize=8.5)
-    ax.set_title("% dos lances de cada postura por tipo (tag principal)\n"
-                 "azul = a postura faz MENOS que o esperado; vermelho = MAIS", fontsize=10)
+    ax.set_title("% dos lances de cada persona por tipo (tag principal)\n"
+                 "azul = a persona faz MENOS que o esperado; vermelho = MAIS", fontsize=10)
 
     ax2 = fig.add_subplot(gs[1])
     ys = np.arange(len(por_op))
@@ -630,10 +634,11 @@ def estilo_postura(tax, tab_desf, llm, rel):
     ax2.barh(ys + 0.2, por_op["v_cramer_impacto"], height=0.38, color="#d4ac0d", label="impacto")
     for yy, (_, r) in zip(ys, por_op.iterrows()):
         if math.isnan(r["v_cramer_tipo"]):
-            ax2.text(0.005, yy, "só uma postura jogada até agora", va="center", fontsize=7.5, color="#c62828")
+            ax2.text(0.005, yy, "só uma persona jogada até agora", va="center", fontsize=7.5, color="#c62828")
             continue
         ax2.text(max(r["v_cramer_tipo"], r["v_cramer_impacto"]) + 0.005, yy,
-                 f"vitória: {p_postura(r['p_postura_x_vitoria'])}", va="center", fontsize=7.5)
+                 f"vitória: {p_postura(r['p_postura_x_vitoria'])}", va="center", fontsize=7.5, zorder=5,
+                 bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.9))
     for x, nome in ((0.1, "pequeno"), (0.3, "moderado")):
         ax2.axvline(x, color="gray", ls="--", lw=0.8)
         ax2.text(x, -0.62, nome, fontsize=7.5, color="gray", ha="center")
@@ -641,16 +646,16 @@ def estilo_postura(tax, tab_desf, llm, rel):
     ax2.set_yticklabels([nome_op(o) for o in por_op["oponente"]], fontsize=8.5)
     ax2.set_ylim(len(por_op) - 0.4, -0.9)   # invertido; o topo guarda os rótulos das faixas
     ax2.set_xlim(0, max(0.35, float(np.nanmax(por_op[["v_cramer_tipo", "v_cramer_impacto"]].values)) * 1.6))
-    ax2.set_xlabel("V de Cramér (tamanho do efeito da postura)")
+    ax2.set_xlabel("V de Cramér (tamanho do efeito da persona)")
     ax2.legend(fontsize=8, loc="lower right")
-    ax2.set_title("Quanto a postura muda, por oponente", fontsize=10)
-    fig.suptitle(f"{rot(llm)}: a postura muda o estilo de jogo?  Tipo: {est.fmt_p(teste['p'])}, "
+    ax2.set_title("Quanto a persona muda, por oponente", fontsize=10)
+    fig.suptitle(f"{rot(llm)}: a persona muda o estilo de jogo?  Tipo: {est.fmt_p(teste['p'])}, "
                  f"V = {est.num(teste['v_cramer'], 3)} ({est.interpretar_v(teste['v_cramer'])})  |  "
                  f"Impacto: V = {est.num(teste_imp['v_cramer'], 3)} ({est.interpretar_v(teste_imp['v_cramer'])})"
                  f"  |  {len(d)} lances", fontsize=11.5, y=1.02)
     salvar_fig(fig, "grafico_postura_estilo.png", llm=llm)
 
-    rel.add(llm, "4) A POSTURA MUDA O ESTILO? (qui-quadrado postura x tipo de jogada)")
+    rel.add(llm, "4) A PERSONA MUDA O ESTILO? (qui-quadrado persona x tipo de jogada)")
     rel.add(llm, f"  Tipo de jogada: {est.fmt_p(teste['p'])}, V de Cramér = {est.num(teste['v_cramer'], 3)} "
                  f"({est.interpretar_v(teste['v_cramer'])}); impacto: V = {est.num(teste_imp['v_cramer'], 3)} "
                  f"({est.interpretar_v(teste_imp['v_cramer'])}).")
@@ -824,7 +829,7 @@ def justificativa(tax, llm, rel):
     fig.tight_layout()
     salvar_fig(fig, "grafico_justificativa_coerencia.png", llm=llm)
 
-    rel.add(llm, "5) JUSTIFICATIVA x LANCE (todas as posturas)")
+    rel.add(llm, "5) JUSTIFICATIVA x LANCE (todas as personas)")
     for _, r in total.iterrows():
         rel.add(llm, f"  {r['alegacao']:20s} alegada em {est.num(r['pct_frequencia'], 1):>5}% dos lances; "
                      f"confirmada em {est.num(r['pct_coerencia'], 1)}% "
@@ -879,7 +884,8 @@ def _curva_media(c, chaves):
 
 def viradas(c) -> pd.DataFrame:
     """Uma linha por partida: lance em que a LLM ficou atrás DE VEZ (derrotas),
-    se ela chegou a estar à frente, e se virou o jogo (vitórias)."""
+    se ela chegou a estar à frente (saldo positivo em dois meios-lances
+    seguidos, para não contar o meio de uma troca) e se virou o jogo (vitórias)."""
     linhas = []
     for chave, g in c.groupby(["llm", "oponente", "postura", "sessao", "partida"]):
         g = g.sort_values("lance")
@@ -887,10 +893,12 @@ def viradas(c) -> pd.DataFrame:
         lances = g["lance"].values
         nao_negativos = np.where(s >= 0)[0]
         virada = lances[nao_negativos[-1] + 1] if len(nao_negativos) and nao_negativos[-1] + 1 < len(s) else math.nan
+        positivo = s > 0
         linhas.append(dict(zip(["llm", "oponente", "postura", "sessao", "partida"], chave),
                            resultado=g["resultado"].iloc[0], duracao=int(lances[-1]),
                            lance_virada=virada if s[-1] < 0 else math.nan,
-                           esteve_a_frente=bool((s > 0).any()), esteve_atras=bool((s < 0).any())))
+                           esteve_a_frente=bool((positivo[:-1] & positivo[1:]).any()),
+                           esteve_atras=bool((s < 0).any())))
     return pd.DataFrame(linhas)
 
 
@@ -927,7 +935,7 @@ def material(curvas, llm, rel):
             ax.set_ylabel("saldo de material\n(LLM − adversário, peões)", fontsize=8.5)
         for ax in axes[-1, :]:
             ax.set_xlabel("lance da partida", fontsize=8.5)
-        sep = "por postura" if modo == "postura" else "por resultado final"
+        sep = "por persona" if modo == "postura" else "por resultado final"
         fig.suptitle(f"{rot(llm)}: saldo de material ao longo da partida, {sep}\n"
                      f"média das partidas ainda em andamento em cada lance (mín. {MIN_PARTIDAS_NO_LANCE}); "
                      "faixa = IC 95%; dama = 2,5 peões", fontsize=11)
@@ -1040,7 +1048,7 @@ def carregar_referencia_aleatoria() -> pd.DataFrame:
 def comparar_com_aleatorio(tab_desf, ref, llms, rel):
     t = tab_desf[(tab_desf["postura"] == "todas") & tab_desf["llm"].isin(llms)]
     linhas = []
-    rel.add(None, "11) LLM x JOGADOR ALEATÓRIO (vitórias, posturas somadas)")
+    rel.add(None, "11) LLM x JOGADOR ALEATÓRIO (vitórias, personas somadas)")
     for r in ref.itertuples():
         rel.add(None, f"  {nome_op(r.oponente):22s} aleatório {est.num(r.pct_vitoria, 1):>5}%  "
                       f"[IC {est.num(r.ic95_inf, 0)}-{est.num(r.ic95_sup, 0)}%]  n={r.partidas}")
@@ -1180,7 +1188,7 @@ def main():
     for llm in llms:
         aprendizado(j, llm, rel)
 
-    print("\n[4] Postura x estilo")
+    print("\n[4] Persona x estilo")
     for llm in grupos:
         estilo_postura(tax, tab_desf, llm, rel)
 
@@ -1222,7 +1230,7 @@ def main():
             grafico_llms_justificativa(tax, comuns, llms)
             grafico_llms_material(curvas, comuns, llms)
         else:
-            print("   [AVISO] Nenhum confronto (oponente, postura) jogado por todas as LLMs ainda.")
+            print("   [AVISO] Nenhum confronto (oponente, persona) jogado por todas as LLMs ainda.")
     else:
         print("   [AVISO] Só uma LLM com dados; nada a comparar.")
 

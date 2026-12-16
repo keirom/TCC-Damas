@@ -74,6 +74,8 @@ def label(nivel: str) -> str:
 PELO_DOMINIO = "pelo_dominio"
 SORTEADO = "sorteado"
 PROGRESSIVO = "progressivo"
+# Sessão contra a árvore: todos no nível baixo (só a memória da própria série).
+FIXO_BAIXO = "fixo_baixo"
 MODOS = (PROGRESSIVO, SORTEADO, PELO_DOMINIO)
 MODO_NIVEL_HISTORICO = PROGRESSIVO
 
@@ -81,6 +83,8 @@ MODO_NIVEL_HISTORICO = PROGRESSIVO
 def niveis_permitidos(dominio, modo=None):
     """Níveis de histórico que uma pessoa deste domínio pode receber."""
     modo = modo or MODO_NIVEL_HISTORICO
+    if modo == FIXO_BAIXO:
+        return [BAIXO]
     if modo == PELO_DOMINIO:
         return [dominio]
     if modo == PROGRESSIVO and dominio in ORDEM_NIVEIS:

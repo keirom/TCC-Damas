@@ -213,7 +213,7 @@ for (jogador, oponente), contador in sorted(transicoes_por_grupo.items()):
     plt.xticks(rotation=45, ha='right', fontsize=14)
     plt.yticks(rotation=0, fontsize=14)
 
-    oponente_legivel = re.sub(r'^\d+_', '', str(oponente)).replace('_', ' ')
+    oponente_legivel = desc.oponente(oponente)
     if jog.eh_llm(jogador) and oponente == 'TODOS_OS_ALGORITMOS':
         titulo = f'Transições entre tipos de jogadas -- {jog.rotulo(jogador)} (todas as partidas)'
     elif jog.eh_llm(jogador):
@@ -258,11 +258,11 @@ for (jogador, oponente), sequencias in sorted(impactos_por_grupo.items()):
     contagem_imp.join(normalizada_imp.round(4).add_suffix(' (prob.)')).to_csv(
         caminho_csv_imp, encoding='utf-8')
 
-    oponente_legivel = re.sub(r'^\d+_', '', str(oponente)).replace('_', ' ')
+    oponente_legivel = desc.oponente(oponente)
     if agregado:
-        titulo_imp = f'Transicoes de impacto -- {jog.rotulo(jogador)} (todas as partidas)'
+        titulo_imp = f'Transições de impacto -- {jog.rotulo(jogador)} (todas as partidas)'
     else:
-        titulo_imp = f'Transicoes de impacto -- {jog.rotulo(jogador)} vs {oponente_legivel}'
+        titulo_imp = f'Transições de impacto -- {jog.rotulo(jogador)} vs {oponente_legivel}'
 
     caminho_png_imp = saida(nome_png, **pasta)
     if gimp.heatmap_transicao(normalizada_imp, titulo_imp, caminho_png_imp, n_transicoes_imp):

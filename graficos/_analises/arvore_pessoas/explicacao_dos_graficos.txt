@@ -1,0 +1,244 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_analises/arvore_pessoas
+Contexto (a mesma linha cinza impressa no topo de cada figura): Sessão de pessoas contra a árvore de
+jogadas de quatro meios-lances (Qwen2.5 7B)
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Entrega e acaso: entrega é o lance que vale 1 peão ou mais a menos que o melhor disponível, segundo
+uma busca de 6 meios-lances (é outra medida, mais profunda que a de lance ruim). O acaso é a fração
+dos lances legais da mesma posição que seriam entrega, isto é, quanto entregaria quem sorteasse o
+lance. Observado menos acaso desconta a dificuldade de cada posição: abaixo de zero, o jogador
+escolhe melhor que o sorteio.
+
+====================================================================================================
+1. grafico_arvore_pessoas.png
+====================================================================================================
+
+O QUE MOSTRA
+A sessão de 05/11/2026, em que 13 pessoas enfrentaram a árvore de 4 meios-lances (azul), comparada
+com as 104 que enfrentaram a LLM sozinha (cinza).
+
+(EIXOS E ELEMENTOS)
+A: % de jogos vencidos pela pessoa, no total e por domínio (ninguém de domínio avançado na sessão).
+B: nota média de oito perguntas, de 1 a 5; na última, 1 é muito fácil. C: mediana do tempo por
+lance, com o traço até o percentil 90; o rótulo é a mediana. D: entregas, observado menos acaso, em
+pontos percentuais.
+
+INTERVALO DE CONFIANÇA E TESTES
+A: Wilson. B: bootstrap das respostas, 2.000 reamostragens. C: não há; o traço é o percentil 90. D:
+bootstrap de jogos, 2.000. Todos de 95%. A diferença de vitórias entre os grupos, citada abaixo, usa
+bootstrap de participantes, 4.000, porque os jogos da mesma pessoa não são independentes; o Wilson
+do painel A ignora isso.
+
+O QUE APARECE AQUI
+A: 86,2% (25 de 29, IC 69% a 95%) contra 91,8%; diferença de -5,6 pontos (-19,7 a 8,0, p = 0,494).
+B: parecia humano 2,08 contra 3,10 (p = 0,008), fortes 2,15 contra 2,81 (0,029), justificativas 2,46
+contra 3,36 (0,030), sentido 2,85 contra 3,53 (0,040); com Holm nenhuma é significativa (menor p =
+0,067). C: LLM 31,4 s contra 1,1 s; pessoas 8,7 s contra 3,2 s. D: LLM -4,1 contra -1,9, diferença
+de -2,2 (-5,7 a 1,2, p = 0,204); pessoas -12,8 contra -11,3.
+
+INTUIÇÃO: PARA QUE SERVE
+A árvore venceu bem mais contra os algoritmos (46,7%, contra 28,7% sem ela), e a pergunta era se
+isso valeria contra pessoas. Não se vê diferença, e as notas foram mais baixas. Uma interpretação: o
+ganho vinha de adversários previsíveis, e a espera longa, com erros visíveis, piorou a impressão.
+
+CUIDADOS
+São 13 pessoas e 29 jogos: só diferenças muito grandes seriam detectáveis, e 'sem diferença
+significativa' não é 'igual'. Os desenhos diferem: melhor de 3, só moderada, outro tempo de espera,
+outras pessoas. Sete pessoas que abandonaram após vencer o primeiro jogo ficaram de fora. A pergunta
+sobre antecipar respostas (média 2,2) não está no painel B, porque só existiu nesta sessão.
+
+====================================================================================================
+2. grafico_forca_arvore_pessoas.png
+====================================================================================================
+
+O QUE MOSTRA
+A escala de força reajustada com a árvore de 4 meios-lances e com as pessoas que a enfrentaram (em
+azul e negrito).
+
+(EIXOS E ELEMENTOS)
+Eixo X: força em pontos, com o aleatório em 0 (tracejado). Círculo vazio com seta: jogador sem
+nenhuma derrota, cuja força não tem teto; o ponto é um limite inferior, calculado como se ele
+tivesse jogado um jogo a mais, empatado.
+
+COMO É CALCULADO
+Modelo de Bradley-Terry: cada jogador tem uma força s, e a chance de i vencer j é 1 / (1 + e^-(si -
+sj)). As forças que melhor explicam todos os resultados são encontradas por máxima verossimilhança,
+com um prior muito largo só para evitar infinito. Empate vale meia vitória. A escala é multiplicada
+por 400 / ln 10, a convenção do Elo (400 pontos = 10 vitórias para cada derrota), e o aleatório é
+fixado em 0.
+
+INTERVALO DE CONFIANÇA E TESTES
+Barras: 95% por bootstrap estratificado por confronto, como no gráfico de força.
+
+O QUE APARECE AQUI
+Árvore 436 (335 a 539), 313 acima do Qwen2.5 7B e igual às pessoas de domínio baixo das sessões
+anteriores (436). Pessoas de domínio baixo da sessão: 706 (529 a 1.020). Domínio médio: pelo menos
+872 (6 vitórias em 6). Fonte: analises/arvore_pessoas/forca.csv.
+
+INTUIÇÃO: PARA QUE SERVE
+É um teste de transitividade. As pessoas da sessão entram como jogadores separados das 104. Se a
+força medida contra algoritmos valesse contra pessoas, as de domínio baixo da sessão ficariam perto
+das outras de domínio baixo.
+
+CUIDADOS
+As pessoas da sessão são outras, com 23 e 6 jogos, e o intervalo do domínio baixo (529 a 1.020)
+quase encosta no das anteriores (362 a 526). É indício, não prova: elas podem simplesmente ser mais
+fortes.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+Significativo
+  O que é: que tem p < 0,05, ou seja, dificilmente é só sorte. Não quer dizer grande nem importante.
+
+Modelo de Bradley-Terry
+  O que é: estima uma força para cada jogador a partir de quem venceu quem, e foi proposto por Ralph
+    Bradley e Milton Terry. Quanto maior a diferença de força entre dois jogadores, maior a chance
+    do mais forte vencer. Usa todas as partidas de uma vez, e compara até jogadores que nunca se
+    enfrentaram, por meio dos adversários em comum.
+  Valores: só as diferenças importam, por isso o jogador aleatório foi fixado em 0. Na escala usada,
+    0 de diferença é 50% de chance de vencer, 100 é 64%, 200 é 76% e 400 é 91%.
+  Exemplo: o Qwen2.5 7B tem 123 pontos: venceria o jogador aleatório em cerca de 67% das partidas
+    (contando empate como meia vitória).
+
+Rating Elo
+  O que é: o sistema de Arpad Elo, usado nos sites de xadrez. Cada jogador tem uma pontuação que
+    sobe quando ele vence e desce quando perde; vencer alguém mais forte vale mais.
+  Valores: todos começam com 1.200. O K (aqui, 20) é o máximo que uma partida pode mudar. 400 pontos
+    de diferença equivalem a 10 vitórias para cada derrota. Como depende da ordem das partidas, elas
+    foram passadas em 1.000 ordens sorteadas.
+  Exemplo: o Alpha-Beta termina com 1.837 e o GPT-6 Luna com 858.
+
+Máxima verossimilhança
+  O que é: o critério para escolher as forças do modelo: entre todos os valores possíveis, ficam os
+    que tornam mais provável o conjunto de resultados que de fato aconteceu.
+
+Prior
+  O que é: uma suposição inicial, bem vaga, somada ao cálculo. Aqui só impede que a força de quem
+    nunca perdeu vá para o infinito, e quase não muda os demais.
+
+Transitividade
+  O que é: a suposição de que, se A é mais forte que B e B é mais forte que C, então A é mais forte
+    que C. Pode falhar, por exemplo, se um jogador for bom só contra um tipo de adversário.
+
+Limite inferior
+  O que é: o menor valor da faixa. Quando um jogador nunca perdeu, só é possível dizer que a força
+    dele é pelo menos aquela.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Mediana
+  O que é: o valor do meio quando todos são postos em ordem: metade fica abaixo e metade acima. Não
+    é puxada por valores extremos.
+  Exemplo: tempos de 1, 2, 3, 4 e 90 segundos: a mediana é 3 e a média é 20.
+
+Percentil
+  O que é: o valor que deixa uma certa porcentagem dos dados abaixo dele.
+  Exemplo: percentil 90 de 15 minutos: 90% das pessoas terminaram em até 15 minutos.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+Escala Likert
+  O que é: escala de resposta de Rensis Likert, com cinco opções, de 1 (discordo totalmente) a 5
+    (concordo totalmente), sendo 3 o neutro.
+
+JOGADORES E ALGORITMOS
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.
+
+Série melhor de 5 (ou de 3)
+  O que é: sequência de jogos que termina quando um lado vence 3 (ou 2).
+
+Árvore de jogadas
+  O que é: experimento em que a própria LLM propõe lances, imagina as respostas do adversário por
+    alguns meios-lances e dá nota às posições finais, antes de jogar. Profundidade é quantos
+    meios-lances à frente ela imagina.
+
+Busca de 6 meios-lances
+  O que é: programa que calcula todas as continuações até 6 meios-lances à frente para dizer quanto
+    vale cada lance. É o juiz usado para saber se um lance entregou material.
+
+Justificativa e coerência
+  O que é: justificativa é o motivo que a LLM escreve para cada lance. Coerência é a porcentagem das
+    afirmações dela que o tabuleiro confirma.

@@ -1,0 +1,92 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/quem_comeca/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_comeco_quem_vence.png
+====================================================================================================
+
+O QUE MOSTRA
+Se fazer o primeiro lance muda quem vence. À esquerda, quem começou (LLM ou algoritmo); à direita, o
+resultado para a LLM.
+
+(EIXOS E ELEMENTOS)
+A largura de cada faixa é proporcional ao número de partidas. O título traz a % de vitórias da LLM
+em cada caso.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. O título traz o p do qui-quadrado e o V de Cramér (menos de 0,1 = efeito desprezível).
+
+O QUE APARECE AQUI
+  Vitória da LLM começando ela: 17,8%; começando o algoritmo: 17,8%  (p = 0,417, V = 0,031)
+
+INTUIÇÃO: PARA QUE SERVE
+É uma verificação: se começar desse vantagem, seria preciso descontá-la. Se as faixas dos dois
+blocos se dividem do mesmo modo, não há efeito.
+
+CUIDADOS
+Quem começa é sorteado a cada partida, então os dois grupos são comparáveis. Todos os oponentes
+estão somados.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Teste qui-quadrado
+  O que é: verifica se duas classificações têm relação, por exemplo a persona e o resultado. Compara
+    a contagem de cada combinação com a que seria esperada se uma não tivesse nada a ver com a
+    outra.
+  Valores: o resultado é um valor p. Um p pequeno diz que há relação, mas não diz se ela é forte
+    (isso é o V de Cramér) nem onde está (isso é o resíduo ajustado). Quando alguma contagem
+    esperada é menor que 5, o p é calculado por permutação.
+  Exemplo: a LLM venceu 15 dos 317 jogos contra pessoas. Se o domínio não importasse, seriam
+    esperadas 7,8 vitórias nos 165 jogos contra pessoas de domínio baixo. Foram 13, e p = 0,026.
+
+V de Cramér
+  O que é: mede o tamanho da relação encontrada pelo qui-quadrado. Foi criado por Harald Cramér e
+    existe porque, com muitos dados, até uma diferença sem importância dá p pequeno.
+  Valores: vai de 0 (nenhuma relação) a 1 (relação total). Menos de 0,1 desprezível, de 0,1 a 0,3
+    pequeno, de 0,3 a 0,5 moderado, acima disso grande.
+  Exemplo: no Qwen2.5 7B, a persona muda o tipo de lance com p < 0,001, mas V = 0,036: a diferença
+    existe e é tão pequena que não importa na prática.
+
+TIPOS DE GRÁFICO
+
+Diagrama de fluxo (aluvial)
+  O que é: mostra como os casos de uma divisão, à esquerda, se distribuem em outra, à direita. A
+    largura de cada faixa é a quantidade de casos.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

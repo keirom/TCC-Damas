@@ -1,0 +1,101 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/barras/5_Approx_Q_Learning/postura_defensivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); contra Q-Learning; persona defensiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. grafico_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Llama 3.1 8B na persona defensiva que ganham vantagem, perdem vantagem e não
+alteram, contra o Q-Learning aproximado.
+
+(EIXOS E ELEMENTOS)
+Eixo Y: % dos lances; as três barras de um grupo somam 100%. O n de lances está no rótulo do eixo X.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+Em 2.416 lances: ganha 18,2%, perde 40,3%, não altera 41,4%. O adversário (nas partidas contra as
+três personas somadas) perde vantagem em 18,6% dos lances dele, ou seja, a LLM perde vantagem 21,7
+pontos percentuais a mais.
+
+INTUIÇÃO: PARA QUE SERVE
+É o resumo mais direto da qualidade dos lances. O vermelho sozinho diz pouco: compare com o do
+adversário, na pasta vizinha.
+
+CUIDADOS
+O adversário da leitura soma as três personas; estas barras são de uma só.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

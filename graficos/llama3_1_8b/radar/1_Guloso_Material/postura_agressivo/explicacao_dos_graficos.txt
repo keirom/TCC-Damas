@@ -1,0 +1,105 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/radar/1_Guloso_Material/postura_agressivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); contra Guloso Material; persona agressiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_radar_tipos.png
+====================================================================================================
+
+O QUE MOSTRA
+Quatro radares com 13 categorias de lance, comparando o Guloso Material (azul) e a LLM Llama 3.1 8B
+na persona agressiva.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor. Painel 1, ataque:
+captura, promoção, ataque (garfo). Painel 2, posição: defesa, desenvolvimento, ocupação de espaço.
+Painel 3, riscos: exposição de peça, perda de material, troca mal calculada, oportunidade perdida.
+Painel 4, alucinações, só da LLM: falha de formato, violação de regra, percepção do tabuleiro.
+
+COMO É CALCULADO
+% dos lances do jogador em que a categoria aparece, contando todas as tags e o tipo de lance ruim.
+Nas alucinações, turnos com ao menos uma tentativa recusada daquele tipo, divididos pelos lances da
+LLM. Aqui o algoritmo conta só as partidas contra esta persona.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Categorias em que a LLM aparece mais que o algoritmo: Exposição de peça (31,8% contra 25,2%), Perda
+de material (20,2% contra 14,0%), Troca mal calculada (25,9% contra 20,5%). Categorias em que
+aparece menos: Defesa (24,5% contra 35,9%), Captura (27,3% contra 33,6%), Oportunidade perdida (2,8%
+contra 4,4%). Alucinações da LLM, em % dos lances: Falha de formato 1,6, Violação de regra 3,0,
+Percepção do tabuleiro 6,0.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra em quais aspectos os dois lados diferem no mesmo confronto.
+
+CUIDADOS
+A LLM não está necessariamente do lado pior: contra os gulosos, por exemplo, é comum ela expor menos
+peças que eles. A escala de cada painel é a mesma em todos os confrontos deste modelo, e o das
+alucinações tem escala própria, bem menor.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+TIPOS DE GRÁFICO
+
+Radar
+  O que é: gráfico em forma de teia, com um eixo para cada medida saindo do centro. Quanto mais
+    longe do centro, maior o valor. Compara-se eixo por eixo; a área da figura não tem significado.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+TIPOS DE LANCE (TAGS)
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.

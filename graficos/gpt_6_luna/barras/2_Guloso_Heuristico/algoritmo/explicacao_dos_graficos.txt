@@ -1,0 +1,93 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/gpt_6_luna/barras/2_Guloso_Heuristico/algoritmo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; GPT-6 Luna (API da OpenAI); contra Guloso Heurístico; lances do algoritmo
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. grafico_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances do algoritmo Guloso Heurístico que ganham vantagem, perdem vantagem e não alteram,
+nas partidas contra a LLM GPT-6 Luna (três personas somadas).
+
+(EIXOS E ELEMENTOS)
+Eixo Y: % dos lances; as três barras de um grupo somam 100%. O n de lances está no rótulo do eixo X.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+Em 708 lances: ganha 37,7%, perde 23,7%, não altera 38,6%.
+
+INTUIÇÃO: PARA QUE SERVE
+É o resumo mais direto da qualidade dos lances. O vermelho sozinho diz pouco: compare com o do
+adversário, na pasta vizinha.
+
+CUIDADOS
+As partidas contra as três personas da LLM estão somadas.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

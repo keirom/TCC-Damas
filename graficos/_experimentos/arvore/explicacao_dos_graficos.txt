@@ -1,0 +1,205 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_experimentos/arvore
+Contexto (a mesma linha cinza impressa no topo de cada figura): Experimento da árvore de jogadas: a
+LLM simula lances à frente pelos dois lados antes de jogar
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Entrega e acaso: entrega é o lance que vale 1 peão ou mais a menos que o melhor disponível, segundo
+uma busca de 6 meios-lances (é outra medida, mais profunda que a de lance ruim). O acaso é a fração
+dos lances legais da mesma posição que seriam entrega, isto é, quanto entregaria quem sorteasse o
+lance. Observado menos acaso desconta a dificuldade de cada posição: abaixo de zero, o jogador
+escolhe melhor que o sorteio.
+
+====================================================================================================
+1. grafico_arvore.png
+====================================================================================================
+
+O QUE MOSTRA
+O Qwen2.5 7B jogando com uma árvore de jogadas que ele mesmo constrói, em quatro variantes.
+
+(EIXOS E ELEMENTOS)
+Esquerda: % de vitórias por oponente, 100 partidas por barra. Cinza = sem árvore; azuis, do claro ao
+escuro = 1, 2 e 6 meios-lances com notas da LLM; verde = 6 meios-lances com a nota trocada pelo
+saldo de material. Direita: % de lances que entregam material nos turnos em que a árvore foi
+montada: a primeira proposta, a que a LLM escolheria lendo a árvore (só registrada), o lance de fato
+jogado e a melhor das propostas.
+
+COMO É CALCULADO
+A LLM propõe até 3 lances; para cada um, propõe respostas do adversário e continuações, mantendo 3
+linhas por nível, e dá uma nota de -10 a 10 às posições finais. Joga-se o lance de melhor valor por
+minimax dessas notas.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há na figura. Na tabela, o total de vitórias tem Wilson, a comparação por oponente é o teste de
+Fisher com Holm, e a diferença de entregas tem bootstrap de jogos.
+
+O QUE APARECE AQUI
+Total em 600 partidas: sem árvore 28,7%; 1 meio-lance 23,8%; 2 meios-lances 24,0%; 6 meios-lances
+46,0% (IC 42,1% a 50,0%); com material 58,0% (54,0% a 61,9%). Com 6 meios-lances, a primeira
+proposta entrega em 34,5% dos turnos e o lance jogado em 28,0% (-6,5 pontos, -7,3 a -5,7); a melhor
+proposta, em 11,7%. Fonte: experimentos/arvore/resultados/.
+
+INTUIÇÃO: PARA QUE SERVE
+O painel direito decompõe o ganho. A distância entre a primeira proposta e o lance jogado é o que a
+árvore acrescenta; a distância até a melhor proposta é o que se perde por avaliar mal. Trocar só a
+nota pelo material melhora muito o resultado, o que aponta a avaliação das posições como o limite, e
+não a busca.
+
+CUIDADOS
+As variantes rasas pioraram o jogo, e o experimento não explica o motivo. O painel direito compara
+propostas do mesmo turno, mas cada variante passa por posições diferentes, então não compare a
+altura entre variantes. O saldo de material é também o que a busca usa para definir entrega, o que
+favorece a variante verde no painel direito; a prova independente são as vitórias.
+
+====================================================================================================
+2. grafico_com_e_sem_raciocinio.png
+====================================================================================================
+
+O QUE MOSTRA
+O efeito de dar mais raciocínio à LLM, por raciocínio estendido do próprio modelo ou pela árvore,
+nos mesmos confrontos.
+
+(EIXOS E ELEMENTOS)
+Cada linha é uma comparação: cinza = sem, colorido = com. À direita, o ganho em pontos percentuais.
+O rótulo traz os confrontos e os dois n.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, em cada ponto. Se as barras não se tocam, a diferença é clara; se se tocam pouco, é
+preciso o teste.
+
+O QUE APARECE AQUI
+GPT-6 Luna, raciocínio médio: 12,8% para 50,6%. Qwen3.6, raciocínio: 36% para 56% (só Guloso
+Material). Qwen2.5 7B, árvore: 28,7% para 46,0%. Qwen3 14B, árvore: 22,3% para 36,3%. Qwen3 14B,
+raciocínio: 42,0% (38,1% a 46,0%) para 31,7% (21,3% a 44,2%). Fonte:
+experimentos/arvore/resultados/com_e_sem_raciocinio.csv.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra que o efeito depende do modelo, e não só do mecanismo.
+
+CUIDADOS
+As linhas não são comparáveis entre si: usam oponentes, personas e n diferentes. A queda do Qwen3
+14B com raciocínio tem só 60 partidas, e os intervalos se sobrepõem, então o correto é dizer que não
+houve melhora, e não que piorou.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Teste exato de Fisher
+  O que é: compara duas porcentagens, como as vitórias de dois grupos, calculando a chance exata em
+    vez de usar uma aproximação. É o indicado quando há poucos casos ou porcentagens perto de 0%.
+  Valores: o resultado é um valor p.
+  Exemplo: o conselho do Qwen3 14B venceu 60 de 100 partidas contra o Guloso Material, e o agente
+    único, 147 de 300 (49%). O p é 0,065, acima de 0,05: não dá para afirmar que houve melhora.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Árvore de jogadas
+  O que é: experimento em que a própria LLM propõe lances, imagina as respostas do adversário por
+    alguns meios-lances e dá nota às posições finais, antes de jogar. Profundidade é quantos
+    meios-lances à frente ela imagina.
+
+Raciocínio estendido
+  O que é: modo em que o modelo escreve um raciocínio interno longo antes de responder.
+
+Busca de 6 meios-lances
+  O que é: programa que calcula todas as continuações até 6 meios-lances à frente para dizer quanto
+    vale cada lance. É o juiz usado para saber se um lance entregou material.

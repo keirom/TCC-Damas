@@ -45,6 +45,8 @@ def argumentos(argv=None):
                    help="apaga todos os dados de um participante que retirou a participação (pede confirmação)")
     p.add_argument("--historico", choices=["progressivo", "sorteado", "pelo_dominio"],
                    help="como o nível de histórico da LLM é escolhido (padrão: progressivo, ou TCC_MODO_HISTORICO no .env)")
+    p.add_argument("--arvore", action="store_true",
+                   help="sessão contra a árvore de jogadas (melhor de 3, dados em experimentos/arvore_pessoas)")
     return p.parse_args(argv)
 
 
@@ -120,12 +122,16 @@ def link_da_sala(links):
 
 def main(argv=None):
     a = argumentos(argv)
+    sys.path.insert(0, str(RAIZ))
+    from codigos.humano import modo_arvore
+    teste = a.modo_teste or a.teste_carga or a.verificar
     # Precisa vir ANTES de importar `codigos`: os caminhos de gravação são lidos na importação.
-    if a.modo_teste or a.teste_carga or a.verificar:
+    if a.arvore:
+        modo_arvore.preparar_ambiente(modo_teste=teste)
+    if teste:
         pasta = Path(tempfile.mkdtemp(prefix="tcc_teste_web_"))
         os.environ["TCC_DADOS_TESTE"] = str(pasta)
         print(f"[MODO TESTE] nada vai para os dados reais; o que for gravado fica em {pasta}")
-    sys.path.insert(0, str(RAIZ))
     from dotenv import load_dotenv
     load_dotenv(RAIZ / ".env")
     from codigos.humano import controlador as mod_controlador
@@ -138,6 +144,11 @@ def main(argv=None):
         print(f"[ERRO] TCC_MODO_HISTORICO={modo!r} não existe; use {', '.join(niveis.MODOS)}.")
         return 1
     niveis.MODO_NIVEL_HISTORICO = modo
+    if a.arvore:
+        modo_arvore.aplicar()
+        print(f"[ÁRVORE] sessão contra a árvore de jogadas (profundidade {modo_arvore.PROFUNDIDADE}, "
+              f"feixe {modo_arvore.FEIXE}, {modo_arvore.OPCOES} opções), melhor de {modo_arvore.MAX_JOGOS}, "
+              f"códigos {modo_arvore.PREFIXO_CODIGO}001...; dados em {os.environ['TCC_DADOS_TESTE']}")
 
     if a.relatorio:
         relatorio.imprimir()
@@ -145,6 +156,10 @@ def main(argv=None):
     if a.retirar:
         return retirar_participante(a.retirar.strip().upper(), a.porta)
     pool = servidores_llm.PoolDeServidores()
+    if a.arvore:
+        for s in pool.servidores:
+            if not s.reserva:
+                s.max_jogadores = modo_arvore.MAX_JOGADORES
     if a.preparar_gpus:
         return 0 if preparar_gpus.preparar(pool, copiar_modelo=a.copiar_modelo) else 1
     if a.gpus:
@@ -168,13 +183,15 @@ def main(argv=None):
         mod_controlador.limpar_partidas_incompletas()
         # No ensaio, o backup do .env (o dos dados reais) fica desligado: só com --backup explícito.
         destino_backup = a.backup or (None if a.modo_teste else os.environ.get("TCC_PASTA_BACKUP"))
+        if a.arvore:
+            destino_backup = modo_arvore.pasta_backup(destino_backup)
         copia = mod_backup.Backup(destino_backup) if destino_backup else None
         if copia is not None:
             n = copia.agora()
             if copia.erro:
                 print(f"[BACKUP] a pasta {destino_backup} não está acessível; corrija antes de começar.")
                 return 1
-            print(f"[BACKUP] {copia.destino} em dia ({n} arquivo(s) copiado(s) agora).")
+            print(f"[BACKUP] {copia.estado()['destino']} em dia ({n} arquivo(s) copiado(s) agora).")
         energia.impedir_suspensao()
         parar_vigia = threading.Event()
         energia.vigiar_tomada(parar_vigia)

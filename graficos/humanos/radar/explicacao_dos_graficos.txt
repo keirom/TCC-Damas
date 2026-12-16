@@ -1,0 +1,89 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/radar
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. grafico_radar_impacto_posturas.png
+====================================================================================================
+
+O QUE MOSTRA
+O impacto dos lances das pessoas e da LLM Qwen2.5 7B em cada persona.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+  Pessoas: ganha 33,8%, perde 16,1%, não altera 50,1%
+  LLM agressiva: ganha 14,3%, perde 37,4%, não altera 48,3%
+  LLM moderada: ganha 15,5%, perde 36,2%, não altera 48,4%
+  LLM defensiva: ganha 14,4%, perde 38,1%, não altera 47,6%
+
+INTUIÇÃO: PARA QUE SERVE
+Responde se a persona muda a qualidade dos lances e qual a distância para o adversário. Linhas de
+personas sobrepostas indicam que a instrução não mudou o impacto; o teste formal está em
+estilo_postura/.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE GRÁFICO
+
+Radar
+  O que é: gráfico em forma de teia, com um eixo para cada medida saindo do centro. Quanto mais
+    longe do centro, maior o valor. Compara-se eixo por eixo; a área da figura não tem significado.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

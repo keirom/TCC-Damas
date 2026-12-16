@@ -1,0 +1,364 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/qwen3_14b/barras/_todos_os_oponentes/postura_defensivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Qwen3 14B (Ollama local); todos os oponentes; persona defensiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Porcentagem por tag: conta todas as tags do lance, não só a principal. É o número de lances com
+aquela tag dividido pelo número de lances do jogador. Como um lance pode ter várias tags, as
+porcentagens não somam 100%.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_comparativo_jogadas.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da taxonomia. Em cada tipo, uma
+barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag, as seis mais frequentes:
+  sacrifício: média de 40,4%, de 34,4% (Guloso Material) a 52,4% (Minimax)
+  controle do centro: média de 33,6%, de 29,3% (Alpha-Beta) a 38,3% (Q-Learning)
+  troca desfavorável: média de 30,9%, de 25,0% (Q-Learning) a 41,4% (Minimax)
+  formação defensiva: média de 21,8%, de 19,9% (Alpha-Beta) a 24,3% (MCTS)
+  captura simples: média de 20,9%, de 18,6% (MCTS) a 24,5% (Guloso Heurístico)
+  entrega de peça: média de 20,1%, de 17,5% (Guloso Material) a 24,8% (Minimax)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+CUIDADOS
+ATENÇÃO: além das 17 tags, o gráfico inclui por engano 8 colunas que não são tags (as três de
+impacto, a de lances ruins e as quatro 'Ruim ...'). Ignore essas barras; os números de O QUE APARECE
+AQUI só usam as tags. Sacrifício e entrega de peça se sobrepõem: toda entrega também conta como
+sacrifício.
+
+====================================================================================================
+2. grafico_comparativo_jogadas_categoria_capturas.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da categoria Capturas: captura
+simples (1 peça), múltipla (2 ou mais) e subótima (havia outra captura que terminava mais segura).
+Em cada tipo, uma barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag:
+  captura simples: média de 20,9%, de 18,6% (MCTS) a 24,5% (Guloso Heurístico)
+  captura múltipla: média de 3,4%, de 1,6% (Alpha-Beta) a 5,5% (Guloso Material)
+  captura subótima: média de 0,4%, de 0,0% (Alpha-Beta) a 0,8% (Guloso Material)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+====================================================================================================
+3. grafico_comparativo_jogadas_categoria_erros_e_sacrificios.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da categoria Erros e Sacrifícios:
+entrega de peça (exposta de graça, havendo alternativa melhor), troca desfavorável (a sequência
+termina com saldo negativo), sacrifício (a peça terminou exposta, com ou sem motivo) e promoção
+desperdiçada. Em cada tipo, uma barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag:
+  sacrifício: média de 40,4%, de 34,4% (Guloso Material) a 52,4% (Minimax)
+  troca desfavorável: média de 30,9%, de 25,0% (Q-Learning) a 41,4% (Minimax)
+  entrega de peça: média de 20,1%, de 17,5% (Guloso Material) a 24,8% (Minimax)
+  promoção desperdiçada: média de 1,6%, de 0,1% (Alpha-Beta) a 5,1% (Q-Learning)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+CUIDADOS
+Sacrifício e entrega de peça se sobrepõem: toda entrega também conta como sacrifício.
+
+====================================================================================================
+4. grafico_comparativo_jogadas_categoria_outras.png
+====================================================================================================
+
+O QUE MOSTRA
+Oito colunas que não são tags: as três classes de impacto, a taxa de lances ruins e os quatro tipos
+de lance ruim.
+
+(EIXOS E ELEMENTOS)
+Eixo X: coluna. Eixo Y: % dos lances. 'Ruim Entrega De Peca', por exemplo, é o tipo de lance ruim, e
+não a tag entrega de peça.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+INTUIÇÃO: PARA QUE SERVE
+Os números são corretos, mas já aparecem, mais bem organizados, no gráfico de impacto e na
+comparação entre modelos.
+
+CUIDADOS
+ATENÇÃO: a categoria 'Outras' está vazia na taxonomia. Este gráfico existe por um defeito do código,
+que trata como tag toda coluna da tabela cujo nome começa com 'pct_'. Não o use como se mostrasse
+tipos de jogada.
+
+====================================================================================================
+5. grafico_comparativo_jogadas_categoria_posicionais.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da categoria Posicionais: controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Em
+cada tipo, uma barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag:
+  controle do centro: média de 33,6%, de 29,3% (Alpha-Beta) a 38,3% (Q-Learning)
+  formação defensiva: média de 21,8%, de 19,9% (Alpha-Beta) a 24,3% (MCTS)
+  abertura da fileira de base: média de 15,4%, de 13,4% (Guloso Material) a 19,2% (Minimax)
+  avanço posicional simples: média de 12,6%, de 7,6% (Minimax) a 15,4% (Guloso Heurístico)
+  ocupação da borda: média de 7,9%, de 4,6% (Minimax) a 9,1% (Alpha-Beta)
+  duplo canto: média de 4,6%, de 3,5% (Q-Learning) a 6,7% (Minimax)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+====================================================================================================
+6. grafico_comparativo_jogadas_categoria_promocao.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da categoria Promoção: o peão
+chegou à última fileira e virou dama. Em cada tipo, uma barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag:
+  promoção: média de 1,4%, de 0,5% (Alpha-Beta) a 2,4% (Guloso Material)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+====================================================================================================
+7. grafico_comparativo_jogadas_categoria_taticas_de_ameaca.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva com as tags da categoria Táticas de Ameaça:
+ameaça dupla (garfo), bloqueio de ameaça e nova ameaça aberta (deixou OUTRA peça sua ameaçada, o que
+é ruim para quem joga). Em cada tipo, uma barra por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo X: tipo, da maior para a menor média. Eixo Y: % dos lances do jogador.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada barra é uma porcentagem única.
+
+O QUE APARECE AQUI
+% dos lances com cada tag:
+  nova ameaça aberta: média de 3,4%, de 2,5% (Guloso Heurístico) a 4,6% (MCTS)
+  ameaça dupla (garfo): média de 1,6%, de 1,0% (Guloso Material) a 2,6% (Minimax)
+  bloqueio de ameaça: média de 0,9%, de 0,4% (Minimax) a 1,6% (Guloso Material)
+
+INTUIÇÃO: PARA QUE SERVE
+Detalha o repertório e mostra o que muda conforme o adversário.
+
+====================================================================================================
+8. grafico_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+A % dos lances da LLM Qwen3 14B na persona defensiva que ganham vantagem, perdem vantagem e não
+alteram, com uma trinca de barras por algoritmo enfrentado.
+
+(EIXOS E ELEMENTOS)
+Eixo Y: % dos lances; as três barras de um grupo somam 100%. O n de lances está no rótulo do eixo X.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+  Guloso Material: ganha 21,9%, perde 34,1%, não altera 44,0% (2.628 lances)
+  Guloso Heurístico: ganha 21,1%, perde 37,5%, não altera 41,4% (2.511 lances)
+  Minimax: ganha 10,3%, perde 52,4%, não altera 37,3% (2.083 lances)
+  Alpha-Beta: ganha 10,8%, perde 42,2%, não altera 47,0% (2.438 lances)
+  Q-Learning: ganha 22,6%, perde 37,0%, não altera 40,4% (2.703 lances)
+  MCTS: ganha 17,8%, perde 40,1%, não altera 42,0% (2.450 lances)
+A proporção de lances que perdem vantagem vai de 34,1% (Guloso Material) a 52,4% (Minimax).
+
+INTUIÇÃO: PARA QUE SERVE
+É o resumo mais direto da qualidade dos lances. O vermelho sozinho diz pouco: compare com o do
+adversário, na pasta vizinha.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

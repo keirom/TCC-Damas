@@ -68,7 +68,8 @@ class ArvoreDeJogadas(LLMAdversarialAgent):
     MAX_TENTATIVAS = 3
 
     def __init__(self, provider_key, cor, api_key=None, nome_oponente=None, base_url=None,
-                 profundidade=6, feixe=3, opcoes=3, paralelo=9, feixe_por_candidato=True, avaliador="llm"):
+                 profundidade=6, feixe=3, opcoes=3, paralelo=9, feixe_por_candidato=True, avaliador="llm",
+                 motivo_da_escolha=False):
         super().__init__(provider_key, cor, api_key=api_key, postura=posturas.MODERADO,
                          nome_oponente=nome_oponente, base_url=base_url)
         self.postura_label = "Arvore"
@@ -78,6 +79,9 @@ class ArvoreDeJogadas(LLMAdversarialAgent):
         self.paralelo = paralelo
         self.feixe_por_candidato = feixe_por_candidato
         self.avaliador = avaliador
+        # Com pessoas, a justificativa mostrada é a que o modelo deu lendo a
+        # árvore pronta, quando ele escolheu o mesmo lance que foi jogado.
+        self.motivo_da_escolha = motivo_da_escolha
         self.cor_adv = prompt_turno.outra_cor(cor)
         self._trava = threading.Lock()
         self.registro_arvore = Counter()
@@ -509,6 +513,7 @@ class ArvoreDeJogadas(LLMAdversarialAgent):
             self._marcar_desfecho_do_turno("CORRIGIU_NA_RETENTATIVA" if raizes else "TERMINOU_EM_FALLBACK")
 
         escolha_llm = motivo_llm = reg_escolha = None
+        origem_motivo = "fallback"
         if not raizes:
             modo = "fallback"
             self._fallbacks_seguidos += 1
@@ -531,6 +536,10 @@ class ArvoreDeJogadas(LLMAdversarialAgent):
             motivo = melhor.get("motivo")
             if len(raizes) > 1:
                 escolha_llm, motivo_llm, reg_escolha = self._escolha_da_llm(game_controller, raizes, movs_legais)
+            origem_motivo = "proposta"
+            if (self.motivo_da_escolha and motivo_llm and escolha_llm is not None
+                    and raizes[escolha_llm]["lance"] == escolhida):
+                motivo, origem_motivo = motivo_llm, "escolha"
             if not motivo:
                 motivo = self.MOTIVO_AUSENTE
                 self.registro_justificativas["ausente_ou_vazia"] += 1
@@ -557,6 +566,8 @@ class ArvoreDeJogadas(LLMAdversarialAgent):
             "escolha_minimax": next((i for i, r in enumerate(raizes) if r["lance"] == escolhida), None),
             "escolha_llm": escolha_llm,
             "motivo_escolha_llm": motivo_llm,
+            "motivo_mostrado": motivo,
+            "origem_motivo_mostrado": origem_motivo,
             "raiz": {"tentativas": reg_raiz["tentativas"], "erros": reg_raiz["erros"],
                      "falhas_infra": reg_raiz["falhas_infra"]} if reg_raiz else None,
             "nos": [{

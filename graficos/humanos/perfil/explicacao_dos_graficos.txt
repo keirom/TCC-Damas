@@ -1,0 +1,58 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/perfil
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_perfil_participantes.png
+====================================================================================================
+
+O QUE MOSTRA
+O perfil dos 104 participantes que concluíram todas as etapas.
+
+(EIXOS E ELEMENTOS)
+Três contagens: domínio em damas, domínio em computação e faixa etária, todos declarados.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não se aplica: é contagem.
+
+O QUE APARECE AQUI
+Damas: baixo 54, médio 30, avançado 20. Computação: baixo 5, médio 40, avançado 59. Idade: 78 têm de
+18 a 24 anos e 23, de 25 a 34.
+
+INTUIÇÃO: PARA QUE SERVE
+Diz para quem os resultados valem.
+
+CUIDADOS
+É uma amostra de conveniência, e o domínio é autodeclarado.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Amostra de conveniência
+  O que é: participantes escolhidos por estarem disponíveis, e não por sorteio. Os resultados valem
+    com segurança só para pessoas parecidas com elas.
+
+TERMOS DO EXPERIMENTO
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.

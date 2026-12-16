@@ -9,6 +9,7 @@ VITORIAS_PARA_VENCER = 3
 MAX_JOGOS = 5
 MAX_REPETICOES_DE_EMPATE = 1
 MAX_ANULACOES = 2
+POSTURAS_FIXAS = None
 
 LLM = "LLM"
 HUMANO = "HUMANO"
@@ -45,6 +46,8 @@ class Serie:
     interrompida: bool = False
 
     def __post_init__(self):
+        if not self.ordem_inicial and POSTURAS_FIXAS:
+            self.ordem_inicial = list(POSTURAS_FIXAS)
         if not self.ordem_inicial:
             ordem = list(posturas.ORDEM_POSTURAS)
             self.rng.shuffle(ordem)

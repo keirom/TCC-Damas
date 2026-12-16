@@ -290,9 +290,17 @@ function tratar(ev) {
       } else desenhar();
       break;
     }
-    case "vez_llm":
-      u.status.textContent = "A LLM está pensando...";
+    case "vez_llm": {
+      const base = st.conteudo.texto_pensando || "A LLM está pensando...";
+      const inicio = Date.now();
+      u.status.textContent = base;
+      clearInterval(st.relogioLLM);
+      st.relogioLLM = setInterval(() => {
+        if (!u.status.textContent.startsWith(base)) { clearInterval(st.relogioLLM); return; }
+        u.status.textContent = `${base} (${Math.round((Date.now() - inicio) / 1000)} s)`;
+      }, 1000);
       break;
+    }
     case "vez_humano":
       st.tabuleiro = ev.tabuleiro;
       st.legais = new Map(ev.legais.map(([r, c, ds]) => [r + "," + c, new Map(ds.map(([r2, c2, n]) => [r2 + "," + c2, n]))]));
@@ -342,7 +350,9 @@ function telaAvaliacao() {
     try { await api("POST", "/api/depois", { respostas: resp }); telaFim(false); }
     catch (e) { msg.textContent = e.message; enviar.disabled = false; }
   }, true, true);
-  const obrigatorias = [...c.afirmacoes.map(([k]) => k), "dificuldade_percebida", ...st.vagas.map((v) => "estilo_percebido_jogo_" + v)];
+  const perguntarEstilo = c.perguntar_estilo !== false;
+  const obrigatorias = [...c.afirmacoes.map(([k]) => k), "dificuldade_percebida",
+                        ...(perguntarEstilo ? st.vagas.map((v) => "estilo_percebido_jogo_" + v) : [])];
   const marcar = (k, v) => { resp[k] = v; enviar.disabled = obrigatorias.some((x) => resp[x] === undefined); };
 
   const tabela = criar("table", { classe: "likert" });
@@ -363,7 +373,7 @@ function telaAvaliacao() {
   }
   dif.append(linhaDif);
   const est = criar("fieldset", {}, criar("legend", { texto: "Que estilo você percebeu na LLM em cada jogo?" }));
-  for (const vaga of st.vagas) {
+  for (const vaga of (perguntarEstilo ? st.vagas : [])) {
     const linha = criar("div", { classe: "estilos" });
     for (const [v, rotulo] of c.estilos) {
       linha.append(criar("label", { classe: "opcao" }, criar("input", { type: "radio", name: "estilo" + vaga, onchange: () => marcar("estilo_percebido_jogo_" + vaga, v) }), rotulo));
@@ -373,7 +383,7 @@ function telaAvaliacao() {
   t.append(criar("div", { classe: "cartao" },
     criar("h1", { texto: "Avalie a LLM pelas jogadas dela" }),
     criar("p", { texto: "Pense nos jogos que você acabou de jogar. Marque o quanto você concorda com cada frase." }),
-    tabela, dif, est, criar("div", { classe: "linha-botoes direita" }, enviar), msg));
+    tabela, dif, ...(perguntarEstilo ? [est] : []), criar("div", { classe: "linha-botoes direita" }, enviar), msg));
   window.scrollTo(0, 0);
 }
 

@@ -17,14 +17,14 @@ from codigos.ai import posturas
 from codigos.analise import alluvial, estatistica as est, jogadores as jog
 from codigos.humano import niveis, questionarios
 from codigos.analise import descricao as desc
+from codigos.analise import dados_partidas as dp
 
 GRUPO = jog.GRUPO_HUMANOS
 FAMILIA = "Pessoas"
 POSTURAS = list(posturas.ORDEM_POSTURAS)
 NIVEIS = list(niveis.ORDEM_NIVEIS)
 NAO_PERCEBI = "nao_percebi"
-ROTULO_ESTILO = {posturas.AGRESSIVO: "Agressivo", posturas.MODERADO: "Moderado",
-                 posturas.DEFENSIVO: "Defensivo", NAO_PERCEBI: "Não percebi"}
+ROTULO_ESTILO = {**desc.ROTULO_PERSONA, NAO_PERCEBI: "Não percebi"}
 ROTULO_RESULTADO = {"LLM": "Vitória da LLM", "HUMANO": "Vitória da pessoa", "EMPATE": "Empate"}
 COR_RESULTADO = {"LLM": "#2e7d32", "EMPATE": "#9e9e9e", "HUMANO": "#6c3483"}
 COR_POSTURA = {posturas.AGRESSIVO: "#c0392b", posturas.MODERADO: "#d68910", posturas.DEFENSIVO: "#27ae60"}
@@ -74,6 +74,21 @@ def _hora(texto):
         return datetime.fromisoformat(str(texto))
     except (TypeError, ValueError):
         return None
+
+
+DESISTENCIAS_EXCLUIDAS = 0
+
+
+def _sem_desistencias(jogos, lances):
+    """A série continua como foi jogada (placar e vencedor); só os jogos e
+    lances das desistências saem."""
+    global DESISTENCIAS_EXCLUIDAS
+    fora = dp.sessoes_desistidas()
+    DESISTENCIAS_EXCLUIDAS = int(jogos["chave"].isin(fora).sum())
+    jogos = jogos[~jogos["chave"].isin(fora)].reset_index(drop=True)
+    if len(lances):
+        lances = lances[~lances["chave"].isin(fora)].reset_index(drop=True)
+    return jogos, lances
 
 
 def carregar(pasta=None):
@@ -137,6 +152,8 @@ def carregar(pasta=None):
             jogos = jogos[jogos["id_participante"].isin(validos)].reset_index(drop=True)
         if len(lances):
             lances = lances[lances["id_participante"].isin(validos)].reset_index(drop=True)
+    if len(jogos):
+        jogos, lances = _sem_desistencias(jogos, lances)
     for df, cols in ((jogos, ["pct_ganha", "pct_perde", "total_jogadas", "tempo_medio_humano_s",
                               "tempo_medio_llm_s", "jogo_n"]),):
         for c in cols:
@@ -206,7 +223,8 @@ def grafico_perfil(antes, series, rel, rotulo):
     _salvar(fig, "grafico_perfil_participantes.png")
 
     rel.add(GRUPO, f"PERFIL: {n} participantes com série completa e avaliação final "
-                   f"({int(series['jogos'].sum()) if len(series) else 0} jogos).")
+                   f"({int(series['jogos'].sum()) if len(series) else 0} jogos jogados; "
+                   f"{DESISTENCIAS_EXCLUIDAS} desistências ficam fora da análise).")
     for col, titulo, ordem, rot in contagens:
         if col in antes:
             c = antes[col].value_counts()
@@ -261,8 +279,8 @@ def grafico_desfecho(jogos, rel, rotulo):
     _barras_resultado(axes[0, 1], jogos, "historico", nh, [_rot_nivel(n) for n in nh],
                       "por nível de HISTÓRICO da LLM", rel, "Histórico")
     pp = [p for p in POSTURAS if (jogos["postura"] == p).any()]
-    _barras_resultado(axes[1, 0], jogos, "postura", pp, [p.capitalize() for p in pp],
-                      "por POSTURA da LLM", rel, "Postura")
+    _barras_resultado(axes[1, 0], jogos, "postura", pp, [ROTULO_ESTILO[p] for p in pp],
+                      "por PERSONA da LLM", rel, "Persona")
     for rot_tick, p in zip(axes[1, 0].get_yticklabels(), pp):
         rot_tick.set_color(COR_POSTURA[p])
 
@@ -381,10 +399,11 @@ def grafico_evolucao_serie(jogos, rel, rotulo):
     fig.tight_layout()
     _salvar(fig, "grafico_serie_evolucao.png")
 
-    d = j.groupby(["dominio"]).agg(jogos=("jogo_n", "size"), desistencias=("desistencia", "sum"),
+    d = j.groupby(["dominio"]).agg(jogos=("jogo_n", "size"),
                                    lances_medios=("total_jogadas", "mean")).reindex(_niveis_presentes(j["dominio"]))
+    rel.add(GRUPO, f"  Jogos em que a pessoa desistiu, fora da análise: {DESISTENCIAS_EXCLUIDAS}")
     for nv, r in d.iterrows():
-        rel.add(GRUPO, f"  Domínio {_rot_nivel(nv)}: {int(r['desistencias'])} desistência(s) em {int(r['jogos'])} jogos; "
+        rel.add(GRUPO, f"  Domínio {_rot_nivel(nv)}: {int(r['jogos'])} jogos; "
                        f"{est.num(r['lances_medios'], 0)} lances por jogo em média")
     rel.add(GRUPO)
 
@@ -392,12 +411,15 @@ def grafico_evolucao_serie(jogos, rel, rotulo):
 # ---------------------------------------------------------------------------
 # Questionário
 # ---------------------------------------------------------------------------
-def pares_percepcao(depois, ids) -> pd.DataFrame:
-    """Uma linha por jogo avaliado: postura real e estilo percebido."""
+def pares_percepcao(depois, jogos) -> pd.DataFrame:
+    """Uma linha por jogo avaliado e analisado: persona real e estilo percebido."""
+    validos = set(zip(jogos["id_participante"], jogos["jogo_n"].astype(int)))
     linhas = []
-    for _, r in depois[depois["id_participante"].isin(ids)].iterrows():
+    for _, r in depois[depois["id_participante"].isin(set(jogos["id_participante"]))].iterrows():
         for n in range(1, questionarios.MAX_JOGOS_NA_AVALIACAO + 1):
             real, visto = r.get(f"postura_real_jogo_{n}"), r.get(f"estilo_percebido_jogo_{n}")
+            if (r["id_participante"], n) not in validos:
+                continue
             if isinstance(real, str) and real and isinstance(visto, str) and visto:
                 linhas.append({"id_participante": r["id_participante"], "jogo": n,
                                "postura_real": real, "estilo_percebido": visto})
@@ -413,7 +435,7 @@ def grafico_percepcao(pares, series, rel, rotulo):
     acertos = int((pares["postura_real"] == pares["estilo_percebido"]).sum())
     n = len(pares)
     pct, lo, hi = est.wilson(acertos, n)
-    p = est.registrar(FAMILIA, "identificação da postura acima do acaso", est.binomial(acertos, n, 1 / 3))
+    p = est.registrar(FAMILIA, "identificação da persona acima do acaso", est.binomial(acertos, n, 1 / 3))
     linha_pct = tab.div(tab.sum(axis=1), axis=0) * 100
     anot = tab.astype(str) + "\n(" + linha_pct.map(lambda v: est.num(v, 0)) + "%)"
 
@@ -423,7 +445,7 @@ def grafico_percepcao(pares, series, rel, rotulo):
                       {ROTULO_ESTILO[p]: COR_POSTURA[p] for p in tab.index},
                       ordem_esq=[ROTULO_ESTILO[p] for p in tab.index],
                       ordem_dir=[ROTULO_ESTILO[c] for c in colunas],
-                      rotulo_esq="Postura REAL", rotulo_dir="O que a pessoa achou")
+                      rotulo_esq="Persona REAL", rotulo_dir="O que a pessoa achou")
     sns.heatmap(linha_pct, annot=anot.values, fmt="", cmap="Purples", vmin=0, vmax=100, linewidths=0.5,
                 cbar_kws={"label": "% da linha"}, ax=ax2)
     for i, real in enumerate(tab.index):
@@ -431,14 +453,14 @@ def grafico_percepcao(pares, series, rel, rotulo):
     ax2.set_xticklabels([ROTULO_ESTILO[c] for c in colunas], rotation=0)
     ax2.set_yticklabels([ROTULO_ESTILO[i] for i in tab.index], rotation=0)
     ax2.set_xlabel("estilo que a pessoa PERCEBEU")
-    ax2.set_ylabel("postura REAL da LLM")
-    fig.suptitle(f"{rotulo}: a pessoa percebeu a postura?  (contorno verde = acerto)\n"
+    ax2.set_ylabel("persona REAL da LLM")
+    fig.suptitle(f"{rotulo}: a pessoa percebeu a persona?  (contorno verde = acerto)\n"
                  f"acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] de {n} jogos; "
                  f"acaso = 33,3% ({est.fmt_p(p)}, binomial)", fontsize=10.5)
     fig.tight_layout()
     _salvar(fig, "grafico_questionario_percepcao.png")
     _csv(pares, "humanos_percepcao.csv")
-    rel.add(GRUPO, "PERCEPÇÃO DA POSTURA")
+    rel.add(GRUPO, "PERCEPÇÃO DA PERSONA")
     rel.add(GRUPO, f"  Acerto {est.num(pct, 1)}% [IC {est.num(lo, 0)}-{est.num(hi, 0)}%] em {n} jogos; "
                    f"contra o acaso de 33,3%: {est.fmt_p(p)}. 'Não percebi': "
                    f"{est.num(100 * (pares['estilo_percebido'] == NAO_PERCEBI).mean(), 1)}% dos jogos.")
@@ -810,8 +832,7 @@ def grafico_duracao(series, jogos, j_todas, rel, rotulo):
 def _nome_adversario(op, dominio=None):
     if op == jog.OPONENTE_HUMANO:
         return f"Pessoas\n({_rot_nivel(dominio)})" if dominio else "Pessoas"
-    import re
-    return re.sub(r"^\d+_", "", str(op)).replace("_", " ")
+    return desc.oponente(op)
 
 
 def grafico_pessoas_x_algoritmos(j_todas, jogos, rel, rotulo):
@@ -961,7 +982,7 @@ def gerar(partidas_humanas, j_todas=None, tax=None, rel=None, pasta=None, rotulo
         grafico_avaliacao(depois, rel, rotulo)
         grafico_avaliacao_por_grupo(depois, series, rel, rotulo)
         grafico_correlacoes(depois, series, rel, rotulo)
-        grafico_percepcao(pares_percepcao(depois, set(series["id_participante"])), series, rel, rotulo)
+        grafico_percepcao(pares_percepcao(depois, jogos), series, rel, rotulo)
     if len(lances):
         print("   - tempo")
         grafico_tempo(lances, jogos, rel, rotulo)

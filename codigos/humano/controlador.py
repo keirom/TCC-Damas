@@ -13,7 +13,7 @@ from codigos.ai import llm_providers
 from codigos.ai.llm_ai import LLMAdversarialAgent
 from codigos.engine.constants import BRANCO, PRETO
 from codigos.engine.game_controller import GameController
-from codigos.humano import questionarios, serie as mod_serie
+from codigos.humano import modo_arvore, questionarios, serie as mod_serie
 from codigos.humano.agente_humano import AgenteHumano, PartidaAbandonada
 from codigos.humano.memoria_serie import MemoriaDaSerie, NOME_OPONENTE_HUMANO
 from codigos.simulacao import simulador
@@ -138,6 +138,10 @@ class ControladorDaSerie:
         histórico do próximo jogo, na posição inicial."""
         if self.provider_key != "qwen_local" or postura is None:
             return
+        if modo_arvore.ATIVO:
+            # Um lance da árvore custa dezenas de chamadas; o modelo já fica carregado.
+            self._ensaio_ok = True
+            return
         memoria = copy.deepcopy(self.memoria)
         memoria.definir_postura(postura)
         self._ensaio_ok = False
@@ -184,6 +188,8 @@ class ControladorDaSerie:
     # Fábrica do agente da LLM
     def _criar_agente_padrao(self, postura):
         chaves = llm_providers.carregar_chaves(self.provider_key)
+        if modo_arvore.ATIVO:
+            return modo_arvore.criar_agente(self.provider_key, PRETO, chaves or ["ollama"], base_url=self.base_url)
         # Sem `nome_oponente`: o agente não cria a MemoriaConfronto por
         # (provedor, postura, oponente); a memória da SÉRIE é injetada abaixo.
         return LLMAdversarialAgent(
@@ -290,6 +296,7 @@ class ControladorDaSerie:
                         simulador._slug(postura).lower()],
                 ao_iniciar_partida=lambda gc, ap, ab, logger, pid: (
                     sessao_do_jogo.update(pasta=logger.session_dir),
+                    hasattr(ap, "preparar_registro") and ap.preparar_registro(logger.session_dir, nome_confronto, pid),
                     self._ao_iniciar(gc, logger, pid, nome_confronto)),
                 ao_lance=self._ao_lance,
             )

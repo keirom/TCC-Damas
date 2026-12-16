@@ -1,0 +1,623 @@
+EXPLICAÇÃO GERAL DOS GRÁFICOS
+
+Cada pasta tem um arquivo explicacao_dos_graficos.txt que explica os gráficos dela: o que mostram,
+os eixos e elementos, como são calculados, o intervalo de confiança ou o teste, o que aparece ali em
+números, a intuição e os cuidados. Este arquivo reúne o que vale para todos.
+
+De onde vêm os números: nos gráficos que se repetem por modelo, oponente e persona, o trecho O QUE
+APARECE AQUI é calculado das tabelas quando o arquivo é gerado. Nos gráficos que existem uma vez só,
+os números foram copiados das tabelas em novembro de 2026.
+
+1. ONDE ESTÁ CADA COISA
+
+graficos/<modelo>/<tipo>/: bateria de cada LLM contra os algoritmos. Dentro, _todos_os_oponentes
+cruza os seis adversários, e cada pasta numerada é um confronto, com os lances da LLM em cada
+persona (postura_...) e os do adversário (algoritmo).
+graficos/humanos/: jogos do Qwen2.5 7B contra as 104 pessoas. A pasta humano tem os lances das
+pessoas.
+graficos/_comparacao_entre_modelos/: os seis modelos lado a lado.
+graficos/_analises/: força, Elo, entregas por fase e a sessão de pessoas contra a árvore.
+graficos/_experimentos/: árvore, raciocínio, conselho e contexto.
+
+2. COMO OS JOGOS FORAM FEITOS
+
+Bateria: damas na regra brasileira, contra seis algoritmos. Guloso Material e Guloso Heurístico
+escolhem pelo tabuleiro logo após o próprio lance, sem olhar a resposta. O Q-Learning também avalia
+só a posição seguinte, com pesos aprendidos. Minimax (3 meios-lances) e Alpha-Beta (5) preveem
+respostas, e o MCTS (60 iterações) estima por partidas simuladas. A LLM joga de pretas, e quem
+começa é sorteado em cada partida. São 100 partidas por confronto e persona nos modelos locais
+(1.800 cada) e 10 nos de nuvem (180 cada). A LLM recebe memória das partidas anteriores contra o
+mesmo adversário.
+
+Pessoas: 104 participantes, séries melhor de 5, 329 jogos, dos quais 317 entram nas análises. As
+três personas aparecem em ordem sorteada nos três primeiros jogos; o 4º e o 5º repetem a que mais
+venceu. O histórico que a LLM recebe nunca é menor que o domínio declarado, então os dois andam
+juntos. Os 12 jogos em que a pessoa desistiu, todos de domínio baixo, ficam fora; o placar das
+séries continua como foi jogado.
+
+Jogador aleatório: sorteia um lance legal. Jogou 300 partidas contra cada algoritmo e é a referência
+de jogar sem entender nada.
+
+Alucinação: tentativa recusada pelo motor, por formato inválido, lance ilegal ou casa errada.
+
+Fallback: lance sorteado pelo sistema quando as tentativas se esgotam ou a API não responde. É o
+caso dos 27 do Gemini, todos por limite de requisições e nenhum por alucinação. Nem todos os
+gráficos tratam os fallbacks do mesmo modo. Entram nos gráficos de entropia, boxplot, densidade,
+heatmap, barras, radar e tipos de jogada por modelo, que mostram todos os lances da partida, e
+também nas curvas de material. Ficam fora das medidas por partida (aprendizado, qualidade entre
+modelos, tempo x qualidade), do estilo por persona e da justificativa. São 3,6% dos lances do Llama
+3.1 8B, 1,8% do Qwen3.6, 1,4% da LLM contra pessoas, 1,1% do Qwen2.5 7B, 0,7% do Gemini e nenhum do
+Qwen3 14B e do GPT-6 Luna. Retirá-los mudaria as porcentagens de impacto em no máximo 0,9 ponto em
+qualquer confronto.
+
+3. CONCEITOS
+
+Lance: todo lance é um meio-lance: a numeração conta os dois lados (o lance 1 é o primeiro da
+partida, o lance 2 é a resposta, e assim por diante). Seis lances são, portanto, três de cada
+jogador.
+
+Tag principal: cada lance recebe uma ou mais etiquetas (tags), como captura simples, entrega de peça
+ou controle do centro. A tag principal é uma só por lance, escolhida por prioridade, nesta ordem:
+captura múltipla, captura simples, captura subótima, entrega de peça, troca desfavorável, ameaça
+dupla, bloqueio de ameaça, nova ameaça aberta, promoção desperdiçada, sacrifício, promoção, controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Há
+17 tags, mas só 16 aparecem como principal: a captura subótima nunca, porque toda captura subótima
+também é simples ou múltipla. Pelo mesmo motivo, uma captura que termina em troca desfavorável
+aparece como captura.
+
+Porcentagem por tag: conta todas as tags do lance, não só a principal. É o número de lances com
+aquela tag dividido pelo número de lances do jogador. Como um lance pode ter várias tags, as
+porcentagens não somam 100%.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Entropia normalizada: mede a variedade dos tipos de lance. Juntam-se os lances do jogador em todas
+as partidas do confronto, dentro de cada janela de 6 lances da partida, e calcula-se a entropia de
+Shannon das tags principais, H = soma de -p log2(p). Dividida pelo máximo possível (log2 de 16 tipos
+= 4 bits), vai de 0 (sempre o mesmo tipo) a 1 (os 16 tipos com a mesma frequência). Janelas com
+menos de 6 lances ficam de fora.
+
+Limites da entropia: variedade não é qualidade, e um jogador aleatório também teria variedade alta.
+Com poucos lances a entropia sai menor do que é (viés de amostra pequena), então a queda nas janelas
+finais vem em parte de restarem poucas partidas longas. O algoritmo soma as partidas contra as três
+personas, com cerca de três vezes mais lances que a LLM de uma persona, o que o favorece um pouco
+nessa comparação.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+Entrega e acaso: entrega é o lance que vale 1 peão ou mais a menos que o melhor disponível, segundo
+uma busca de 6 meios-lances (é outra medida, mais profunda que a de lance ruim). O acaso é a fração
+dos lances legais da mesma posição que seriam entrega, isto é, quanto entregaria quem sorteasse o
+lance. Observado menos acaso desconta a dificuldade de cada posição: abaixo de zero, o jogador
+escolhe melhor que o sorteio.
+
+Saldo de material: peças da LLM menos peças do adversário, com peça comum = 1 e dama = 2,5, medido
+depois de cada lance.
+
+4. TERMOS E NOMES
+
+Os valores p e as estrelas das figuras não têm correção para múltiplos testes; os corrigidos por
+Holm estão em relatorios/_comparacao_entre_modelos/insights_comparacao_llms.txt, seção 10.
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Estrelas (*, ** e ***)
+  O que é: uma forma curta de mostrar o valor p dentro da figura.
+  Valores: * quer dizer p < 0,05; ** quer dizer p < 0,01; *** quer dizer p < 0,001. Sem estrela, p
+    de 0,05 ou mais.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Desvio padrão, erro padrão e aproximação normal
+  O que é: desvio padrão é o quanto os valores se espalham em torno da média. Erro padrão é o desvio
+    padrão dividido pela raiz do número de casos (n), e diz o quanto a própria média é incerta.
+    Aproximação normal é calcular o intervalo como média ± 1,96 vez o erro padrão, supondo que o
+    erro da média siga a curva em forma de sino.
+  Valores: o número 1,96 é o que deixa 95% da curva em forma de sino no meio.
+  Exemplo: média de -2,0, desvio padrão de 3,0 e 100 partidas: o erro padrão é 3,0 / 10 = 0,3, e o
+    intervalo vai de -2,6 a -1,4.
+
+Teste qui-quadrado
+  O que é: verifica se duas classificações têm relação, por exemplo a persona e o resultado. Compara
+    a contagem de cada combinação com a que seria esperada se uma não tivesse nada a ver com a
+    outra.
+  Valores: o resultado é um valor p. Um p pequeno diz que há relação, mas não diz se ela é forte
+    (isso é o V de Cramér) nem onde está (isso é o resíduo ajustado). Quando alguma contagem
+    esperada é menor que 5, o p é calculado por permutação.
+  Exemplo: a LLM venceu 15 dos 317 jogos contra pessoas. Se o domínio não importasse, seriam
+    esperadas 7,8 vitórias nos 165 jogos contra pessoas de domínio baixo. Foram 13, e p = 0,026.
+
+Teste de permutação
+  O que é: calcula o p embaralhando os próprios dados. Se a persona não importa, trocar as personas
+    entre as partidas não deveria mudar nada. O computador embaralha 5.000 vezes e conta em quantas
+    a diferença ficou tão grande quanto a real.
+  Valores: a fração de embaralhamentos que igualam ou passam a diferença real é o valor p. Serve
+    para amostras pequenas, em que a fórmula comum não é confiável.
+
+V de Cramér
+  O que é: mede o tamanho da relação encontrada pelo qui-quadrado. Foi criado por Harald Cramér e
+    existe porque, com muitos dados, até uma diferença sem importância dá p pequeno.
+  Valores: vai de 0 (nenhuma relação) a 1 (relação total). Menos de 0,1 desprezível, de 0,1 a 0,3
+    pequeno, de 0,3 a 0,5 moderado, acima disso grande.
+  Exemplo: no Qwen2.5 7B, a persona muda o tipo de lance com p < 0,001, mas V = 0,036: a diferença
+    existe e é tão pequena que não importa na prática.
+
+Resíduo ajustado
+  O que é: mostra em qual célula da tabela está a diferença. É o número observado menos o esperado
+    (se as duas classificações fossem independentes), dividido pelo desvio padrão dessa diferença.
+  Valores: perto de 0: como o esperado. Acima de +2: mais casos que o esperado. Abaixo de -2: menos
+    casos. Quanto mais longe de 0, mais claro.
+  Exemplo: +5,0 em Perda de material na persona defensiva do Qwen2.5 7B: nessa persona esse tipo de
+    lance aparece bem mais do que apareceria se a persona não importasse.
+
+Teste de Mann-Whitney
+  O que é: compara dois grupos de valores. Junta todos, põe em fila do menor para o maior e verifica
+    se um dos grupos tende a ocupar as posições mais altas.
+  Valores: o resultado é um valor p. Usa só a ordem, então não é afetado por valores extremos e não
+    exige que os dados sigam a curva em forma de sino.
+  Exemplo: o tempo das pessoas nos lances ruins (mediana de 3,9 s) e nos normais (3,1 s) tem p <
+    0,001: nos lances ruins elas demoraram mais, e isso dificilmente é sorte.
+
+Teste de Kruskal-Wallis
+  O que é: é o Mann-Whitney para três ou mais grupos (com dois, os dois dão praticamente o mesmo).
+    Verifica, pela ordem dos valores, se pelo menos um grupo é diferente dos outros.
+  Valores: o resultado é um valor p. Um p pequeno diz que há diferença entre os grupos, mas não diz
+    quais.
+  Exemplo: o tempo por lance das pessoas de domínio baixo (3,5 s), médio (3,0 s) e avançado (2,7 s)
+    tem p < 0,001.
+
+Teste exato de Fisher
+  O que é: compara duas porcentagens, como as vitórias de dois grupos, calculando a chance exata em
+    vez de usar uma aproximação. É o indicado quando há poucos casos ou porcentagens perto de 0%.
+  Valores: o resultado é um valor p.
+  Exemplo: o conselho do Qwen3 14B venceu 60 de 100 partidas contra o Guloso Material, e o agente
+    único, 147 de 300 (49%). O p é 0,065, acima de 0,05: não dá para afirmar que houve melhora.
+
+Teste de McNemar
+  O que é: compara duas porcentagens medidas nos mesmos casos. Só olha os casos em que os dois deram
+    resultados diferentes: se nenhum fosse melhor, esses casos se dividiriam meio a meio.
+  Valores: o resultado é um valor p. Exato quer dizer calculado pela distribuição binomial, sem
+    aproximação.
+  Exemplo: em 2.578 posições, com a janela de 8.192, o Qwen2.5 7B acertou só no turno único em 1.580
+    e só na conversa em 9. Se fossem iguais, seriam cerca de 794 para cada lado.
+
+Teste binomial
+  O que é: verifica se uma porcentagem observada é compatível com um valor fixo, como acertar por
+    chute.
+  Valores: o resultado é um valor p.
+  Exemplo: as pessoas acertaram a persona em 89 de 317 jogos (28,1%). Chutando entre três opções,
+    seriam esperados cerca de 106 (33,3%). O p é 0,049: elas acertaram menos que o chute.
+
+Teste de Mantel-Haenszel
+  O que é: compara dois grupos juntando várias tabelas, por exemplo uma por oponente, sem misturar
+    oponentes fáceis com difíceis.
+  Valores: dá um valor p e uma razão de chances comum a todos os oponentes.
+
+Razão de chances
+  O que é: chance é o número de vezes que algo acontece dividido pelo número de vezes que não
+    acontece. A razão de chances compara a chance de dois grupos.
+  Valores: 1 quer dizer chances iguais; acima de 1, o primeiro grupo tem chance maior; abaixo de 1,
+    menor.
+  Exemplo: quem vence 60 de 100 tem chance de 60/40 = 1,5; quem vence 50 de 100, de 1. A razão de
+    chances entre eles é 1,5.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+Múltiplos testes
+  O que é: o problema que a correção de Holm resolve: quanto mais comparações se fazem, maior a
+    chance de alguma parecer significativa só por sorte.
+  Valores: com 20 testes e nenhuma diferença real, espera-se 1 com p < 0,05.
+
+Significativo
+  O que é: que tem p < 0,05, ou seja, dificilmente é só sorte. Não quer dizer grande nem importante.
+
+Modelo de Bradley-Terry
+  O que é: estima uma força para cada jogador a partir de quem venceu quem, e foi proposto por Ralph
+    Bradley e Milton Terry. Quanto maior a diferença de força entre dois jogadores, maior a chance
+    do mais forte vencer. Usa todas as partidas de uma vez, e compara até jogadores que nunca se
+    enfrentaram, por meio dos adversários em comum.
+  Valores: só as diferenças importam, por isso o jogador aleatório foi fixado em 0. Na escala usada,
+    0 de diferença é 50% de chance de vencer, 100 é 64%, 200 é 76% e 400 é 91%.
+  Exemplo: o Qwen2.5 7B tem 123 pontos: venceria o jogador aleatório em cerca de 67% das partidas
+    (contando empate como meia vitória).
+
+Rating Elo
+  O que é: o sistema de Arpad Elo, usado nos sites de xadrez. Cada jogador tem uma pontuação que
+    sobe quando ele vence e desce quando perde; vencer alguém mais forte vale mais.
+  Valores: todos começam com 1.200. O K (aqui, 20) é o máximo que uma partida pode mudar. 400 pontos
+    de diferença equivalem a 10 vitórias para cada derrota. Como depende da ordem das partidas, elas
+    foram passadas em 1.000 ordens sorteadas.
+  Exemplo: o Alpha-Beta termina com 1.837 e o GPT-6 Luna com 858.
+
+Máxima verossimilhança
+  O que é: o critério para escolher as forças do modelo: entre todos os valores possíveis, ficam os
+    que tornam mais provável o conjunto de resultados que de fato aconteceu.
+
+Prior
+  O que é: uma suposição inicial, bem vaga, somada ao cálculo. Aqui só impede que a força de quem
+    nunca perdeu vá para o infinito, e quase não muda os demais.
+
+Transitividade
+  O que é: a suposição de que, se A é mais forte que B e B é mais forte que C, então A é mais forte
+    que C. Pode falhar, por exemplo, se um jogador for bom só contra um tipo de adversário.
+
+Limite inferior
+  O que é: o menor valor da faixa. Quando um jogador nunca perdeu, só é possível dizer que a força
+    dele é pelo menos aquela.
+
+Entropia de Shannon
+  O que é: medida de variedade criada por Claude Shannon. É alta quando vários tipos aparecem em
+    proporções parecidas e zero quando só um tipo aparece. É medida em bits.
+  Valores: a entropia normalizada é dividida pelo máximo possível, e por isso vai de 0 (sempre o
+    mesmo tipo) a 1 (todos os tipos na mesma proporção).
+  Exemplo: dois tipos de lance, metade cada: 1 bit. Quatro tipos, 25% cada: 2 bits. Um tipo só: 0
+    bit.
+
+Divergência de Jensen-Shannon
+  O que é: mede o quanto duas distribuições são diferentes, aqui a dos tipos de lance da LLM e a do
+    algoritmo.
+  Valores: 0 quer dizer iguais; quanto maior, mais diferentes. Serve para ordenar os confrontos, e
+    não é um teste: não tem valor p.
+
+Densidade e KDE (estimativa de densidade por núcleo)
+  O que é: a densidade mostra onde os valores se concentram. A KDE desenha isso como uma curva
+    suave, somando uma pequena elevação sobre cada observação. A suavização diz o quanto essa
+    elevação é larga.
+  Valores: onde a curva é alta há mais casos. A altura não é porcentagem: o que vale é a área
+    embaixo da curva.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Mediana
+  O que é: o valor do meio quando todos são postos em ordem: metade fica abaixo e metade acima. Não
+    é puxada por valores extremos.
+  Exemplo: tempos de 1, 2, 3, 4 e 90 segundos: a mediana é 3 e a média é 20.
+
+Quartis
+  O que é: os três valores que dividem os dados em ordem em quatro partes iguais. O 1º quartil deixa
+    25% abaixo, o 2º é a mediana e o 3º deixa 75% abaixo.
+  Valores: entre o 1º e o 3º quartil fica a metade central dos dados.
+
+Percentil
+  O que é: o valor que deixa uma certa porcentagem dos dados abaixo dele.
+  Exemplo: percentil 90 de 15 minutos: 90% das pessoas terminaram em até 15 minutos.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Média móvel
+  O que é: a média das últimas partidas, recalculada a cada partida nova. Serve para ver a tendência
+    sem o sobe e desce de cada uma.
+
+Efeito de sobrevivência
+  O que é: distorção que aparece quando só parte dos casos chega até o fim. Nos últimos lances só
+    restam as partidas longas, que são um grupo diferente, e a curva muda porque mudou quem está
+    nela, e não porque o jogador mudou.
+
+Viés
+  O que é: um erro que empurra o resultado sempre para o mesmo lado. O viés de amostra pequena da
+    entropia, por exemplo, faz ela sair menor quando há poucos lances.
+
+Amostra de conveniência
+  O que é: participantes escolhidos por estarem disponíveis, e não por sorteio. Os resultados valem
+    com segurança só para pessoas parecidas com elas.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+Escala Likert
+  O que é: escala de resposta de Rensis Likert, com cinco opções, de 1 (discordo totalmente) a 5
+    (concordo totalmente), sendo 3 o neutro.
+
+TIPOS DE GRÁFICO
+
+Boxplot (gráfico de caixa)
+  O que é: resume um conjunto de valores em uma caixa. A caixa vai do 1º ao 3º quartil, o traço
+    dentro é a mediana, as hastes chegam até os valores mais extremos que não são atípicos (até 1,5
+    vez a altura da caixa) e os pontos soltos são os valores atípicos.
+
+Heatmap (mapa de calor) e matriz de transição
+  O que é: tabela colorida em que a cor representa o valor da célula. Na matriz de transição, a
+    linha é o lance atual, a coluna é o lance seguinte, e o número é a chance de um vir depois do
+    outro.
+
+Radar
+  O que é: gráfico em forma de teia, com um eixo para cada medida saindo do centro. Quanto mais
+    longe do centro, maior o valor. Compara-se eixo por eixo; a área da figura não tem significado.
+
+Diagrama de fluxo (aluvial)
+  O que é: mostra como os casos de uma divisão, à esquerda, se distribuem em outra, à direita. A
+    largura de cada faixa é a quantidade de casos.
+
+Histograma
+  O que é: barras que contam quantos casos caem em cada intervalo de valores.
+
+Barras empilhadas
+  O que é: cada barra é dividida em pedaços que somam o total, geralmente 100%.
+
+Barras divergentes
+  O que é: barras que saem de um centro para os dois lados, aqui a discordância para a esquerda e a
+    concordância para a direita.
+
+Gráfico de dispersão
+  O que é: cada ponto é um caso, e a posição dele mostra duas medidas ao mesmo tempo. Se os pontos
+    formam uma faixa inclinada, as duas medidas andam juntas.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Turno único
+  O que é: modo em que cada lance é pedido em uma mensagem nova, só com o tabuleiro atual e um
+    resumo, sem o histórico da conversa.
+
+Modo conversa
+  O que é: modo em que todas as jogadas ficam na mesma conversa, e o texto enviado ao modelo cresce
+    a cada lance.
+
+Token
+  O que é: o pedaço de texto que o modelo lê e escreve, em geral uma palavra ou parte dela.
+
+Janela de contexto
+  O que é: o máximo de tokens que o modelo consegue considerar de uma vez. O que passa disso é
+    cortado.
+
+Prompt
+  O que é: o texto enviado ao modelo com as instruções e o tabuleiro.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.
+
+Fallback
+  O que é: lance sorteado pelo sistema quando as tentativas da LLM se esgotam ou a API não responde,
+    para a partida poder continuar.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.
+
+Histórico da LLM
+  O que é: a quantidade de lições de partidas anteriores que a LLM recebe antes de jogar contra a
+    pessoa: baixo, médio ou avançado.
+
+Desistência
+  O que é: jogo que a pessoa abandonou antes do fim. Os 12 casos ficam fora das análises, porque a
+    vitória da LLM neles não veio do tabuleiro.
+
+Série melhor de 5 (ou de 3)
+  O que é: sequência de jogos que termina quando um lado vence 3 (ou 2).
+
+Memória entre partidas
+  O que é: resumo das partidas anteriores contra o mesmo adversário, que a LLM recebe no início de
+    cada partida nova.
+
+Conselho de agentes e gerente
+  O que é: experimento em que três agentes da mesma LLM, um por persona, propõem lances, e um
+    quarto, o gerente, escolhe entre eles. Agente é cada instância da LLM com um papel definido.
+
+Árvore de jogadas
+  O que é: experimento em que a própria LLM propõe lances, imagina as respostas do adversário por
+    alguns meios-lances e dá nota às posições finais, antes de jogar. Profundidade é quantos
+    meios-lances à frente ela imagina.
+
+Raciocínio estendido
+  O que é: modo em que o modelo escreve um raciocínio interno longo antes de responder.
+
+Busca de 6 meios-lances
+  O que é: programa que calcula todas as continuações até 6 meios-lances à frente para dizer quanto
+    vale cada lance. É o juiz usado para saber se um lance entregou material.
+
+Desfecho
+  O que é: o resultado final da partida: vitória, empate ou derrota.
+
+Justificativa e coerência
+  O que é: justificativa é o motivo que a LLM escreve para cada lance. Coerência é a porcentagem das
+    afirmações dela que o tabuleiro confirma.
+
+5. ONDE HÁ INTERVALO DE CONFIANÇA, E QUAL
+
+Wilson: porcentagens de vitórias, de afirmações confirmadas e de acertos.
+Bootstrap de partidas (2.000): médias por partida na comparação entre modelos.
+Bootstrap de respostas (2.000): notas do questionário na sessão da árvore.
+Bootstrap de jogos (2.000): entregas.
+Bootstrap por confronto (1.000): escala de força.
+Bootstrap de participantes (4.000): diferença de vitórias entre a sessão da árvore e as 104 pessoas.
+Aproximação normal: curvas de material e médias da evolução da série.
+Não são intervalos de confiança: a caixa e as hastes de um boxplot, a faixa de quartis do tempo, o
+traço até o percentil 90 e a faixa entre ordens do Elo.
+
+6. DEFEITOS CONHECIDOS DOS GRÁFICOS
+
+Barras comparativas e radar de categorias: 8 colunas que não são tipos de jogada (impacto e lances
+ruins) entraram como se fossem, sob a categoria Outras.
+Pastas de humanos: alguns títulos e legendas falam em algoritmo, que não existe nesses jogos, ou
+dizem 'Humano vs Humano'.
+Legendas sobre o conteúdo: nos radares dos 13 tipos, a legenda cobre parte do nome de um eixo
+(Exposição de peça); nos radares de categorias, o rótulo Porcentagem (%) fica sobre o eixo Promoção;
+no estilo por persona do Gemini e do GPT-6 Luna, a legenda cobre o rótulo do MCTS; e em alguns
+gráficos de aprendizado e de entropia ela cobre o fim de uma curva.
+Tipos de jogada por modelo: os números das barras pequenas se sobrepõem. Os valores estão em
+tabelas/csv/_comparacao_entre_modelos/comparacao_llms_tipos_jogada.csv.
+Entropia com todos os oponentes: o rótulo do eixo Y sai cortado.
+Contexto: a legenda não diferencia a linha tracejada da contínua.
+
+7. CORES
+
+Valem para todos os gráficos. Algoritmo azul, pessoas roxo. Personas: agressiva vermelho, moderada
+laranja, defensiva verde. Impacto: ganha verde, perde vermelho, não altera cinza. Resultado: vitória
+da LLM verde, empate cinza, derrota da LLM vermelho (roxo nos gráficos de pessoas).

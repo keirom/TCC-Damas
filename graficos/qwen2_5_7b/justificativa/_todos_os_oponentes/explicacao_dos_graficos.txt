@@ -1,0 +1,121 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/qwen2_5_7b/justificativa/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Qwen2.5 7B (Ollama local); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_justificativa_coerencia.png
+====================================================================================================
+
+O QUE MOSTRA
+O que a LLM Qwen2.5 7B afirma na justificativa do lance e quanto disso o tabuleiro confirma, por
+persona.
+
+(EIXOS E ELEMENTOS)
+Painel esquerdo: % dos lances em que a justificativa faz cada afirmação. Painel direito: % das
+afirmações confirmadas; 100% seria coerência total. Hachura: menos de 30 afirmações.
+
+COMO É CALCULADO
+Captura: diz que captura; confere se capturou. Captura múltipla: diz que captura duas ou mais;
+confere se foram 2 ou mais. Promoção: diz que vira dama; confere se promoveu. Ameaça: diz que ameaça
+ou ataca; confere se passou a ter peça capturável, fez garfo ou capturou. Defesa: diz que defende ou
+fica seguro; confere se a peça não ficou exposta e o lance não é ruim. Centro: cita o centro;
+confere se a peça foi para o centro.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, sobre a % confirmada, no painel direito.
+
+O QUE APARECE AQUI
+  Captura: alegada em 69,3% dos lances (agressiva 91,5%, moderada 85,4%, defensiva 28,6%);
+    confirmada em 37,0% das 28.972 alegações (IC 36,5% a 37,6%)
+  Captura múltipla: alegada em 27,4% dos lances (agressiva 49,9%, moderada 26,9%, defensiva 4,0%);
+    confirmada em 14,8% das 11.468 alegações (IC 14,1% a 15,4%)
+  Promoção: alegada em 0,2% dos lances (agressiva 0,2%, moderada 0,5%, defensiva 0,0%); confirmada
+    em 37,8% das 90 alegações (IC 28,5% a 48,1%)
+  Ameaça / ataque: alegada em 12,4% dos lances (agressiva 28,5%, moderada 5,6%, defensiva 2,4%);
+    confirmada em 38,9% das 5.168 alegações (IC 37,5% a 40,2%)
+  Defesa / segurança: alegada em 29,7% dos lances (agressiva 0,9%, moderada 5,4%, defensiva 86,1%);
+    confirmada em 68,7% das 12.417 alegações (IC 67,9% a 69,5%)
+  Controle do centro: alegada em 40,9% dos lances (agressiva 13,9%, moderada 90,4%, defensiva
+    17,3%); confirmada em 25,7% das 17.085 alegações (IC 25,0% a 26,3%)
+A alegação que mais muda com a persona é 'Defesa / segurança', com 85,2 pontos percentuais entre a
+persona que mais e a que menos a faz.
+
+INTUIÇÃO: PARA QUE SERVE
+Verifica se a explicação descreve o lance ou é só um discurso plausível. Compare os dois painéis: o
+esquerdo mostra o quanto a persona muda o que a LLM diz, e o gráfico de estilo mostra o quanto muda
+o que ela faz.
+
+CUIDADOS
+A detecção é por palavras-chave, com verbos na forma ativa; intenções futuras ('preparar uma
+captura') e negações ('sem capturar') na mesma oração não contam. Ela erra em frases ambíguas.
+Lances sorteados (fallback) ficam de fora. Os lances da mesma partida não são independentes, e o
+intervalo é um pouco otimista.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE LANCE (TAGS)
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Fallback
+  O que é: lance sorteado pelo sistema quando as tentativas da LLM se esgotam ou a API não responde,
+    para a partida poder continuar.
+
+Justificativa e coerência
+  O que é: justificativa é o motivo que a LLM escreve para cada lance. Coerência é a porcentagem das
+    afirmações dela que o tabuleiro confirma.

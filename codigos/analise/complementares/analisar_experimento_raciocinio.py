@@ -118,7 +118,7 @@ def main():
 
 
 def _confrontos(raiz):
-    """{(oponente, postura): partidas em ordem de jogo}."""
+    """{(oponente, persona): partidas em ordem de jogo}."""
     return {(p.parent.name, p.name): partidas(p) for p in sorted(raiz.glob("*/*"))
             if list(p.glob("Sessao_*/*_dados.json"))}
 

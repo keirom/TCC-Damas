@@ -1,0 +1,230 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/entropia/4_Minimax_AlphaBeta_P5/postura_moderado
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); contra Alpha-Beta (d=5); persona moderada
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance: todo lance é um meio-lance: a numeração conta os dois lados (o lance 1 é o primeiro da
+partida, o lance 2 é a resposta, e assim por diante). Seis lances são, portanto, três de cada
+jogador.
+
+Tag principal: cada lance recebe uma ou mais etiquetas (tags), como captura simples, entrega de peça
+ou controle do centro. A tag principal é uma só por lance, escolhida por prioridade, nesta ordem:
+captura múltipla, captura simples, captura subótima, entrega de peça, troca desfavorável, ameaça
+dupla, bloqueio de ameaça, nova ameaça aberta, promoção desperdiçada, sacrifício, promoção, controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Há
+17 tags, mas só 16 aparecem como principal: a captura subótima nunca, porque toda captura subótima
+também é simples ou múltipla. Pelo mesmo motivo, uma captura que termina em troca desfavorável
+aparece como captura.
+
+Entropia normalizada: mede a variedade dos tipos de lance. Juntam-se os lances do jogador em todas
+as partidas do confronto, dentro de cada janela de 6 lances da partida, e calcula-se a entropia de
+Shannon das tags principais, H = soma de -p log2(p). Dividida pelo máximo possível (log2 de 16 tipos
+= 4 bits), vai de 0 (sempre o mesmo tipo) a 1 (os 16 tipos com a mesma frequência). Janelas com
+menos de 6 lances ficam de fora.
+
+Limites da entropia: variedade não é qualidade, e um jogador aleatório também teria variedade alta.
+Com poucos lances a entropia sai menor do que é (viés de amostra pequena), então a queda nas janelas
+finais vem em parte de restarem poucas partidas longas. O algoritmo soma as partidas contra as três
+personas, com cerca de três vezes mais lances que a LLM de uma persona, o que o favorece um pouco
+nessa comparação.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. grafico_entropia_blocos.png
+====================================================================================================
+
+O QUE MOSTRA
+A variedade dos tipos de lance da LLM Llama 3.1 8B na persona moderada, contra o Minimax com poda
+Alpha-Beta (profundidade 5), ao longo da partida.
+
+(EIXOS E ELEMENTOS)
+Eixo X: bloco de 6 lances. Eixo Y: entropia normalizada, de 0 a 1.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há: cada ponto é um valor único com todas as partidas juntas.
+
+O QUE APARECE AQUI
+Considerando só os blocos com pelo menos 30 lances: a entropia começa em 0,61, chega ao máximo de
+0,71 no bloco 3 e está em 0,52 no bloco 8. Pontos posteriores a esse bloco vêm de poucas partidas
+longas e não devem ser interpretados.
+
+INTUIÇÃO: PARA QUE SERVE
+É a curva deste confronto isolada, para ler com calma o que no gráfico geral aparece sobreposto.
+
+CUIDADOS
+O fim do eixo só tem as partidas longas, que são um grupo particular e cada vez menor. Uma mudança
+ali pode ser só troca de quais partidas restam (efeito de sobrevivência).
+
+====================================================================================================
+2. grafico_impacto_por_bloco.png
+====================================================================================================
+
+O QUE MOSTRA
+A proporção de lances da LLM Llama 3.1 8B na persona moderada, contra o Minimax com poda Alpha-Beta
+(profundidade 5), que ganham vantagem, perdem vantagem ou não alteram, em cada bloco de 6 lances.
+
+(EIXOS E ELEMENTOS)
+Eixo X: bloco de 6 lances. Eixo Y: % dos lances do bloco; as três linhas somam 100% em cada ponto. O
+'n=' no topo é o número de lances do bloco; blocos com menos de 4 não são desenhados.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+Considerando só os blocos com pelo menos 30 lances: a taxa de lances que perdem vantagem é 37,0% no
+bloco 1, chega ao máximo de 67,5% no bloco 8 (lances 43 a 48) e é 67,5% no bloco 8, o último com
+amostra suficiente (40 lances). A de lances que ganham vantagem vai de 0,3% para 2,5%.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra se o jogador passa a errar mais em alguma fase. Só há sinal de piora própria se a linha
+vermelha dele subir mais que a do adversário; se as duas sobem juntas, a fase é que é mais difícil.
+
+CUIDADOS
+Blocos com n pequeno oscilam muito, e o limite de 4 lances para desenhar é baixo. O fim do eixo só
+tem as partidas longas, que são um grupo particular e cada vez menor. Uma mudança ali pode ser só
+troca de quais partidas restam (efeito de sobrevivência).
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Entropia de Shannon
+  O que é: medida de variedade criada por Claude Shannon. É alta quando vários tipos aparecem em
+    proporções parecidas e zero quando só um tipo aparece. É medida em bits.
+  Valores: a entropia normalizada é dividida pelo máximo possível, e por isso vai de 0 (sempre o
+    mesmo tipo) a 1 (todos os tipos na mesma proporção).
+  Exemplo: dois tipos de lance, metade cada: 1 bit. Quatro tipos, 25% cada: 2 bits. Um tipo só: 0
+    bit.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Efeito de sobrevivência
+  O que é: distorção que aparece quando só parte dos casos chega até o fim. Nos últimos lances só
+    restam as partidas longas, que são um grupo diferente, e a curva muda porque mudou quem está
+    nela, e não porque o jogador mudou.
+
+Viés
+  O que é: um erro que empurra o resultado sempre para o mesmo lado. O viés de amostra pequena da
+    entropia, por exemplo, faz ela sair menor quando há poucos lances.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Janela de contexto
+  O que é: o máximo de tokens que o modelo consegue considerar de uma vez. O que passa disso é
+    cortado.

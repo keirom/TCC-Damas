@@ -53,7 +53,7 @@ ITENS = [
     ("05_qualidade_e_postura", f"{G}/qwen2_5_7b/estilo_postura/{TODOS}/grafico_postura_estilo.png",
      "qwen_postura_estilo.png", "Figura qwen_postura"),
     ("05_qualidade_e_postura", f"{G}/qwen2_5_7b/radar/{TODOS}/grafico_radar_impacto_posturas.png",
-     "qwen_radar_impacto.png", "radar de impacto por postura"),
+     "qwen_radar_impacto.png", "radar de impacto por persona"),
 
     ("06_justificativa", f"{G}/qwen2_5_7b/justificativa/{TODOS}/grafico_justificativa_coerencia.png",
      "qwen_justificativa.png", "coerência da justificativa do Qwen2.5 7B"),
@@ -125,7 +125,7 @@ SECOES = {
     "02_alucinacoes": "Alucinações; posições sem a lista de lances e com temperatura 0",
     "03_contexto": "Efeito do crescimento do contexto (modo conversa x turno único)",
     "04_degradacao": "Degradação ao longo da partida",
-    "05_qualidade_e_postura": "Qualidade e diversidade das jogadas; efeito da postura",
+    "05_qualidade_e_postura": "Qualidade e diversidade das jogadas; efeito da persona",
     "06_justificativa": "Coerência entre justificativa e lance",
     "07_comparacao_modelos": "Comparação entre os modelos de linguagem",
     "08_conselho": "Conselho de agentes",
@@ -134,7 +134,7 @@ SECOES = {
     "10_forca": "Escala de força comum",
     "11_validacao": "Validação do detector de lances ruins e poder dos testes",
 }
-MONOGRAFIA = RAIZ.parent / "Monografia - TCC - II" / "img" / "resultados"
+MONOGRAFIA = RAIZ.parent / "Monografia - TCC - II - versão reduzida" / "img" / "resultados"
 
 
 def main():
@@ -181,9 +181,10 @@ def main():
         if not MONOGRAFIA.exists():
             print(f"Pasta da monografia não encontrada: {MONOGRAFIA}")
             return
-        for o, nome in figuras:
+        usadas = [(o, nome) for o, nome in figuras if (MONOGRAFIA / nome).exists()]
+        for o, nome in usadas:
             shutil.copy2(o, MONOGRAFIA / nome)
-        print(f"{len(figuras)} figuras copiadas para {MONOGRAFIA}")
+        print(f"{len(usadas)} figuras atualizadas em {MONOGRAFIA}")
 
 
 if __name__ == "__main__":

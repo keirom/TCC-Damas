@@ -7,6 +7,7 @@ from pathlib import Path
 
 from codigos import caminhos
 from codigos.ai import llm_providers
+from codigos.humano import modo_arvore
 from codigos.humano.web.servidores_llm import PROVEDOR, _get_json
 
 PASTA = caminhos.RAIZ / "configuracao_llm_local"
@@ -91,5 +92,6 @@ def ligar(pool, acao="iniciar"):
     for s in pool.servidores:
         if s.ssh:
             print(f"\n=== {s.nome} ===")
+            paralelo = f"OLLAMA_NUM_PARALLEL={modo_arvore.NUM_PARALLEL_OLLAMA} " if modo_arvore.ATIVO else ""
             _rodar(["ssh", *OPCOES_SSH, s.ssh,
-                    f"PORTA_TCC_OLLAMA={s.porta_remota} bash ~/{DESTINO}/ollama_tcc.sh {acao}"])
+                    f"{paralelo}PORTA_TCC_OLLAMA={s.porta_remota} bash ~/{DESTINO}/ollama_tcc.sh {acao}"])

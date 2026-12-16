@@ -1,0 +1,97 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_experimentos/contexto
+Contexto (a mesma linha cinza impressa no topo de cada figura): Experimento de contexto: as mesmas
+posições em modo conversa e em turno único; todas as rodadas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_rodadas.png
+====================================================================================================
+
+O QUE MOSTRA
+O experimento de contexto: as mesmas posições respondidas em modo conversa (o histórico cresce no
+prompt) e em turno único (só o tabuleiro e um resumo).
+
+(EIXOS E ELEMENTOS)
+Um painel por modelo. Eixo X: turno da LLM na partida. Eixo Y: % de respostas com lance válido. Ocre
+= conversa, verde-azulado = turno único. Linha contínua = janela de 16.384 tokens, tracejada = 8.192
+(na legenda as duas parecem iguais).
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há na figura. Na tabela resumo_rodadas.csv, o total tem Wilson, e a comparação, por ser das
+mesmas posições, usa o teste de McNemar exato.
+
+O QUE APARECE AQUI
+Qwen2.5 7B, conversa e turno único: 37,6% e 98,6% (8.192); 39,2% e 98,3% (16.384). Qwen3.6: 77,9% e
+90,6% (8.192); 98,8% e 92,5% (16.384). Fonte: experimentos/contexto/comparacao/resumo_rodadas.csv.
+
+INTUIÇÃO: PARA QUE SERVE
+Separa duas causas. No Qwen2.5 7B, as linhas contínua e tracejada coincidem, portanto o problema não
+é falta de espaço na janela: é o histórico em si, cujas coordenadas antigas se confundem com as
+atuais. No Qwen3.6 é o contrário: a conversa vai bem até encher a janela de 8.192 tokens, por volta
+do turno 16, e cai; com 16.384 não cai.
+
+CUIDADOS
+A validade do Qwen2.5 7B volta a subir no fim, quando o histórico atinge o limite de mensagens e há
+menos peças. O turno único não é sempre melhor: no Qwen3.6 com 16.384, a conversa acertou mais
+(98,8% contra 92,5%).
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste de McNemar
+  O que é: compara duas porcentagens medidas nos mesmos casos. Só olha os casos em que os dois deram
+    resultados diferentes: se nenhum fosse melhor, esses casos se dividiriam meio a meio.
+  Valores: o resultado é um valor p. Exato quer dizer calculado pela distribuição binomial, sem
+    aproximação.
+  Exemplo: em 2.578 posições, com a janela de 8.192, o Qwen2.5 7B acertou só no turno único em 1.580
+    e só na conversa em 9. Se fossem iguais, seriam cerca de 794 para cada lado.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Turno único
+  O que é: modo em que cada lance é pedido em uma mensagem nova, só com o tabuleiro atual e um
+    resumo, sem o histórico da conversa.
+
+Modo conversa
+  O que é: modo em que todas as jogadas ficam na mesma conversa, e o texto enviado ao modelo cresce
+    a cada lance.
+
+Token
+  O que é: o pedaço de texto que o modelo lê e escreve, em geral uma palavra ou parte dela.
+
+Janela de contexto
+  O que é: o máximo de tokens que o modelo consegue considerar de uma vez. O que passa disso é
+    cortado.
+
+Prompt
+  O que é: o texto enviado ao modelo com as instruções e o tabuleiro.

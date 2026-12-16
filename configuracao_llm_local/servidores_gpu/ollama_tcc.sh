@@ -11,7 +11,7 @@ BIN="$DIR/ollama/bin/ollama"
 
 export OLLAMA_HOST="127.0.0.1:$PORTA"
 export OLLAMA_MODELS="$DIR/modelos"
-export OLLAMA_NUM_PARALLEL=4          # até 4 jogadores por GPU sem fila
+export OLLAMA_NUM_PARALLEL="${OLLAMA_NUM_PARALLEL:-4}"   # até 4 jogadores por GPU sem fila (a árvore usa 16)
 export OLLAMA_MAX_LOADED_MODELS=1
 export OLLAMA_FLASH_ATTENTION=1       # iguais ao notebook das baterias
 export OLLAMA_KV_CACHE_TYPE=q8_0

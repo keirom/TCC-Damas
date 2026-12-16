@@ -1,0 +1,121 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_experimentos/conselho
+Contexto (a mesma linha cinza impressa no topo de cada figura): Experimento do conselho de agentes:
+três personas propõem e um gerente escolhe
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Entrega e acaso: entrega é o lance que vale 1 peão ou mais a menos que o melhor disponível, segundo
+uma busca de 6 meios-lances (é outra medida, mais profunda que a de lance ruim). O acaso é a fração
+dos lances legais da mesma posição que seriam entrega, isto é, quanto entregaria quem sorteasse o
+lance. Observado menos acaso desconta a dificuldade de cada posição: abaixo de zero, o jogador
+escolhe melhor que o sorteio.
+
+====================================================================================================
+1. grafico_conselho.png
+====================================================================================================
+
+O QUE MOSTRA
+O conselho de agentes: as três personas do modelo propõem lances, e um gerente do mesmo modelo
+escolhe.
+
+(EIXOS E ELEMENTOS)
+Esquerda: % de vitórias do conselho (azul, 100 partidas) e do agente único com as três personas
+somadas (cinza, 300), por modelo e oponente. Direita: % de lances que entregam material nos turnos
+em que o gerente escolheu: a escolha dele, um sorteio entre as propostas, a proposta moderada e a
+melhor proposta.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, só nas barras azuis. O agente único não tem barra de erro, embora também tenha
+incerteza.
+
+O QUE APARECE AQUI
+Nenhuma das 18 comparações de vitória foi significativa (menor p de Fisher = 0,065, Qwen3 14B contra
+o Guloso Material, 60% contra 49%). Entregas do gerente, do sorteio e da melhor proposta: Qwen2.5 7B
+30,6%, 31,9% e 14,9%; Qwen3 14B 33,4%, 36,2% e 16,7%; Qwen3.6 32,6%, 33,0% e 13,0%. Fonte:
+experimentos/conselho/resultados/.
+
+INTUIÇÃO: PARA QUE SERVE
+O painel direito pergunta se o gerente sabe escolher. A barra verde mostra que quase sempre havia
+proposta melhor; a azul perto da laranja mostra que ele quase não a identifica.
+
+CUIDADOS
+Perto não é igual: medindo a perda em peões, e não só se entregou, o gerente foi um pouco melhor que
+o sorteio no Qwen2.5 7B (-0,41, IC -0,78 a -0,05, p = 0,032) e no Qwen3.6 (-0,23, p = 0,020), mas
+não no Qwen3 14B (p = 0,489).
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste exato de Fisher
+  O que é: compara duas porcentagens, como as vitórias de dois grupos, calculando a chance exata em
+    vez de usar uma aproximação. É o indicado quando há poucos casos ou porcentagens perto de 0%.
+  Valores: o resultado é um valor p.
+  Exemplo: o conselho do Qwen3 14B venceu 60 de 100 partidas contra o Guloso Material, e o agente
+    único, 147 de 300 (49%). O p é 0,065, acima de 0,05: não dá para afirmar que houve melhora.
+
+Significativo
+  O que é: que tem p < 0,05, ou seja, dificilmente é só sorte. Não quer dizer grande nem importante.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+Conselho de agentes e gerente
+  O que é: experimento em que três agentes da mesma LLM, um por persona, propõem lances, e um
+    quarto, o gerente, escolhe entre eles. Agente é cada instância da LLM com um papel definido.
+
+Busca de 6 meios-lances
+  O que é: programa que calcula todas as continuações até 6 meios-lances à frente para dizer quanto
+    vale cada lance. É o juiz usado para saber se um lance entregou material.

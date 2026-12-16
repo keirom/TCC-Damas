@@ -1,0 +1,122 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_analises/entregas_por_fase
+Contexto (a mesma linha cinza impressa no topo de cada figura): Entregas de peças por fase da
+partida, cada lance avaliado por busca de 6 meios-lances
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Entrega e acaso: entrega é o lance que vale 1 peão ou mais a menos que o melhor disponível, segundo
+uma busca de 6 meios-lances (é outra medida, mais profunda que a de lance ruim). O acaso é a fração
+dos lances legais da mesma posição que seriam entrega, isto é, quanto entregaria quem sorteasse o
+lance. Observado menos acaso desconta a dificuldade de cada posição: abaixo de zero, o jogador
+escolhe melhor que o sorteio.
+
+====================================================================================================
+1. grafico_entregas_por_fase.png
+====================================================================================================
+
+O QUE MOSTRA
+Se a LLM passa a entregar mais peças conforme o jogo avança, já descontada a dificuldade de cada
+posição.
+
+(EIXOS E ELEMENTOS)
+Painel A: barra colorida = % de lances que entregam 1 peão ou mais; cinza = % esperada de um lance
+sorteado nas mesmas posições; em negrito, a diferença. Painel B: só a diferença, por terço do jogo.
+Abaixo de zero (azul) = melhor que o acaso; acima (vermelho) = pior.
+
+INTERVALO DE CONFIANÇA E TESTES
+Painel B: 95% por bootstrap de jogos inteiros, 2.000 reamostragens, porque os lances de um jogo
+dependem uns dos outros. Uma barra que cruza o zero não se distingue do acaso.
+
+O QUE APARECE AQUI
+Qwen2.5 7B contra pessoas: início -0,5, meio -6,0, fim +1,2. Contra algoritmos: -2,2, -6,0, -0,9.
+Pessoas: -6,6, -12,5, -15,1. A piora do meio para o fim é clara (+7,2 e +5,1 pontos, p de Holm
+próximo de 0); a do início para o fim não resiste a Holm (p = 0,122 e 0,004 sem correção, 1,0 e 0,12
+com). Fonte: analises/entregas_por_fase/testes.csv.
+
+INTUIÇÃO: PARA QUE SERVE
+O painel A explica por que é preciso descontar: no meio do jogo todos entregam mais, inclusive o
+sorteio. O painel B mostra o que sobra: a LLM tem vantagem sobre o acaso no meio e a perde no fim,
+enquanto as pessoas só a ampliam.
+
+CUIDADOS
+O padrão não vale para todos os modelos: na mesma análise, o Llama 3.1 8B e o Qwen3 14B melhoram do
+início para o fim em relação ao acaso. Dividir em terços do próprio jogo compara fases de jogos de
+durações diferentes. Dois controles limitam a conclusão sobre o Qwen2.5 7B. Se a fase for definida
+pelo número de peças no tabuleiro, e não pelo terço, a piora do meio para o fim desaparece (-0,2
+ponto contra pessoas, p = 0,959, e +0,9 contra algoritmos, p = 0,227). E, retirados os lances em que
+a LLM já estava atrás no material, ela cai para 2,7 pontos contra algoritmos e deixa de ser
+significativa contra pessoas.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+Significativo
+  O que é: que tem p < 0,05, ou seja, dificilmente é só sorte. Não quer dizer grande nem importante.
+
+JOGADORES E ALGORITMOS
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Busca de 6 meios-lances
+  O que é: programa que calcula todas as continuações até 6 meios-lances à frente para dizer quanto
+    vale cada lance. É o juiz usado para saber se um lance entregou material.

@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path, PurePath
 
 from codigos import caminhos
-from codigos.humano import questionarios
+from codigos.humano import modo_arvore, questionarios
 from codigos.humano.memoria_serie import NOME_OPONENTE_HUMANO
 
 CSVS = ("questionario_antes.csv", "avaliacao_depois.csv")
@@ -68,7 +68,8 @@ def _no_backup(caminho, destino_backup):
         rel = Path(caminho).resolve().relative_to(_base_dos_dados())
     except ValueError:
         return None
-    return Path(destino_backup).expanduser() / "backup_tcc_participantes" / rel
+    from codigos.humano.web.backup import caminho_longo
+    return caminho_longo(destino_backup) / "backup_tcc_participantes" / rel
 
 
 def _apagar(caminho):
@@ -132,4 +133,6 @@ def _remover_pastas_vazias(pasta, ate):
 
 
 def pasta_de_backup_configurada():
+    if modo_arvore.ATIVO:
+        return None if modo_arvore.TESTE else modo_arvore.pasta_backup(os.environ.get("TCC_PASTA_BACKUP"))
     return os.environ.get("TCC_PASTA_BACKUP") if not caminhos.DADOS_TESTE else None

@@ -1,0 +1,192 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/qwen3_14b/material/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Qwen3 14B (Ollama local); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance: todo lance é um meio-lance: a numeração conta os dois lados (o lance 1 é o primeiro da
+partida, o lance 2 é a resposta, e assim por diante). Seis lances são, portanto, três de cada
+jogador.
+
+Saldo de material: peças da LLM menos peças do adversário, com peça comum = 1 e dama = 2,5, medido
+depois de cada lance.
+
+====================================================================================================
+1. grafico_material_postura.png
+====================================================================================================
+
+O QUE MOSTRA
+O saldo de material médio da LLM Qwen3 14B ao longo da partida, por persona, com um painel por
+oponente.
+
+(EIXOS E ELEMENTOS)
+Eixo X: lance da partida. Eixo Y: saldo em peões; acima de zero a LLM está na frente. O n da legenda
+é o de partidas.
+
+INTERVALO DE CONFIANÇA E TESTES
+Faixa de 95% pela aproximação normal: média ± 1,96 x desvio padrão / raiz de n, em cada lance, sobre
+as partidas ainda em andamento (mínimo de 5). Vale para um lance isolado, e não para a curva toda.
+
+O QUE APARECE AQUI
+  Guloso Material: derrotas: 153, a LLM esteve à frente em 35,3% delas e ficou atrás de vez por
+    volta do lance 19 a 28 (mediana de cada persona); vitórias: 147, 89,1% delas depois de ter
+    estado atrás
+  Guloso Heurístico: derrotas: 155, a LLM esteve à frente em 40,0% delas e ficou atrás de vez por
+    volta do lance 21 a 28 (mediana de cada persona); vitórias: 137, 78,8% delas depois de ter
+    estado atrás
+  Minimax: derrotas: 299, a LLM esteve à frente em 14,0% delas e ficou atrás de vez por volta do
+    lance 13 a 19 (mediana de cada persona)
+  Alpha-Beta: derrotas: 289, a LLM esteve à frente em 14,5% delas e ficou atrás de vez por volta do
+    lance 11 a 16 (mediana de cada persona); vitórias: 1, 100,0% delas depois de ter estado atrás
+  Q-Learning: derrotas: 189, a LLM esteve à frente em 33,3% delas e ficou atrás de vez por volta do
+    lance 14 a 24 (mediana de cada persona); vitórias: 105, 97,1% delas depois de ter estado atrás
+  MCTS: derrotas: 286, a LLM esteve à frente em 33,9% delas e ficou atrás de vez por volta do lance
+    12 a 20 (mediana de cada persona); vitórias: 10, 90,0% delas depois de ter estado atrás
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra quando a LLM começa a perder material e se a persona muda isso. Faixas sobrepostas indicam
+que não muda.
+
+CUIDADOS
+Depois de certo ponto as curvas costumam voltar em direção a zero. Isso não é recuperação: as
+partidas em que um lado abriu grande vantagem acabam antes e saem da média (efeito de
+sobrevivência), e no fim restam as equilibradas. Na leitura, 'esteve à frente' exige saldo positivo
+em dois meios-lances seguidos, para não contar o meio de uma troca (a LLM acabou de capturar e será
+recapturada no lance seguinte). Já 'depois de ter estado atrás', nas vitórias, conta um único
+meio-lance com saldo negativo.
+
+====================================================================================================
+2. grafico_material_resultado.png
+====================================================================================================
+
+O QUE MOSTRA
+O saldo de material médio da LLM Qwen3 14B ao longo da partida, separado pelo resultado final, com
+um painel por oponente.
+
+(EIXOS E ELEMENTOS)
+Eixo X: lance da partida. Eixo Y: saldo em peões. Verde = vitórias da LLM, cinza = empates, vermelho
+= derrotas. Um resultado com menos de 5 partidas naquele oponente não é desenhado.
+
+INTERVALO DE CONFIANÇA E TESTES
+Faixa de 95% pela aproximação normal: média ± 1,96 x desvio padrão / raiz de n, em cada lance, sobre
+as partidas ainda em andamento (mínimo de 5). Vale para um lance isolado, e não para a curva toda.
+
+O QUE APARECE AQUI
+  Guloso Material: derrotas: 153, a LLM esteve à frente em 35,3% delas e ficou atrás de vez por
+    volta do lance 19 a 28 (mediana de cada persona); vitórias: 147, 89,1% delas depois de ter
+    estado atrás
+  Guloso Heurístico: derrotas: 155, a LLM esteve à frente em 40,0% delas e ficou atrás de vez por
+    volta do lance 21 a 28 (mediana de cada persona); vitórias: 137, 78,8% delas depois de ter
+    estado atrás
+  Minimax: derrotas: 299, a LLM esteve à frente em 14,0% delas e ficou atrás de vez por volta do
+    lance 13 a 19 (mediana de cada persona)
+  Alpha-Beta: derrotas: 289, a LLM esteve à frente em 14,5% delas e ficou atrás de vez por volta do
+    lance 11 a 16 (mediana de cada persona); vitórias: 1, 100,0% delas depois de ter estado atrás
+  Q-Learning: derrotas: 189, a LLM esteve à frente em 33,3% delas e ficou atrás de vez por volta do
+    lance 14 a 24 (mediana de cada persona); vitórias: 105, 97,1% delas depois de ter estado atrás
+  MCTS: derrotas: 286, a LLM esteve à frente em 33,9% delas e ficou atrás de vez por volta do lance
+    12 a 20 (mediana de cada persona); vitórias: 10, 90,0% delas depois de ter estado atrás
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra quando a partida se decide: o ponto em que a curva verde e a vermelha se afastam. Se a
+vermelha começasse acima de zero por vários lances, a LLM estaria construindo vantagem e perdendo
+depois.
+
+CUIDADOS
+Separar pelo resultado já garante que as curvas se afastem; o que informa é quando. Depois de certo
+ponto as curvas costumam voltar em direção a zero. Isso não é recuperação: as partidas em que um
+lado abriu grande vantagem acabam antes e saem da média (efeito de sobrevivência), e no fim restam
+as equilibradas. Na leitura, 'esteve à frente' exige saldo positivo em dois meios-lances seguidos,
+para não contar o meio de uma troca (a LLM acabou de capturar e será recapturada no lance seguinte).
+Já 'depois de ter estado atrás', nas vitórias, conta um único meio-lance com saldo negativo.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Desvio padrão, erro padrão e aproximação normal
+  O que é: desvio padrão é o quanto os valores se espalham em torno da média. Erro padrão é o desvio
+    padrão dividido pela raiz do número de casos (n), e diz o quanto a própria média é incerta.
+    Aproximação normal é calcular o intervalo como média ± 1,96 vez o erro padrão, supondo que o
+    erro da média siga a curva em forma de sino.
+  Valores: o número 1,96 é o que deixa 95% da curva em forma de sino no meio.
+  Exemplo: média de -2,0, desvio padrão de 3,0 e 100 partidas: o erro padrão é 3,0 / 10 = 0,3, e o
+    intervalo vai de -2,6 a -1,4.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Mediana
+  O que é: o valor do meio quando todos são postos em ordem: metade fica abaixo e metade acima. Não
+    é puxada por valores extremos.
+  Exemplo: tempos de 1, 2, 3, 4 e 90 segundos: a mediana é 3 e a média é 20.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Efeito de sobrevivência
+  O que é: distorção que aparece quando só parte dos casos chega até o fim. Nos últimos lances só
+    restam as partidas longas, que são um grupo diferente, e a curva muda porque mudou quem está
+    nela, e não porque o jogador mudou.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

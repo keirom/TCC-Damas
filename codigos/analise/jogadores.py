@@ -52,10 +52,10 @@ ORDEM_JOGADORES = [
 ROTULOS = {
     ALGORITMO: "Algoritmo",
     HUMANO: "Humano",
-    LLM_AGRESSIVO: "LLM (Agressivo)",
-    LLM_MODERADO: "LLM (Moderado)",
-    LLM_DEFENSIVO: "LLM (Defensivo)",
-    LLM_SEM_POSTURA: "LLM (postura não identificada)",
+    LLM_AGRESSIVO: "LLM (Agressiva)",
+    LLM_MODERADO: "LLM (Moderada)",
+    LLM_DEFENSIVO: "LLM (Defensiva)",
+    LLM_SEM_POSTURA: "LLM (persona não identificada)",
 }
 
 # Sufixo usado em nomes de arquivo -- sempre minúsculo, sem espaços, para
@@ -81,7 +81,7 @@ CORES = {
 
 
 def eh_llm(jogador: str) -> bool:
-    """Tudo o que não é o lado clássico nem uma pessoa é uma postura de LLM."""
+    """Tudo o que não é o lado clássico nem uma pessoa é uma persona de LLM."""
     return jogador not in (ALGORITMO, HUMANO)
 
 
@@ -120,14 +120,14 @@ def jogadores_presentes(df, coluna: str = "jogador") -> list:
 
 
 def variantes_llm_presentes(df, coluna: str = "jogador") -> list:
-    """Só as posturas de LLM presentes nos dados (exclui 'Algoritmo')."""
+    """Só as personas de LLM presentes nos dados (exclui 'Algoritmo')."""
     return [j for j in jogadores_presentes(df, coluna) if eh_llm(j)]
 
 
 def _postura_no_nome(nome: str) -> str:
-    """Descobre a postura embutida no nome de um agente LLM (ex.:
+    """Descobre a persona embutida no nome de um agente LLM (ex.:
     'LLM_Gemini_Agressivo' -> `LLM_Agressivo`). Devolve `LLM_SEM_POSTURA`
-    se nenhuma das posturas conhecidas aparecer no nome."""
+    se nenhuma das personas conhecidas aparecer no nome."""
     nome_minusculo = str(nome).lower()
     for chave_postura, jogador in _POSTURA_PARA_JOGADOR.items():
         if f"_{chave_postura}" in nome_minusculo:

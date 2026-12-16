@@ -1,0 +1,111 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_experimentos/contexto/qwen2_5_7b_16k
+Contexto (a mesma linha cinza impressa no topo de cada figura): Experimento de contexto: as mesmas
+posições em modo conversa e em turno único; Qwen2.5 7B (Ollama local); contexto de 16.384 tokens
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_conversa_turno.png
+====================================================================================================
+
+O QUE MOSTRA
+Uma rodada do experimento de contexto: Qwen2.5 7B, janela de contexto de 16.384 tokens. As mesmas
+posições respondidas em modo conversa e em turno único.
+
+(EIXOS E ELEMENTOS)
+Painel 1: % de respostas com lance válido. Painel 2: tamanho médio do prompt, em tokens. Painel 3: %
+de lances ruins entre os válidos. Eixo X, nos três: turno da LLM na partida.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há na figura. Os totais têm Wilson, na pasta de resultados, e os dois modos são comparados por
+McNemar exato.
+
+O QUE APARECE AQUI
+  turnos 1-5 (500 posições): lance válido em 41,4% na conversa e 97,6% no turno único; prompt de
+    1.806 e 1.372 tokens
+  turnos 6-10 (500 posições): lance válido em 21,0% na conversa e 98,2% no turno único; prompt de
+    3.715 e 1.734 tokens
+  turnos 11-15 (500 posições): lance válido em 27,8% na conversa e 98,0% no turno único; prompt de
+    5.621 e 1.740 tokens
+  turnos 16-20 (452 posições): lance válido em 36,7% na conversa e 98,9% no turno único; prompt de
+    7.451 e 1.731 tokens
+  turnos 21-25 (299 posições): lance válido em 51,8% na conversa e 98,3% no turno único; prompt de
+    8.294 e 1.722 tokens
+  turnos 26+ (327 posições): lance válido em 73,1% na conversa e 99,1% no turno único; prompt de
+    8.125 e 1.729 tokens
+
+INTUIÇÃO: PARA QUE SERVE
+O painel 2 mostra a causa proposta (o prompt cresce só na conversa) e o painel 1, o efeito. Aqui a
+queda vem muito antes do prompt ficar grande, e a validade até sobe no fim, portanto o tamanho
+sozinho não explica.
+
+CUIDADOS
+No painel 3, os dois modos são comparados em posições diferentes, porque só entram as respostas
+válidas de cada um, e na conversa as inválidas são muitas. Não conclua dele que a conversa joga
+melhor ou pior.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste de McNemar
+  O que é: compara duas porcentagens medidas nos mesmos casos. Só olha os casos em que os dois deram
+    resultados diferentes: se nenhum fosse melhor, esses casos se dividiriam meio a meio.
+  Valores: o resultado é um valor p. Exato quer dizer calculado pela distribuição binomial, sem
+    aproximação.
+  Exemplo: em 2.578 posições, com a janela de 8.192, o Qwen2.5 7B acertou só no turno único em 1.580
+    e só na conversa em 9. Se fossem iguais, seriam cerca de 794 para cada lado.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Turno único
+  O que é: modo em que cada lance é pedido em uma mensagem nova, só com o tabuleiro atual e um
+    resumo, sem o histórico da conversa.
+
+Modo conversa
+  O que é: modo em que todas as jogadas ficam na mesma conversa, e o texto enviado ao modelo cresce
+    a cada lance.
+
+Token
+  O que é: o pedaço de texto que o modelo lê e escreve, em geral uma palavra ou parte dela.
+
+Janela de contexto
+  O que é: o máximo de tokens que o modelo consegue considerar de uma vez. O que passa disso é
+    cortado.
+
+Prompt
+  O que é: o texto enviado ao modelo com as instruções e o tabuleiro.

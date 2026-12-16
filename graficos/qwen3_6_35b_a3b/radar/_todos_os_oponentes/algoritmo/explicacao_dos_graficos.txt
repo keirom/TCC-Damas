@@ -1,0 +1,165 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/qwen3_6_35b_a3b/radar/_todos_os_oponentes/algoritmo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Qwen3.6 35B-A3B (MoE com 3B ativos, Ollama local); todos os oponentes;
+lances do algoritmo
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Porcentagem por tag: conta todas as tags do lance, não só a principal. É o número de lances com
+aquela tag dividido pelo número de lances do jogador. Como um lance pode ter várias tags, as
+porcentagens não somam 100%.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+====================================================================================================
+1. grafico_radar_categorias.png
+====================================================================================================
+
+O QUE MOSTRA
+As categorias de jogada dos algoritmos clássicos, nos lances que fizeram contra a LLM Qwen3.6
+35B-A3B, num radar com um eixo por categoria e uma linha por algoritmo, com os lances que ele fez
+contra a LLM.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor. O valor de um eixo é a
+soma das porcentagens das tags da categoria.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Soma das porcentagens das tags de cada categoria (o eixo 'Outras' é omitido de propósito):
+  Capturas: de 33,1 (Guloso Heurístico) a 49,2 (Minimax)
+  Erros e Sacrifícios: de 26,3 (Alpha-Beta) a 66,9 (Guloso Heurístico)
+  Táticas de Ameaça: de 7,0 (MCTS) a 10,8 (Guloso Heurístico)
+  Promoção: de 3,0 (Guloso Heurístico) a 7,6 (Minimax)
+  Posicionais: de 100,7 (Q-Learning) a 107,8 (MCTS)
+
+INTUIÇÃO: PARA QUE SERVE
+Compara muitos grupos de uma vez. Olhe cada eixo separadamente: a área do polígono não tem
+significado.
+
+CUIDADOS
+Como um lance pode ter duas tags da mesma categoria, um eixo pode passar de 100 (Posicionais costuma
+passar). ATENÇÃO: o eixo 'Outras' não é uma categoria de jogada. Por um defeito do código, ele soma
+as três classes de impacto (que já dão 100) e as colunas de lances ruins, passa sempre de 100 e
+achata os demais eixos. Ignore-o.
+
+====================================================================================================
+2. grafico_radar_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+O impacto dos lances dos algoritmos clássicos, nos lances que fizeram contra a LLM Qwen3.6 35B-A3B
+num radar de três eixos, com uma linha por algoritmo, com os lances que ele fez contra a LLM.
+
+(EIXOS E ELEMENTOS)
+Os anéis marcam a porcentagem; quanto mais longe do centro, maior o valor.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+  Guloso Material: ganha 26,4%, perde 28,5%, não altera 45,1% (7.043 lances)
+  Guloso Heurístico: ganha 26,3%, perde 29,4%, não altera 44,3% (7.102 lances)
+  Minimax: ganha 43,2%, perde 17,3%, não altera 39,4% (5.867 lances)
+  Alpha-Beta: ganha 44,1%, perde 17,6%, não altera 38,3% (6.200 lances)
+  Q-Learning: ganha 29,8%, perde 20,9%, não altera 49,3% (6.853 lances)
+  MCTS: ganha 35,1%, perde 18,1%, não altera 46,8% (6.622 lances)
+A proporção de lances que perdem vantagem vai de 17,3% (Minimax) a 29,4% (Guloso Heurístico).
+
+INTUIÇÃO: PARA QUE SERVE
+São os mesmos números das barras de impacto, em outra forma, útil para ver se os grupos se
+sobrepõem.
+
+CUIDADOS
+Em cada linha os três valores somam 100, então um só aumenta se outro diminuir.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE GRÁFICO
+
+Radar
+  O que é: gráfico em forma de teia, com um eixo para cada medida saindo do centro. Quanto mais
+    longe do centro, maior o valor. Compara-se eixo por eixo; a área da figura não tem significado.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

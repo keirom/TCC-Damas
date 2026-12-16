@@ -1,0 +1,146 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/gemini_2_5_flash/dispersao/_todos_os_oponentes
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Gemini 2.5 Flash (API do Google); todos os oponentes
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_correlacao_tempo_qualidade.png
+====================================================================================================
+
+O QUE MOSTRA
+Se a LLM Gemini 2.5 Flash joga melhor nas partidas em que demora mais por lance. Cada ponto é uma
+partida.
+
+(EIXOS E ELEMENTOS)
+Painéis 1 e 2: eixo X = tempo médio por lance (sem retentativas, cortado no percentil 99); eixo Y =
+% de lances que perdem vantagem e lances ruins por 100. As partidas mais lentas que o percentil 99
+não são retiradas: aparecem empilhadas na borda direita. Cor: persona. Painel 3: tempo por
+resultado, em boxplot.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. Os títulos trazem o ρ de Spearman (associação pela ordem, de -1 a 1) e, no painel 3, o p de
+Mann-Whitney entre vitórias e derrotas.
+
+O QUE APARECE AQUI
+  lances que perdem vantagem (%): ρ = 0,07 (p = 0,333)
+  lances ruins por 100 lances: ρ = 0,19 (p = 0,012)
+  tempo nas vitórias x derrotas: p = 0,038
+
+INTUIÇÃO: PARA QUE SERVE
+Testa se 'pensar mais' ajuda. Olhe primeiro o tamanho de ρ: com 1.800 partidas, até ρ = 0,06 tem p <
+0,05 sem ter importância prática.
+
+CUIDADOS
+O tempo depende do tamanho da resposta, da máquina e da carga do servidor. Os oponentes estão
+misturados, e parte da associação pode vir de um oponente que alonga as partidas e também é mais
+difícil, ou de uma persona que responde mais devagar.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Teste de Mann-Whitney
+  O que é: compara dois grupos de valores. Junta todos, põe em fila do menor para o maior e verifica
+    se um dos grupos tende a ocupar as posições mais altas.
+  Valores: o resultado é um valor p. Usa só a ordem, então não é afetado por valores extremos e não
+    exige que os dados sigam a curva em forma de sino.
+  Exemplo: o tempo das pessoas nos lances ruins (mediana de 3,9 s) e nos normais (3,1 s) tem p <
+    0,001: nos lances ruins elas demoraram mais, e isso dificilmente é sorte.
+
+Quartis
+  O que é: os três valores que dividem os dados em ordem em quatro partes iguais. O 1º quartil deixa
+    25% abaixo, o 2º é a mediana e o 3º deixa 75% abaixo.
+  Valores: entre o 1º e o 3º quartil fica a metade central dos dados.
+
+Percentil
+  O que é: o valor que deixa uma certa porcentagem dos dados abaixo dele.
+  Exemplo: percentil 90 de 15 minutos: 90% das pessoas terminaram em até 15 minutos.
+
+TIPOS DE GRÁFICO
+
+Boxplot (gráfico de caixa)
+  O que é: resume um conjunto de valores em uma caixa. A caixa vai do 1º ao 3º quartil, o traço
+    dentro é a mediana, as hastes chegam até os valores mais extremos que não são atípicos (até 1,5
+    vez a altura da caixa) e os pontos soltos são os valores atípicos.
+
+Barras empilhadas
+  O que é: cada barra é dividida em pedaços que somam o total, geralmente 100%.
+
+Gráfico de dispersão
+  O que é: cada ponto é um caso, e a posição dele mostra duas medidas ao mesmo tempo. Se os pontos
+    formam uma faixa inclinada, as duas medidas andam juntas.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

@@ -1,0 +1,212 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/estilo_postura
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Tag principal: cada lance recebe uma ou mais etiquetas (tags), como captura simples, entrega de peça
+ou controle do centro. A tag principal é uma só por lance, escolhida por prioridade, nesta ordem:
+captura múltipla, captura simples, captura subótima, entrega de peça, troca desfavorável, ameaça
+dupla, bloqueio de ameaça, nova ameaça aberta, promoção desperdiçada, sacrifício, promoção, controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Há
+17 tags, mas só 16 aparecem como principal: a captura subótima nunca, porque toda captura subótima
+também é simples ou múltipla. Pelo mesmo motivo, uma captura que termina em troca desfavorável
+aparece como captura.
+
+====================================================================================================
+1. grafico_postura_estilo.png
+====================================================================================================
+
+O QUE MOSTRA
+Se a persona pedida muda o estilo de jogo da LLM Qwen2.5 7B.
+
+(EIXOS E ELEMENTOS)
+Painel esquerdo: as tags principais agrupadas em dez tipos; cada célula traz a % dos lances da
+persona naquele tipo e, entre parênteses, o resíduo. Vermelho = a persona faz mais desse tipo que o
+esperado; azul = menos. Painel direito: V de Cramér, o tamanho do efeito, para o tipo de lance
+(cinza) e para o impacto (amarelo), num único par de barras. Linhas tracejadas: 0,1 (pequeno) e 0,3
+(moderado). O rótulo 'vitória: p' repete o teste de persona e vitória do gráfico de desfecho.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. O resíduo ajustado é (observado - esperado) dividido pelo desvio padrão: acima de 2 em
+módulo, a célula difere do que se esperaria se persona e tipo fossem independentes. O V vai de 0 a
+1.
+
+O QUE APARECE AQUI
+  pessoas: V de 0,039 para o tipo (p = 0,274) e de 0,014 para o impacto (p = 0,614)
+Tipos que mais mudam entre as personas: Perda de material, de 15,1% (moderada) a 17,2% (defensiva);
+Ocupação de espaço, de 11,0% (agressiva) a 12,7% (moderada); Defesa, de 19,5% (defensiva) a 20,9%
+(agressiva).
+
+INTUIÇÃO: PARA QUE SERVE
+Separa 'existe diferença' de 'a diferença importa'. Com dezenas de milhares de lances, uma mudança
+de 1 ponto já dá resíduo alto; o V diz se ela é relevante.
+
+CUIDADOS
+Os lances não são independentes, então os p são otimistas. Não há correção para múltiplos testes
+neste gráfico; a de Holm está no relatório geral, seção 10. Lances sorteados (fallback) ficam de
+fora.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Desvio padrão, erro padrão e aproximação normal
+  O que é: desvio padrão é o quanto os valores se espalham em torno da média. Erro padrão é o desvio
+    padrão dividido pela raiz do número de casos (n), e diz o quanto a própria média é incerta.
+    Aproximação normal é calcular o intervalo como média ± 1,96 vez o erro padrão, supondo que o
+    erro da média siga a curva em forma de sino.
+  Valores: o número 1,96 é o que deixa 95% da curva em forma de sino no meio.
+  Exemplo: média de -2,0, desvio padrão de 3,0 e 100 partidas: o erro padrão é 3,0 / 10 = 0,3, e o
+    intervalo vai de -2,6 a -1,4.
+
+Teste qui-quadrado
+  O que é: verifica se duas classificações têm relação, por exemplo a persona e o resultado. Compara
+    a contagem de cada combinação com a que seria esperada se uma não tivesse nada a ver com a
+    outra.
+  Valores: o resultado é um valor p. Um p pequeno diz que há relação, mas não diz se ela é forte
+    (isso é o V de Cramér) nem onde está (isso é o resíduo ajustado). Quando alguma contagem
+    esperada é menor que 5, o p é calculado por permutação.
+  Exemplo: a LLM venceu 15 dos 317 jogos contra pessoas. Se o domínio não importasse, seriam
+    esperadas 7,8 vitórias nos 165 jogos contra pessoas de domínio baixo. Foram 13, e p = 0,026.
+
+V de Cramér
+  O que é: mede o tamanho da relação encontrada pelo qui-quadrado. Foi criado por Harald Cramér e
+    existe porque, com muitos dados, até uma diferença sem importância dá p pequeno.
+  Valores: vai de 0 (nenhuma relação) a 1 (relação total). Menos de 0,1 desprezível, de 0,1 a 0,3
+    pequeno, de 0,3 a 0,5 moderado, acima disso grande.
+  Exemplo: no Qwen2.5 7B, a persona muda o tipo de lance com p < 0,001, mas V = 0,036: a diferença
+    existe e é tão pequena que não importa na prática.
+
+Resíduo ajustado
+  O que é: mostra em qual célula da tabela está a diferença. É o número observado menos o esperado
+    (se as duas classificações fossem independentes), dividido pelo desvio padrão dessa diferença.
+  Valores: perto de 0: como o esperado. Acima de +2: mais casos que o esperado. Abaixo de -2: menos
+    casos. Quanto mais longe de 0, mais claro.
+  Exemplo: +5,0 em Perda de material na persona defensiva do Qwen2.5 7B: nessa persona esse tipo de
+    lance aparece bem mais do que apareceria se a persona não importasse.
+
+Correção de Holm
+  O que é: quando se fazem muitos testes, alguns dão p < 0,05 por pura sorte (cerca de 1 em cada
+    20). A correção de Sture Holm aumenta os p para compensar isso: o menor é multiplicado pelo
+    número de testes, o segundo menor pelo número de testes menos 1, e assim por diante.
+  Valores: se o p continua abaixo de 0,05 depois da correção, a diferença resiste mesmo considerando
+    todos os testes feitos.
+  Exemplo: no questionário da sessão da árvore foram 8 perguntas, e o menor p era 0,008. Corrigido,
+    vira 0,008 x 8 = 0,067, que já não é significativo.
+
+Múltiplos testes
+  O que é: o problema que a correção de Holm resolve: quanto mais comparações se fazem, maior a
+    chance de alguma parecer significativa só por sorte.
+  Valores: com 20 testes e nenhuma diferença real, espera-se 1 com p < 0,05.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Fallback
+  O que é: lance sorteado pelo sistema quando as tentativas da LLM se esgotam ou a API não responde,
+    para a partida poder continuar.
+
+Desfecho
+  O que é: o resultado final da partida: vitória, empate ou derrota.

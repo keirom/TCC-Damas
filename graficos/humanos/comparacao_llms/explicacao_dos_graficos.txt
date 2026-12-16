@@ -1,0 +1,207 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/comparacao_llms
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_llms_pessoas_jogam_como.png
+====================================================================================================
+
+O QUE MOSTRA
+Como jogam os adversários da LLM: os lances das pessoas, por domínio, ao lado dos lances dos
+algoritmos, todos contra o Qwen2.5 7B.
+
+(EIXOS E ELEMENTOS)
+Esquerda: barras empilhadas do impacto dos lances do adversário. Direita: % de lances claramente
+ruins, com o n.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. As barras e curvas são totais de todos os lances do grupo, e lances de uma mesma partida
+dependem uns dos outros, o que invalidaria um intervalo calculado como se fossem independentes.
+
+O QUE APARECE AQUI
+Perdem vantagem: pessoas de 15,2% a 16,7%; busca de 19,5% a 21,0%; gulosos de 31,5% a 34,7%. Ruins:
+pessoas de 8,2% a 10,5%; Minimax 1,4%; Alpha-Beta 4,1%; MCTS 15,0%; Q-Learning 19,3%; gulosos de
+21,8% a 22,7%.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra com qual algoritmo as pessoas se parecem. Em perder vantagem, elas perdem menos que todos os
+algoritmos; em lances ruins, ficam entre o Alpha-Beta e o MCTS.
+
+CUIDADOS
+Parecer com um algoritmo nestas medidas não é ter a mesma força.
+
+====================================================================================================
+2. grafico_llms_pessoas_x_algoritmos.png
+====================================================================================================
+
+O QUE MOSTRA
+O Qwen2.5 7B contra cada algoritmo e contra as pessoas, em quatro medidas.
+
+(EIXOS E ELEMENTOS)
+Painel 1: % de vitórias da LLM. Painéis 2 a 4: boxplots por partida de lances que perdem vantagem,
+lances ruins e alucinações, sem os valores atípicos. Azul = algoritmos, roxo = pessoas.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%, no painel 1. Nos demais, só boxplot. Os títulos trazem o p de Mann-Whitney entre
+pessoas e todos os algoritmos juntos.
+
+O QUE APARECE AQUI
+Pessoas contra algoritmos: vitórias da LLM 4,7% e 28,8%; perdem vantagem 38,4% e 34,7%; ruins por
+100 23,8 e 18,7 (todos p < 0,001); alucinações 4,9 e 4,1 (p = 0,120).
+
+INTUIÇÃO: PARA QUE SERVE
+Situa as pessoas na escala de dificuldade dos algoritmos: em vitórias da LLM, ficam entre o
+Q-Learning e os algoritmos de busca.
+
+CUIDADOS
+'Todos os algoritmos' mistura fáceis e difíceis, então o teste compara as pessoas com uma média
+artificial. Os 12 jogos em que a pessoa desistiu (todos de domínio baixo, 6 deles com 0 ou 1 lance
+jogado) ficam fora, porque a vitória da LLM neles não veio do tabuleiro. Restam 317 jogos, com 15
+vitórias da LLM. Placar e vencedor das séries continuam como foram jogados.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Teste de Mann-Whitney
+  O que é: compara dois grupos de valores. Junta todos, põe em fila do menor para o maior e verifica
+    se um dos grupos tende a ocupar as posições mais altas.
+  Valores: o resultado é um valor p. Usa só a ordem, então não é afetado por valores extremos e não
+    exige que os dados sigam a curva em forma de sino.
+  Exemplo: o tempo das pessoas nos lances ruins (mediana de 3,9 s) e nos normais (3,1 s) tem p <
+    0,001: nos lances ruins elas demoraram mais, e isso dificilmente é sorte.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Quartis
+  O que é: os três valores que dividem os dados em ordem em quatro partes iguais. O 1º quartil deixa
+    25% abaixo, o 2º é a mediana e o 3º deixa 75% abaixo.
+  Valores: entre o 1º e o 3º quartil fica a metade central dos dados.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE GRÁFICO
+
+Boxplot (gráfico de caixa)
+  O que é: resume um conjunto de valores em uma caixa. A caixa vai do 1º ao 3º quartil, o traço
+    dentro é a mediana, as hastes chegam até os valores mais extremos que não são atípicos (até 1,5
+    vez a altura da caixa) e os pontos soltos são os valores atípicos.
+
+Barras empilhadas
+  O que é: cada barra é dividida em pedaços que somam o total, geralmente 100%.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.
+
+Desistência
+  O que é: jogo que a pessoa abandonou antes do fim. Os 12 casos ficam fora das análises, porque a
+    vitória da LLM neles não veio do tabuleiro.

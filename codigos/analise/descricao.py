@@ -65,13 +65,28 @@ EXPERIMENTOS = {
     "elo": "Rating Elo sequencial com todas as partidas, como nos sites de xadrez",
     "arvore": "Experimento da árvore de jogadas: a LLM simula lances à frente pelos dois lados antes de jogar",
     "entregas_por_fase": "Entregas de peças por fase da partida, cada lance avaliado por busca de 6 meios-lances",
-    "conselho": "Experimento do conselho de agentes: três posturas propõem e um gerente escolhe",
+    "conselho": "Experimento do conselho de agentes: três personas propõem e um gerente escolhe",
+    "arvore_pessoas": "Sessão de pessoas contra a árvore de jogadas de quatro meios-lances (Qwen2.5 7B)",
 }
 BATERIA = "Bateria principal: LLM contra os algoritmos, turno único"
 CONTRA_PESSOAS = "Jogos contra pessoas: séries de até 5 jogos"
 POSTURA = {"agressivo": "agressiva", "moderado": "moderada", "defensivo": "defensiva"}
+ROTULO_PERSONA = {p: f.capitalize() for p, f in POSTURA.items()}
+NOME_OPONENTE = {
+    "1_Guloso_Material": "Guloso Material",
+    "2_Guloso_Heuristico": "Guloso Heurístico",
+    "3_Minimax_Simples_P3": "Minimax (d=3)",
+    "4_Minimax_AlphaBeta_P5": "Alpha-Beta (d=5)",
+    "5_Approx_Q_Learning": "Q-Learning",
+    "6_MCTS_MonteCarlo_I60": "MCTS (i=60)",
+}
 JANELA = {"8k": "contexto de 8.192 tokens", "16k": "contexto de 16.384 tokens",
           "notebook": "contexto de 8.192 tokens, no notebook"}
+
+
+def oponente(nome) -> str:
+    nome = str(nome)
+    return NOME_OPONENTE.get(nome, re.sub(r"^\d+_", "", nome).replace("_", " "))
 
 
 def modelo(llm) -> str:
@@ -105,16 +120,16 @@ def _confronto(partes) -> list:
             trechos.append("todos os oponentes")
         elif parte.startswith("postura_"):
             p = parte[len("postura_"):]
-            trechos.append(f"postura {POSTURA.get(p, p.replace('_', ' '))}")
+            trechos.append(f"persona {POSTURA.get(p, p.replace('_', ' '))}")
         elif parte == "algoritmo":
             trechos.append("lances do algoritmo")
         elif re.match(r"^\d+_", parte):
-            trechos.append(f"contra {re.sub(r'^[0-9]+_', '', parte).replace('_', ' ')}")
+            trechos.append(f"contra {oponente(parte)}")
     return trechos
 
 
 def descrever(caminho) -> str:
-    """Caminho de saída de um gráfico -> experimento, modelo, oponente e postura."""
+    """Caminho de saída de um gráfico -> experimento, modelo, oponente e persona."""
     p = Path(caminho).resolve()
     try:
         partes = list(p.relative_to(caminhos.RAIZ).parts[:-1])

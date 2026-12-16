@@ -1,0 +1,206 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/humanos/tempo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Jogos contra pessoas: séries de até
+5 jogos; Qwen2.5 7B (Ollama) contra as pessoas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_tempo_duracao.png
+====================================================================================================
+
+O QUE MOSTRA
+Quanto duraram os jogos, a participação inteira e o lance da LLM.
+
+(EIXOS E ELEMENTOS)
+Painel 1: minutos por jogo, por posição na série. Painel 2: histograma da participação, com a
+mediana e o percentil 90. Painel 3: tempo da LLM contra algoritmos e contra pessoas, sem os valores
+atípicos.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. O título do painel 3 traz o p de Mann-Whitney.
+
+O QUE APARECE AQUI
+Jogo: mediana de 2,1 min. Série: 7,0 min só de jogo. Participação: mediana de 10 min, 90% em até 15
+min.
+
+INTUIÇÃO: PARA QUE SERVE
+Serve para o termo de consentimento e para planejar sessões.
+
+CUIDADOS
+O painel 3 compara máquinas diferentes, como avisa o título, e a diferença não diz nada sobre o
+adversário.
+
+====================================================================================================
+2. grafico_tempo_por_lance.png
+====================================================================================================
+
+O QUE MOSTRA
+O tempo por lance das pessoas e da LLM: por domínio, ao longo do jogo e ao longo da série.
+
+(EIXOS E ELEMENTOS)
+Painel 1: boxplot por domínio, sem os valores atípicos. Painel 2: mediana a cada 5 lances do lado,
+com faixa do 1º ao 3º quartil. Painel 3: mediana por jogo de cada pessoa.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. A faixa do painel 2 é de quartis (metade central dos lances), e não um intervalo de
+confiança. Os títulos trazem p de Kruskal-Wallis e ρ de Spearman.
+
+O QUE APARECE AQUI
+Mediana de 3,2 s (pessoas) e 1,1 s (LLM). Pessoas: baixo 3,5 s, médio 3,0 s, avançado 2,7 s (p <
+0,001). Ao longo do jogo ρ = -0,12; ao longo da série ρ = -0,26.
+
+INTUIÇÃO: PARA QUE SERVE
+Usa medianas porque o tempo tem cauda longa (houve um lance de 454 s). As pessoas aceleram dentro do
+jogo e entre os jogos, e quem tem mais domínio joga mais rápido.
+
+CUIDADOS
+Os lances da mesma pessoa não são independentes, então os p são otimistas. O ρ do painel 3 usa a
+mediana por jogo e difere do da evolução da série, que usa a média.
+
+====================================================================================================
+3. grafico_tempo_qualidade_pessoa.png
+====================================================================================================
+
+O QUE MOSTRA
+Se as pessoas erram menos quando pensam mais.
+
+(EIXOS E ELEMENTOS)
+Painel 1: tempo por impacto do lance. Painel 2: tempo nos lances normais e nos claramente ruins (nos
+dois, boxplot sem os valores atípicos). Painel 3: % de lances ruins e que perdem vantagem em cada
+quarto do tempo, do mais rápido ao mais lento.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há. Os títulos trazem p de Kruskal-Wallis e de Mann-Whitney.
+
+O QUE APARECE AQUI
+Lances ruins: mediana de 3,9 s, contra 3,1 s nos normais (p < 0,001).
+
+INTUIÇÃO: PARA QUE SERVE
+O resultado é o contrário do ingênuo: nos lances ruins as pessoas demoraram mais. Uma explicação
+provável é que as posições difíceis fazem pensar mais e também errar mais.
+
+CUIDADOS
+O tempo é consequência da posição, então não se pode concluir que pensar atrapalha. Lances da mesma
+pessoa não são independentes.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+ρ de Spearman (ρ é a letra grega rô, e não a letra p)
+  O que é: coeficiente de correlação de Charles Spearman. Mede se duas coisas sobem e descem juntas.
+    Em vez dos valores, usa a posição de cada um na fila do menor para o maior, e por isso não é
+    distorcido por valores extremos nem exige que a relação seja uma reta.
+  Valores: vai de -1 a 1. Positivo: quando uma sobe, a outra tende a subir. Negativo: quando uma
+    sobe, a outra tende a descer. Perto de 0: sem relação crescente ou decrescente. Sem o sinal: até
+    0,1 quase nenhuma, de 0,1 a 0,3 fraca, de 0,3 a 0,5 moderada, acima de 0,5 forte. Costuma vir
+    com dois números: o ρ diz a força e o sentido, e o p diz se ela poderia ser só sorte.
+  Exemplo: dificuldade percebida e jogadas fortes têm ρ = 0,71: quem achou a LLM forte também achou
+    o jogo difícil (relação forte). Já ρ = 0,06 com p = 0,010 é uma relação que provavelmente
+    existe, mas tão fraca que não tem importância prática.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Teste de Mann-Whitney
+  O que é: compara dois grupos de valores. Junta todos, põe em fila do menor para o maior e verifica
+    se um dos grupos tende a ocupar as posições mais altas.
+  Valores: o resultado é um valor p. Usa só a ordem, então não é afetado por valores extremos e não
+    exige que os dados sigam a curva em forma de sino.
+  Exemplo: o tempo das pessoas nos lances ruins (mediana de 3,9 s) e nos normais (3,1 s) tem p <
+    0,001: nos lances ruins elas demoraram mais, e isso dificilmente é sorte.
+
+Teste de Kruskal-Wallis
+  O que é: é o Mann-Whitney para três ou mais grupos (com dois, os dois dão praticamente o mesmo).
+    Verifica, pela ordem dos valores, se pelo menos um grupo é diferente dos outros.
+  Valores: o resultado é um valor p. Um p pequeno diz que há diferença entre os grupos, mas não diz
+    quais.
+  Exemplo: o tempo por lance das pessoas de domínio baixo (3,5 s), médio (3,0 s) e avançado (2,7 s)
+    tem p < 0,001.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Mediana
+  O que é: o valor do meio quando todos são postos em ordem: metade fica abaixo e metade acima. Não
+    é puxada por valores extremos.
+  Exemplo: tempos de 1, 2, 3, 4 e 90 segundos: a mediana é 3 e a média é 20.
+
+Quartis
+  O que é: os três valores que dividem os dados em ordem em quatro partes iguais. O 1º quartil deixa
+    25% abaixo, o 2º é a mediana e o 3º deixa 75% abaixo.
+  Valores: entre o 1º e o 3º quartil fica a metade central dos dados.
+
+Percentil
+  O que é: o valor que deixa uma certa porcentagem dos dados abaixo dele.
+  Exemplo: percentil 90 de 15 minutos: 90% das pessoas terminaram em até 15 minutos.
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+TIPOS DE GRÁFICO
+
+Boxplot (gráfico de caixa)
+  O que é: resume um conjunto de valores em uma caixa. A caixa vai do 1º ao 3º quartil, o traço
+    dentro é a mediana, as hastes chegam até os valores mais extremos que não são atípicos (até 1,5
+    vez a altura da caixa) e os pontos soltos são os valores atípicos.
+
+Histograma
+  O que é: barras que contam quantos casos caem em cada intervalo de valores.
+
+TIPOS DE LANCE (TAGS)
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.

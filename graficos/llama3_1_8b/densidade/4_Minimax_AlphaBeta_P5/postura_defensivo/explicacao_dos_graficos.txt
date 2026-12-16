@@ -1,0 +1,207 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/llama3_1_8b/densidade/4_Minimax_AlphaBeta_P5/postura_defensivo
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; Llama 3.1 8B (Ollama local); contra Alpha-Beta (d=5); persona defensiva
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance: todo lance é um meio-lance: a numeração conta os dois lados (o lance 1 é o primeiro da
+partida, o lance 2 é a resposta, e assim por diante). Seis lances são, portanto, três de cada
+jogador.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Tag principal: cada lance recebe uma ou mais etiquetas (tags), como captura simples, entrega de peça
+ou controle do centro. A tag principal é uma só por lance, escolhida por prioridade, nesta ordem:
+captura múltipla, captura simples, captura subótima, entrega de peça, troca desfavorável, ameaça
+dupla, bloqueio de ameaça, nova ameaça aberta, promoção desperdiçada, sacrifício, promoção, controle
+do centro, formação defensiva, abertura da fileira de base, duplo canto, borda e avanço simples. Há
+17 tags, mas só 16 aparecem como principal: a captura subótima nunca, porque toda captura subótima
+também é simples ou múltipla. Pelo mesmo motivo, uma captura que termina em troca desfavorável
+aparece como captura.
+
+====================================================================================================
+1. densidade_impacto.png
+====================================================================================================
+
+O QUE MOSTRA
+Em que altura da partida a LLM Llama 3.1 8B na persona defensiva, contra o Minimax com poda
+Alpha-Beta (profundidade 5), ganha vantagem, perde vantagem ou não altera nada. Uma curva por
+classe.
+
+(EIXOS E ELEMENTOS)
+Eixo X: número do lance. Eixo Y: densidade. O 'n' da legenda é a quantidade de lances de cada
+classe.
+
+COMO É CALCULADO
+Curva de densidade por núcleo (KDE, suavização 1,2) dos números dos lances de cada classe; classes
+com menos de 5 lances não aparecem.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Lance mediano em que cada classe acontece: ganha vantagem: lance 17 (n = 173); perde vantagem: lance
+22 (n = 1.008); não altera: lance 22 (n = 866).
+
+INTUIÇÃO: PARA QUE SERVE
+Compara quando cada tipo de lance acontece. Uma curva vermelha deslocada para a direita da verde
+indica que as perdas se concentram mais tarde que os ganhos.
+
+CUIDADOS
+Cada curva tem área 1 separadamente: a altura compara o momento, não a quantidade, que está no n. As
+curvas caem no fim porque há menos partidas em andamento, e não porque se erra menos.
+
+====================================================================================================
+2. densidade_jogadas.png
+====================================================================================================
+
+O QUE MOSTRA
+A distribuição dos tipos de lance da LLM Llama 3.1 8B na persona defensiva, contra o Minimax com
+poda Alpha-Beta (profundidade 5).
+
+(EIXOS E ELEMENTOS)
+Eixo X: as 16 tags principais, da mais para a menos frequente neste modelo. Eixo Y: densidade (a
+área total é 1), que não é porcentagem.
+
+COMO É CALCULADO
+As tags viram posições 0, 1, 2... e sobre elas é traçada uma curva de densidade por núcleo (KDE),
+com suavização 1,3 vez a padrão.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Tags principais mais frequentes: entrega de peça (27,2%), captura simples (16,4%), formação
+defensiva (12,2%), avanço posicional simples (10,5%).
+
+INTUIÇÃO: PARA QUE SERVE
+É o perfil do jogador: onde a curva é alta estão os tipos de lance que ele mais faz.
+
+CUIDADOS
+O eixo X é de categorias, e a curva suavizada liga categorias sem relação entre si. Só importa a
+altura perto de cada marca, e mesmo ela mistura um pouco das vizinhas. Para porcentagens exatas, use
+os números de O QUE APARECE AQUI ou a pasta barras/.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Densidade e KDE (estimativa de densidade por núcleo)
+  O que é: a densidade mostra onde os valores se concentram. A KDE desenha isso como uma curva
+    suave, somando uma pequena elevação sobre cada observação. A suavização diz o quanto essa
+    elevação é larga.
+  Valores: onde a curva é alta há mais casos. A altura não é porcentagem: o que vale é a área
+    embaixo da curva.
+
+Mediana
+  O que é: o valor do meio quando todos são postos em ordem: metade fica abaixo e metade acima. Não
+    é puxada por valores extremos.
+  Exemplo: tempos de 1, 2, 3, 4 e 90 segundos: a mediana é 3 e a média é 20.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+JOGADORES E ALGORITMOS
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+TIPOS DE LANCE (TAGS)
+
+Captura simples
+  O que é: capturou 1 peça.
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Captura subótima
+  O que é: capturou, mas havia outra captura legal que terminava em posição mais segura. Subótima
+    quer dizer abaixo da melhor.
+
+Entrega de peça
+  O que é: moveu sem capturar e deixou a peça para ser tomada sem nada em troca, havendo outro lance
+    legal mais seguro.
+
+Troca desfavorável
+  O que é: a peça pode ser capturada e, mesmo recapturando em seguida, o jogador perde mais peças do
+    que ganha.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Bloqueio de ameaça
+  O que é: outra peça do jogador, que estava ameaçada, deixou de estar.
+
+Nova ameaça aberta
+  O que é: o lance deixou ameaçada outra peça do próprio jogador. É ruim para quem joga.
+
+Promoção desperdiçada
+  O que é: podia virar dama em um lance tão seguro quanto o escolhido e não virou.
+
+Sacrifício
+  O que é: a peça movida terminou em posição de ser capturada, com ou sem possibilidade de
+    recaptura. O nome não quer dizer que foi de propósito.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+Formação defensiva
+  O que é: a peça terminou com outra do mesmo jogador na diagonal logo atrás, dando apoio.
+
+Abertura da fileira de base
+  O que é: a peça saiu da primeira fileira do jogador, a que impede o adversário de fazer dama.
+
+Duplo canto
+  O que é: a peça foi para a região dos cantos do próprio lado (as duas primeiras fileiras, nas duas
+    colunas de cada ponta).
+
+Ocupação da borda
+  O que é: a peça foi para a primeira ou a última coluna, onde não pode ser capturada.
+
+Avanço posicional simples
+  O que é: nenhuma das anteriores: só moveu a peça.
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.

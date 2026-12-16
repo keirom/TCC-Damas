@@ -192,7 +192,7 @@ def analisar(dados, saida):
     desfecho = pd.DataFrame(linhas_desfecho)
     if len(desfecho):
         desfecho["p_holm"] = est.holm(desfecho["p_fisher"].fillna(1).tolist())
-    print("\nVitórias da LLM, conselho x agente único (três posturas somadas):")
+    print("\nVitórias da LLM, conselho x agente único (três personas somadas):")
     for r in desfecho.itertuples():
         print(f"  {r.modelo:16s} {r.oponente:24s} conselho {est.num(r.vitorias_conselho_pct, 1)}% "
               f"[{est.num(r.ic_inf, 0)}-{est.num(r.ic_sup, 0)}] (n={r.partidas_conselho}) | agente único "
@@ -290,14 +290,14 @@ def grafico(desfecho, selecao, caminho):
                    yerr=[[max(r.vitorias_conselho_pct - r.ic_inf, 0)], [max(r.ic_sup - r.vitorias_conselho_pct, 0)]],
                    capsize=2)
             ax.bar(x + 0.2, r.vitorias_agente_unico_pct, 0.4, color=COR["unico"])
-            rotulos.append(f"{modelo}\n{r.oponente.split('_', 1)[1].replace('_', ' ')}")
+            rotulos.append(f"{modelo}\n{desc.oponente(r.oponente)}")
             posicoes.append(x)
             x += 1
         x += 0.5
     ax.set_xticks(posicoes)
     ax.set_xticklabels(rotulos, rotation=60, ha="right", fontsize=7.5)
     ax.set_ylabel("% de vitórias da LLM")
-    ax.set_title("Vitórias: conselho (azul) x agente único, três posturas somadas (cinza)")
+    ax.set_title("Vitórias: conselho (azul) x agente único, três personas somadas (cinza)")
     ax.spines[["top", "right"]].set_visible(False)
 
     ax = eixos[1]

@@ -1,0 +1,367 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_comparacao_entre_modelos/comparacao_llms
+Contexto (a mesma linha cinza impressa no topo de cada figura): Bateria principal: LLM contra os
+algoritmos, turno único; todas as LLMs
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+CONCEITOS USADOS NESTA PASTA
+
+Lance: todo lance é um meio-lance: a numeração conta os dois lados (o lance 1 é o primeiro da
+partida, o lance 2 é a resposta, e assim por diante). Seis lances são, portanto, três de cada
+jogador.
+
+Saldo de material: peças da LLM menos peças do adversário, com peça comum = 1 e dama = 2,5, medido
+depois de cada lance.
+
+Impacto do lance: classifica o lance em uma de três classes, que somam 100%. Perde vantagem
+(vermelho): entregou peça, entrou em troca de saldo negativo, escolheu captura pior, desperdiçou
+promoção ou deixou peça ameaçada. Ganha vantagem (verde): capturou sem prejuízo, promoveu, criou
+ameaça dupla ou tirou peça de ameaça. Não altera (cinza): o resto. Um lance com tag de prejuízo é
+sempre 'perde', mesmo que tenha capturado.
+
+Lance claramente ruim: comparado com a melhor alternativa legal do mesmo turno, perde 1 peão ou mais
+(dama = 2,5). O valor de cada lance é o saldo de material depois da captura mais prejudicial do
+adversário e da melhor recaptura, ou seja, olha até 3 meios-lances e só enxerga capturas.
+
+====================================================================================================
+1. grafico_llms_cobertura.png
+====================================================================================================
+
+O QUE MOSTRA
+Quantas partidas cada modelo concluiu em cada combinação de persona e oponente.
+
+(EIXOS E ELEMENTOS)
+Linha: modelo e persona. Coluna: oponente. O verde vai até 100 partidas; um contorno vermelho
+marcaria combinação sem partidas.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não se aplica: é contagem.
+
+O QUE APARECE AQUI
+Modelos locais: 100 em cada uma das 18 combinações (1.800). Gemini 2.5 Flash e GPT-6 Luna: 10 em
+cada (180). Nenhuma combinação vazia.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra o tamanho das amostras, e portanto por que os intervalos dos dois modelos de nuvem são mais
+largos.
+
+====================================================================================================
+2. grafico_llms_desfecho.png
+====================================================================================================
+
+O QUE MOSTRA
+A % de vitórias de cada modelo contra cada algoritmo, com as três personas somadas.
+
+(EIXOS E ELEMENTOS)
+Uma barra por modelo em cada oponente. A linha vermelha tracejada é a % de vitórias de um jogador
+aleatório contra o mesmo algoritmo (300 partidas).
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%. O n é 300 por barra nos modelos locais e 30 nos de nuvem, cujos intervalos são cerca de
+três vezes mais largos. Nenhuma barra tem hachura, porque o limite é 'menos de 30'.
+
+O QUE APARECE AQUI
+Só o Qwen2.5 7B supera o aleatório nos dois gulosos (63,0% contra 51,7%, p = 0,005; 74,7% contra
+50,0%, p < 0,001) e também no Q-Learning (33,0% contra 20,7%). O Qwen3 14B supera no Q-Learning
+(35,0%) e, por pouco, no MCTS (3,3% contra 0,7%, p = 0,020). O GPT-6 Luna fica abaixo no Guloso
+Heurístico (10,0%) e, no Guloso Material, o Llama 3.1 8B (43,0%, p = 0,034) e, no limite, o Qwen3.6
+(43,7%, p = 0,0498). Contra Minimax, Alpha-Beta e MCTS ninguém passa de 3,3%. Os p não têm correção.
+
+INTUIÇÃO: PARA QUE SERVE
+A comparação que importa é com a linha vermelha: ficar em cima dela é jogar como quem sorteia. O
+zero não é um bom ponto de partida, porque até o aleatório vence metade das partidas contra os
+gulosos.
+
+CUIDADOS
+A linha vermelha também tem incerteza (por exemplo, 46% a 57% no Guloso Material) e é desenhada sem
+intervalo. Barras em zero não provam chance nula: com 30 partidas e nenhuma vitória, o limite
+superior é 11%.
+
+====================================================================================================
+3. grafico_llms_justificativa.png
+====================================================================================================
+
+O QUE MOSTRA
+A coerência entre a justificativa e o lance em cada modelo.
+
+(EIXOS E ELEMENTOS)
+Eixo Y: afirmação. Eixo X: % das afirmações confirmadas pelo tabuleiro. O n à direita é quantas
+vezes o modelo a fez.
+
+COMO É CALCULADO
+Captura: diz que captura; confere se capturou. Captura múltipla: diz que captura duas ou mais;
+confere se foram 2 ou mais. Promoção: diz que vira dama; confere se promoveu. Ameaça: diz que ameaça
+ou ataca; confere se passou a ter peça capturável, fez garfo ou capturou. Defesa: diz que defende ou
+fica seguro; confere se a peça não ficou exposta e o lance não é ruim. Centro: cita o centro;
+confere se a peça foi para o centro.
+
+INTERVALO DE CONFIANÇA E TESTES
+Wilson, 95%.
+
+O QUE APARECE AQUI
+Captura separa os modelos. Confirmação de 98% no Qwen3 14B, no Gemini e no GPT-6 Luna, que a alegam
+em 15%, 16% e 7% dos lances; de 68% no Qwen3.6 (que quase não alega, 3%); de 37% no Qwen2.5 7B, que
+a alega em 69%; e de 23% no Llama 3.1 8B, que a alega em 82%. Controle do centro e ameaça são pouco
+confirmados em todos.
+
+INTUIÇÃO: PARA QUE SERVE
+Compara a fidelidade das explicações. Leia sempre com o n: um modelo pode acertar muito porque
+afirma pouco.
+
+CUIDADOS
+A detecção é por palavras-chave, com verbos na forma ativa; intenções futuras ('preparar uma
+captura') e negações ('sem capturar') na mesma oração não contam. Ela erra em frases ambíguas.
+Lances sorteados (fallback) ficam de fora.
+
+====================================================================================================
+4. grafico_llms_material.png
+====================================================================================================
+
+O QUE MOSTRA
+O saldo de material médio de cada modelo ao longo da partida, com todos os oponentes somados.
+
+(EIXOS E ELEMENTOS)
+Eixo X: lance da partida. Eixo Y: saldo em peões.
+
+INTERVALO DE CONFIANÇA E TESTES
+Faixa de 95% pela aproximação normal: média ± 1,96 x desvio padrão / raiz de n, em cada lance, sobre
+as partidas ainda em andamento (mínimo de 5). Vale para um lance isolado, e não para a curva toda.
+
+O QUE APARECE AQUI
+No fundo do V, entre os lances 36 e 41, o saldo médio é de -2,6 no Qwen2.5 7B (a menor perda), -3,1
+no Qwen3 14B, -3,2 no Gemini, -3,5 no Qwen3.6, -4,1 no GPT-6 Luna e -4,3 no Llama 3.1 8B. O Llama já
+está 1,2 peão atrás no lance 9; os outros, menos de 0,5.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra em que ritmo cada modelo perde material. A parte confiável é a descida, até cerca do lance
+40, quando a maioria das partidas ainda está em andamento.
+
+CUIDADOS
+Depois de certo ponto as curvas costumam voltar em direção a zero. Isso não é recuperação: as
+partidas em que um lado abriu grande vantagem acabam antes e saem da média (efeito de
+sobrevivência), e no fim restam as equilibradas. Aqui isso é muito visível: as curvas têm forma de
+V, e a subida depois do lance 40 é só esse efeito.
+
+====================================================================================================
+5. grafico_llms_qualidade.png
+====================================================================================================
+
+O QUE MOSTRA
+Sete medidas dos seis modelos, nos mesmos confrontos.
+
+(EIXOS E ELEMENTOS)
+Um painel por medida, uma barra por modelo. Cada barra é a média das partidas, e o traço preto, o
+intervalo. O quadro da figura diz '6 confrontos em comum' porque conta oponentes; com as três
+personas, são 18 combinações.
+
+INTERVALO DE CONFIANÇA E TESTES
+Bootstrap percentil das partidas, 2.000 reamostragens, 95%. É usado porque medidas como alucinações
+são muito assimétricas, com muitos zeros.
+
+O QUE APARECE AQUI
+Vitórias: 28,8% (Qwen2.5 7B), 22,2% (Qwen3 14B e Gemini), 20,3% (Qwen3.6), 17,8% (Llama), 12,8%
+(GPT-6 Luna). Lances ruins por 100: 18,7; 23,5; 23,4; 24,3; 28,5; 27,6, na mesma ordem. Alucinações
+por 100: 17,9 (Llama), 13,7 (Qwen3.6), 4,1 (Qwen2.5 7B) e 0 nos demais.
+
+INTUIÇÃO: PARA QUE SERVE
+Permite ver de uma vez que medidas diferentes contam histórias diferentes: não alucinar não é o
+mesmo que jogar bem, e responder rápido não é o mesmo que jogar mal.
+
+CUIDADOS
+Os p de cada par (Mann-Whitney) estão em
+tabelas/csv/_comparacao_entre_modelos/comparacao_llms_qualidade_pares.csv. O tempo não compara
+modelos de forma justa, porque as máquinas são diferentes e os de nuvem dependem da rede. Os
+fallbacks do Gemini vêm do limite de requisições da API, e não de alucinações.
+
+====================================================================================================
+6. grafico_llms_tipos_jogada.png
+====================================================================================================
+
+O QUE MOSTRA
+A frequência das 13 categorias de lance em cada modelo, com um painel por persona.
+
+(EIXOS E ELEMENTOS)
+Eixo X: % dos lances da LLM. Eixo Y: categoria; as linhas pontilhadas separam ataque, posição,
+riscos e alucinações.
+
+COMO É CALCULADO
+Média, entre os seis oponentes de cada persona, da % de lances em que a categoria aparece.
+
+INTERVALO DE CONFIANÇA E TESTES
+Não há.
+
+O QUE APARECE AQUI
+Perda de material: de 14% a 17% no Qwen2.5 7B, de 19% a 22% no Qwen3 14B e no Qwen3.6, e de 25% a
+26% no Llama 3.1 8B. A persona muda pouco o Qwen2.5 7B, mas bastante o Gemini e o GPT-6 Luna: no
+Gemini, a defesa vai de 20% (agressiva) a 40% (defensiva); no GPT-6 Luna, de 17% a 31%. Alucinações:
+falha de formato no Qwen3.6 (de 7% a 9%) e percepção do tabuleiro no Llama (cerca de 6%);
+praticamente zero no Qwen3 14B, no Gemini e no GPT-6 Luna.
+
+INTUIÇÃO: PARA QUE SERVE
+Mostra onde os modelos diferem de fato. As diferenças grandes estão nos riscos (exposição de peça,
+perda de material) e nas alucinações.
+
+CUIDADOS
+Um lance pode estar em várias categorias. Cada confronto pesa igual, com 10 ou 100 partidas.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Valor p (escrito p)
+  O que é: a chance da sorte, sozinha, produzir uma diferença pelo menos tão grande quanto a
+    observada, se na verdade não houvesse diferença nenhuma. Quem dá o p é sempre um teste
+    (qui-quadrado, Spearman, Mann-Whitney e outros), por isso ele aparece junto do nome do teste.
+  Valores: vai de 0 a 1. Por convenção, p < 0,05 é chamado de estatisticamente significativo: seria
+    raro acontecer só por sorte. p alto quer dizer que os dados não mostram diferença, e não que ela
+    não existe. O p não diz o tamanho da diferença. Não confundir com ρ, que é outra coisa (a letra
+    grega rô).
+  Exemplo: p = 0,010 significa que, se não houvesse efeito, uma diferença assim apareceria em cerca
+    de 1 a cada 100 repetições do experimento. p < 0,001, em menos de 1 a cada 1.000.
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Intervalo de Wilson
+  O que é: o jeito, criado por Edwin Wilson, de calcular o intervalo de confiança de uma porcentagem
+    (de vitórias, de acertos, de afirmações confirmadas).
+  Valores: é usado no lugar da fórmula comum (porcentagem ± 1,96 erro padrão) porque nunca sai de 0%
+    a 100% e funciona com poucas partidas e perto dos extremos. Supõe observações independentes.
+  Exemplo: com 0 vitórias em 100 partidas, ele vai de 0% a 3,7%, e não de 0% a 0%: nunca ter vencido
+    em 100 não prova que seja impossível vencer.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Desvio padrão, erro padrão e aproximação normal
+  O que é: desvio padrão é o quanto os valores se espalham em torno da média. Erro padrão é o desvio
+    padrão dividido pela raiz do número de casos (n), e diz o quanto a própria média é incerta.
+    Aproximação normal é calcular o intervalo como média ± 1,96 vez o erro padrão, supondo que o
+    erro da média siga a curva em forma de sino.
+  Valores: o número 1,96 é o que deixa 95% da curva em forma de sino no meio.
+  Exemplo: média de -2,0, desvio padrão de 3,0 e 100 partidas: o erro padrão é 3,0 / 10 = 0,3, e o
+    intervalo vai de -2,6 a -1,4.
+
+Teste de Mann-Whitney
+  O que é: compara dois grupos de valores. Junta todos, põe em fila do menor para o maior e verifica
+    se um dos grupos tende a ocupar as posições mais altas.
+  Valores: o resultado é um valor p. Usa só a ordem, então não é afetado por valores extremos e não
+    exige que os dados sigam a curva em forma de sino.
+  Exemplo: o tempo das pessoas nos lances ruins (mediana de 3,9 s) e nos normais (3,1 s) tem p <
+    0,001: nos lances ruins elas demoraram mais, e isso dificilmente é sorte.
+
+Média
+  O que é: a soma dos valores dividida pela quantidade. É puxada por valores extremos.
+
+Percentil
+  O que é: o valor que deixa uma certa porcentagem dos dados abaixo dele.
+  Exemplo: percentil 90 de 15 minutos: 90% das pessoas terminaram em até 15 minutos.
+
+n
+  O que é: o tamanho da amostra: quantas partidas, lances ou pessoas entraram na conta. Quanto
+    menor, menos confiável o número.
+
+Efeito de sobrevivência
+  O que é: distorção que aparece quando só parte dos casos chega até o fim. Nos últimos lances só
+    restam as partidas longas, que são um grupo diferente, e a curva muda porque mudou quem está
+    nela, e não porque o jogador mudou.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TIPOS DE LANCE (TAGS)
+
+Captura múltipla
+  O que é: capturou 2 peças ou mais no mesmo lance.
+
+Ameaça dupla (garfo)
+  O que é: a peça movida passou a ameaçar capturas em duas direções ou mais. O nome vem do xadrez:
+    um garfo espeta duas peças ao mesmo tempo.
+
+Promoção (coroação)
+  O que é: a peça comum chegou à última fileira e virou dama.
+
+Controle do centro
+  O que é: a peça foi para uma casa do centro (as quatro colunas e as duas linhas do meio).
+
+TERMOS DO EXPERIMENTO
+
+Persona (agressiva, moderada, defensiva)
+  O que é: a instrução de estilo dada à LLM. Agressiva: priorizar capturas, avanços e pressão.
+    Moderada: equilibrar ataque e defesa e jogar pelo centro. Defensiva: proteger a formação e
+    evitar exposição. O algoritmo não tem persona.
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Alucinação
+  O que é: resposta da LLM que o motor do jogo recusa, por formato inválido, lance ilegal ou casa
+    errada. O modelo inventa algo que não corresponde ao tabuleiro.
+
+Fallback
+  O que é: lance sorteado pelo sistema quando as tentativas da LLM se esgotam ou a API não responde,
+    para a partida poder continuar.
+
+Desfecho
+  O que é: o resultado final da partida: vitória, empate ou derrota.
+
+Justificativa e coerência
+  O que é: justificativa é o motivo que a LLM escreve para cada lance. Coerência é a porcentagem das
+    afirmações dela que o tabuleiro confirma.

@@ -16,8 +16,10 @@ def escala_radial(ax, maximo, angulo_rotulos=22.5, rotulo="Porcentagem dos lance
               if m > 0]
     ax.set_ylim(0, marcas[-1])
     ax.set_yticks(marcas)
-    ax.set_yticklabels([f"{m:g}".replace(".", ",") for m in marcas], fontsize=fonte)
-    ax.set_rlabel_position(angulo_rotulos)
+    ax.set_yticklabels([])
+    for m in marcas:
+        ax.text(np.deg2rad(angulo_rotulos), m, f"{m:g}".replace(".", ","), fontsize=fonte, ha="center", va="center",
+                zorder=6, bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85))
     if rotulo:
         ax.set_ylabel(rotulo, fontsize=10, labelpad=28)
 
@@ -63,10 +65,10 @@ def grafico_barras(tabela_pct: pd.DataFrame, titulo: str, caminho: str,
 
 
 def grafico_radar(tabela_pct: pd.DataFrame, titulo_legenda: str, caminho: str,
-                  min_linhas: int = 1) -> bool:
+                  min_linhas: int = 1, cores=None) -> bool:
     """Radar/spider do IMPACTO: 3 eixos FIXOS (`imp.ORDEM_IMPACTOS`), uma
     linha por grupo (cada linha de `tabela_pct` -- um oponente, uma
-    postura...). Mesma lógica do radar por categoria que já existia para
+    persona...). Mesma lógica do radar por categoria que já existia para
     as tags táticas (Etapa 6, 13/08): alternativa às barras agrupadas
     quando há vários grupos para comparar de uma vez, ou simplesmente uma
     segunda leitura visual do mesmo dado."""
@@ -79,7 +81,8 @@ def grafico_radar(tabela_pct: pd.DataFrame, titulo_legenda: str, caminho: str,
     angulos += angulos[:1]
 
     fig, ax = plt.subplots(figsize=(8, 8), subplot_kw=dict(polar=True))
-    cores = [plt.get_cmap("tab10")(i % 10) for i in range(len(tabela_pct))]
+    if cores is None:
+        cores = [plt.get_cmap("tab10")(i % 10) for i in range(len(tabela_pct))]
 
     for cor, (grupo, linha) in zip(cores, tabela_pct.iterrows()):
         valores = [float(linha[eixo]) for eixo in eixos]
@@ -89,7 +92,7 @@ def grafico_radar(tabela_pct: pd.DataFrame, titulo_legenda: str, caminho: str,
 
     ax.set_xticks(angulos[:-1])
     ax.set_xticklabels(eixos, fontsize=12)
-    escala_radial(ax, max(60.0, float(tabela_pct.to_numpy().max()) * 1.05))
+    escala_radial(ax, max(60.0, float(tabela_pct.to_numpy().max()) * 1.05), angulo_rotulos=180 / n_eixos)
     ax.legend(title=titulo_legenda, loc="upper right", bbox_to_anchor=(1.35, 1.1), fontsize=10)
 
     fig.tight_layout()

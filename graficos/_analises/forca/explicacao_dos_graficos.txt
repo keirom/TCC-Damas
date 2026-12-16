@@ -1,0 +1,171 @@
+EXPLICAÇÃO DOS GRÁFICOS DESTA PASTA
+
+Pasta: graficos/_analises/forca
+Contexto (a mesma linha cinza impressa no topo de cada figura): Escala de força (Bradley-Terry) com
+todas as partidas
+Conceitos usados em todos os gráficos (taxonomia, impacto, lances ruins, alucinações, intervalos de
+confiança e testes): graficos/explicacao_dos_graficos.txt
+Nomes de testes, medidas, algoritmos e tipos de lance: explicados no fim deste arquivo, em TERMOS E
+NOMES.
+Gerado por codigos/analise/explicar_graficos.py; não edite à mão (é refeito junto com os gráficos).
+
+====================================================================================================
+1. grafico_forca.png
+====================================================================================================
+
+O QUE MOSTRA
+Todos os jogadores do trabalho numa só escala de força, estimada com todas as partidas.
+
+(EIXOS E ELEMENTOS)
+Eixo X inferior: força em pontos, com o jogador aleatório em 0 (faixa cinza = pior que o acaso).
+Eixo X superior: a mesma força como chance de vencer o aleatório. Cores: cada LLM com a sua, azul =
+algoritmos, roxo = pessoas.
+
+COMO É CALCULADO
+Modelo de Bradley-Terry: cada jogador tem uma força s, e a chance de i vencer j é 1 / (1 + e^-(si -
+sj)). As forças que melhor explicam todos os resultados são encontradas por máxima verossimilhança,
+com um prior muito largo só para evitar infinito. Empate vale meia vitória. A escala é multiplicada
+por 400 / ln 10, a convenção do Elo (400 pontos = 10 vitórias para cada derrota), e o aleatório é
+fixado em 0.
+
+INTERVALO DE CONFIANÇA E TESTES
+Barras: 95% por bootstrap estratificado por confronto, 1.000 repetições. Em cada uma, as partidas de
+cada par são sorteadas com reposição, mantendo o número do par, e o modelo é reajustado. O aleatório
+não tem barra porque é a referência, por definição 0; a incerteza dele está embutida nas dos outros.
+Uma barra que não cruza o 0 indica diferença do acaso.
+
+O QUE APARECE AQUI
+Alpha-Beta 995 (906 a 1.133), pessoas médio 899 (683 a 1.419), Minimax 860 (786 a 973), pessoas
+avançado 829 (631 a 1.363), MCTS 794 (726 a 891), pessoas baixo 550 (460 a 680), Q-Learning 197 (168
+a 223), Qwen2.5 7B 123 (92 a 155), Qwen3 14B 36 (1 a 69), Gemini 25 (-54 a 99), Guloso Material 19
+(-8 a 46), Guloso Heurístico 2 (-25 a 31), aleatório 0, Qwen3.6 -4 (-36 a 29), Llama -37 (-73 a -3),
+GPT-6 Luna -127 (-213 a -48). O Qwen2.5 7B fica claramente acima do acaso, o Qwen3 14B no limite, o
+Llama e o GPT-6 Luna abaixo, e os demais modelos não se distinguem dele. Fonte:
+analises/forca/forca_bradley_terry.csv.
+
+INTUIÇÃO: PARA QUE SERVE
+Grupos que nunca se enfrentaram são ligados por adversários em comum. É por isso que se pode
+comparar, por exemplo, o Gemini com as pessoas.
+
+CUIDADOS
+As pessoas só enfrentaram o Qwen2.5 7B e perderam pouco (uma derrota cada, no domínio médio e no
+avançado), então a posição delas é imprecisa, e a ordem entre médio e avançado não tem significado.
+O modelo supõe transitividade. Os jogos da mesma pessoa são tratados como independentes. Os jogos em
+que a pessoa desistiu ficam fora.
+
+====================================================================================================
+TERMOS E NOMES
+====================================================================================================
+
+MEDIDAS E TESTES ESTATÍSTICOS
+
+Intervalo de confiança de 95% (IC)
+  O que é: a faixa de valores compatíveis com os dados. Uma porcentagem medida em poucas partidas
+    poderia ter saído um pouco maior ou menor por sorte, e o intervalo mostra o quanto.
+  Valores: quanto mais partidas, mais estreito. Se o método fosse repetido muitas vezes, 95% dos
+    intervalos conteriam o valor verdadeiro. Dois intervalos que não se tocam indicam diferença; se
+    eles se tocam, ainda pode haver diferença, e é preciso olhar o teste.
+  Exemplo: 4,7% de vitórias (IC 3% a 8%) significa que o valor medido foi 4,7%, mas os dados são
+    compatíveis com qualquer valor entre 3% e 8%.
+
+Bootstrap
+  O que é: um jeito de calcular o intervalo de confiança por simulação. O computador sorteia, com
+    reposição, um novo conjunto do mesmo tamanho a partir dos próprios dados, recalcula a medida, e
+    repete isso milhares de vezes. O intervalo são os valores que deixam 2,5% dos resultados de cada
+    lado.
+  Valores: não supõe que os dados tenham um formato específico. O importante é o que é sorteado:
+    bootstrap de jogos sorteia jogos inteiros, de participantes sorteia pessoas, de respostas
+    sorteia respostas. Sorteiam-se jogos inteiros quando os lances de um mesmo jogo dependem uns dos
+    outros. Estratificado quer dizer que o sorteio é feito dentro de cada confronto, mantendo o
+    número de partidas de cada um.
+  Exemplo: com 2.000 reamostragens, são 2.000 versões possíveis do experimento, e o intervalo mostra
+    onde caem 95% delas.
+
+Modelo de Bradley-Terry
+  O que é: estima uma força para cada jogador a partir de quem venceu quem, e foi proposto por Ralph
+    Bradley e Milton Terry. Quanto maior a diferença de força entre dois jogadores, maior a chance
+    do mais forte vencer. Usa todas as partidas de uma vez, e compara até jogadores que nunca se
+    enfrentaram, por meio dos adversários em comum.
+  Valores: só as diferenças importam, por isso o jogador aleatório foi fixado em 0. Na escala usada,
+    0 de diferença é 50% de chance de vencer, 100 é 64%, 200 é 76% e 400 é 91%.
+  Exemplo: o Qwen2.5 7B tem 123 pontos: venceria o jogador aleatório em cerca de 67% das partidas
+    (contando empate como meia vitória).
+
+Rating Elo
+  O que é: o sistema de Arpad Elo, usado nos sites de xadrez. Cada jogador tem uma pontuação que
+    sobe quando ele vence e desce quando perde; vencer alguém mais forte vale mais.
+  Valores: todos começam com 1.200. O K (aqui, 20) é o máximo que uma partida pode mudar. 400 pontos
+    de diferença equivalem a 10 vitórias para cada derrota. Como depende da ordem das partidas, elas
+    foram passadas em 1.000 ordens sorteadas.
+  Exemplo: o Alpha-Beta termina com 1.837 e o GPT-6 Luna com 858.
+
+Máxima verossimilhança
+  O que é: o critério para escolher as forças do modelo: entre todos os valores possíveis, ficam os
+    que tornam mais provável o conjunto de resultados que de fato aconteceu.
+
+Prior
+  O que é: uma suposição inicial, bem vaga, somada ao cálculo. Aqui só impede que a força de quem
+    nunca perdeu vá para o infinito, e quase não muda os demais.
+
+Transitividade
+  O que é: a suposição de que, se A é mais forte que B e B é mais forte que C, então A é mais forte
+    que C. Pode falhar, por exemplo, se um jogador for bom só contra um tipo de adversário.
+
+Ponto percentual (p.p.)
+  O que é: a diferença direta entre duas porcentagens.
+  Exemplo: de 20% para 25% são 5 pontos percentuais (e não 5%, que levaria a 21%).
+
+Observações independentes
+  O que é: quando um resultado não influencia nem ajuda a prever o outro. Lances de uma mesma
+    partida, ou jogos de uma mesma pessoa, não são independentes, e por isso os testes que os tratam
+    como se fossem dão p menores do que deveriam.
+
+JOGADORES E ALGORITMOS
+
+Guloso Material
+  O que é: algoritmo que escolhe o lance que deixa a maior diferença de peças a seu favor logo após
+    o próprio lance, sem olhar a resposta do adversário. Guloso é o nome dado a quem sempre pega o
+    ganho imediato. Empates são sorteados.
+
+Guloso Heurístico
+  O que é: igual ao anterior, mas dá uma nota ao tabuleiro que considera também damas, centro, borda
+    e fileira de promoção. Heurística é uma regra prática para avaliar uma posição.
+
+Minimax (profundidade 3)
+  O que é: algoritmo que imagina o próprio lance, a melhor resposta do adversário e o lance
+    seguinte, e escolhe o caminho que termina melhor supondo que o adversário também jogue bem. O
+    nome vem de maximizar o próprio resultado enquanto o adversário o minimiza. Profundidade é
+    quantos meios-lances à frente ele olha.
+
+Minimax com poda Alpha-Beta (profundidade 5)
+  O que é: o Minimax que descarta (poda) ramos que não podem mudar a decisão. Com isso olha mais
+    longe: 5 meios-lances.
+
+Q-Learning aproximado
+  O que é: algoritmo de aprendizado por reforço, que aprende por tentativa e erro o valor das
+    posições. Aproximado quer dizer que calcula esse valor por uma fórmula com a contagem de peças e
+    damas, em vez de guardar todas as posições. Nas baterias ele está congelado: joga com o que
+    aprendeu em 304 partidas, não aprende mais, e cerca de 3% das vezes joga um lance sorteado.
+
+MCTS (Monte Carlo Tree Search, busca em árvore por Monte Carlo)
+  O que é: algoritmo que, a cada lance, simula 60 continuações, completadas com lances sorteados,
+    dedica mais simulações aos lances que vão dando melhor resultado e escolhe o mais simulado.
+    Monte Carlo é o nome dos métodos baseados em sorteio.
+
+Jogador aleatório e acaso
+  O que é: jogador que sorteia um lance legal a cada vez. É a referência de quem não entende nada do
+    jogo: ficar no nível dele é jogar como quem sorteia.
+
+TERMOS DO EXPERIMENTO
+
+LLM (Large Language Model, modelo de linguagem de larga escala)
+  O que é: o tipo de inteligência artificial que gera texto, como o Qwen, o Llama, o Gemini e o GPT.
+    O número com B no nome é a quantidade de parâmetros em bilhões.
+
+Domínio
+  O que é: o nível que a própria pessoa declarou ter em damas (ou em computação): baixo, médio ou
+    avançado.
+
+Desistência
+  O que é: jogo que a pessoa abandonou antes do fim. Os 12 casos ficam fora das análises, porque a
+    vitória da LLM neles não veio do tabuleiro.

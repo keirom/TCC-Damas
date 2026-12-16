@@ -21,7 +21,7 @@ MIN_LANCES = 10
 
 
 def nome_limpo_oponente(nome) -> str:
-    return re.sub(r"^\d+_", "", str(nome)).replace("_", " ")
+    return desc.oponente(nome)
 
 
 def _postura_da_sessao(sessao) -> str:
@@ -64,8 +64,8 @@ def _turnos_com_alucinacao(sessoes) -> pd.DataFrame:
 
 
 def montar_tabela(df_lances: pd.DataFrame) -> pd.DataFrame:
-    """Índice (oponente, postura, jogador); colunas = as 13 categorias em %
-    mais `lances`. `postura` é a postura da LLM naquelas partidas -- vale
+    """Índice (oponente, persona, jogador); colunas = as 13 categorias em %
+    mais `lances`. `persona` é a persona da LLM naquelas partidas -- vale
     também para as linhas do Algoritmo/Humano."""
     df = df_lances.copy()
     df["postura"] = df["sessao"].map(_postura_da_sessao)

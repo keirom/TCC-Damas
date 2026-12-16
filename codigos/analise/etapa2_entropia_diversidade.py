@@ -69,7 +69,7 @@ df['janela_indice'] = ((df['janela_inicio'] - 1) // TAMANHO_JANELA + 1).astype(i
 
 
 def nome_legivel(nome: str) -> str:
-    return re.sub(r'^\d+_', '', str(nome)).replace('_', ' ')
+    return desc.oponente(nome)
 
 
 def _chave_ordenacao_oponente(nome):
