@@ -221,8 +221,8 @@ def main(argv=None):
             reserva = any(s.reserva and s.online and s.modelo_ok for s in pool.servidores)
             print("   !! Nenhuma GPU alcançável por esta rede: " + ("só o notebook joga (1 pessoa por vez, mais lento)."
                                                                    if reserva else "NINGUÉM consegue jogar agora."))
-            print("      Se estiver na rede institucional (ela não alcança os servidores), ligue também o Wi-Fi")
-            print("      rede que alcança as GPUs: o caminho até as GPUs passa sozinho por ele, e os PCs continuam usando o cabo.")
+            print("      Se esta rede não alcança os servidores, conecte também uma rede Wi-Fi que os alcance:")
+            print("      o caminho até as GPUs passa sozinho por ela, e os PCs continuam usando o cabo.")
         print(f" Nível de histórico da LLM: {niveis.MODO_NIVEL_HISTORICO}"
               + ("  (baixo -> baixo/médio/avançado; médio -> médio/avançado; avançado -> avançado)"
                  if niveis.MODO_NIVEL_HISTORICO == niveis.PROGRESSIVO else ""))

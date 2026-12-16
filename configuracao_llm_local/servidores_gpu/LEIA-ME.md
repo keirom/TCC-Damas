@@ -91,17 +91,13 @@ sujar os dados reais.
 (nome, orientação, instituição, contato e duração). Sem isso o site só sobe em
 `--modo-teste`.
 
-**Rede da faculdade (descoberto no piloto de 06/10):**
+**Rede da faculdade:** o notebook precisa, ao mesmo tempo, ser visto pelos PCs
+e alcançar as GPUs, e nem toda rede da faculdade permite as duas coisas. Teste
+no piloto quais redes deixam os PCs abrirem o site e quais alcançam as GPUs.
 
-| Rede do notebook | Os PCs abrem o site? | O notebook alcança as GPUs? |
-|---|---|---|
-| Wi-Fi que alcança as GPUs | sim, quem também estiver nessa rede | sim |
-| Wi-Fi rede institucional | — | **não** (esta rede não alcança as GPUs) |
-| Cabo da rede institucional (laboratório) | sim, se o perfil da rede for Privada | a confirmar no dia |
-
-Se, no cabo, o terminal avisar "Nenhuma GPU alcançável", **ligue também o
-Wi-Fi que alcança as GPUs**: os PCs continuam entrando pelo cabo, e o caminho até as GPUs
-(<faixa dos servidores>) passa sozinho pelo Wi-Fi, que está na mesma faixa delas. Se o
+Se, no cabo, o terminal avisar "Nenhuma GPU alcançável", **conecte também uma
+rede Wi-Fi que alcance as GPUs**: os PCs continuam entrando pelo cabo, e o
+caminho até as GPUs passa sozinho pelo Wi-Fi. Se o
 terminal marcar o endereço do cabo como "BLOQUEADO pelo firewall", troque o
 perfil daquela rede para Privada (ou rode o comando que ele mostrar).
 
