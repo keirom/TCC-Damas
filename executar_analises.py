@@ -94,6 +94,9 @@ ETAPAS = [
     (27, ETAPAS_DIR + "explicar_graficos.py",
      "Escreve em cada pasta de graficos/ um explicacao_dos_graficos.txt explicando cada gráfico "
      "(eixos, cálculo, intervalo de confiança, intuição e cuidados) -> graficos/", [[]], False),
+    (28, COMPL + "analisar_categorias_entropia.py",
+     "Tipos de jogada por categoria e a parte da entropia que vem de cada uma (IC de 95%), LLMs x algoritmos "
+     "-> analises/categorias_entropia/", [[]], False),
 ]
 PRINCIPAIS = {n for n, *_ in ETAPAS if n <= 8}
 

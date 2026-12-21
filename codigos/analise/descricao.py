@@ -67,6 +67,7 @@ EXPERIMENTOS = {
     "entregas_por_fase": "Entregas de peças por fase da partida, cada lance avaliado por busca de 6 meios-lances",
     "conselho": "Experimento do conselho de agentes: três personas propõem e um gerente escolhe",
     "arvore_pessoas": "Sessão de pessoas contra a árvore de jogadas de quatro meios-lances (Qwen2.5 7B)",
+    "categorias_entropia": "Tipos de jogada e entropia: as seis LLMs contra os algoritmos, bateria principal",
 }
 BATERIA = "Bateria principal: LLM contra os algoritmos, turno único"
 CONTRA_PESSOAS = "Jogos contra pessoas: séries de até 5 jogos"

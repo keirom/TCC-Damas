@@ -18,6 +18,7 @@ exceto a planilha marcada à mão em `kappa_justificativas/`.
 | `poder/` | menor diferença de vitória detectável por tamanho de amostra | 17 |
 | `kappa_justificativas/` | concordância entre a marcação manual das justificativas e o classificador | 21 |
 | `entregas_por_fase/` | entregas de peças no início, meio e fim do jogo (busca de 6 meios-lances) | 22 |
+| `categorias_entropia/` | tipos de jogada por categoria e a parte da entropia que vem de cada uma, LLMs x algoritmos, com IC de 95% | 28 |
 
 Os experimentos com partidas próprias (conselho, contexto, raciocínio e
 variantes) ficam em `experimentos/`, cada um com os seus dados e resultados.

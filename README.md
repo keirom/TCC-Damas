@@ -315,6 +315,32 @@ complementares ficam em `codigos/analise/complementares/`.
 | 24 | `complementares/analisar_elo.py` | as mesmas partidas da etapa 9 → `analises/elo/` (rating Elo sequencial, média de 1.000 ordens sorteadas) |
 | 25 | `complementares/analisar_experimento_arvore.py` | `experimentos/arvore*/bateria_de_testes/` + a bateria moderada do mesmo modelo e o cache da etapa 22 → `experimentos/arvore/resultados/` (inclui o gráfico com e sem raciocínio por modelo) |
 | 26 | `reunir_resultados.py --monografia` | saídas das etapas anteriores → `resultados/<seção>/` com o índice `resultados/LEIA-ME.md`, e as figuras em `img/resultados/` da monografia |
+| 28 | `complementares/analisar_categorias_entropia.py` | taxonomia + entropia por janela (etapas 1 e 2) → `analises/categorias_entropia/` e `graficos/_analises/categorias_entropia/` |
+
+A etapa 28 gera três gráficos de barras, com no máximo 8 barras por painel. Cada
+um sai também na versão `_apresentacao`, sem a linha de descrição no topo.
+
+- `grafico_categorias_entropia`: a distribuição sobre a qual a entropia é
+  calculada. Cada lance conta uma vez, pelo tipo principal, agrupado nas 10
+  categorias de lances legais, e as barras comparam LLMs e algoritmos nos três
+  grupos dos radares. A altura é a média dos seis modelos, cada modelo pesando
+  igual, e a linha é o IC de 95% pelo mesmo bootstrap de partidas do gráfico de
+  entropia (a tabela `categorias_resumo.csv` guarda também o menor e o maior valor
+  entre os modelos).
+- `grafico_entropia_por_categoria`: a entropia no eixo y, nas mesmas categorias.
+  Cada barra é a parte da entropia normalizada que vem da categoria, a soma de
+  −p·log₂p das tags dela dividida por log₂16, calculada em cada janela da etapa 2
+  (6 meios-lances, pelo menos 6 lances) e tirada a média das janelas. As barras
+  de cada cor somam a entropia média das janelas (linha Total da tabela).
+  A altura é a média dos seis modelos, e a linha é o IC de 95% por bootstrap de
+  partidas (2.000 reamostras, sorteadas dentro de cada oponente e persona).
+  O intervalo é a média ± 1,96 erros-padrão do bootstrap, e não os percentis:
+  nas janelas com poucos lances, repetir partidas na reamostra baixa a entropia,
+  e os percentis ficavam todos abaixo do valor medido. O script confere se as
+  janelas reconstruídas dão as mesmas medianas da etapa 2.
+- `grafico_captura_perda`: as duas categorias com maior diferença, Captura e
+  Perda de material, com uma barra para cada LLM e para cada algoritmo. A barra é
+  a média contra os seis adversários, e a linha vai do menor ao maior valor.
 
 As Figuras 3 a 6 da monografia reduzida (`llms_desfecho`, `conselho`, `humanos_questionario` e
 `elo_ranking`, em `img/resultados/`) são geradas à parte, no tamanho de impressão, por
