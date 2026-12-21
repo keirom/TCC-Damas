@@ -1,6 +1,6 @@
 # analises/
 
-Saídas das análises complementares (etapas 9 a 22 de `executar_analises.py`),
+Saídas das análises complementares (etapas 9 a 22 e 28 de `executar_analises.py`),
 uma pasta por pergunta, só com dados e tabelas: os gráficos ficam em
 `graficos/_analises/<pasta>/`. Tudo aqui é regenerável a partir dos dados brutos,
 exceto a planilha marcada à mão em `kappa_justificativas/`.
