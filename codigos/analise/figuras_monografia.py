@@ -20,6 +20,7 @@ from codigos import caminhos
 from codigos.analise import analise_humanos
 from codigos.analise import descricao as desc
 from codigos.analise import estatistica as est
+from codigos.analise.complementares import analisar_categorias_entropia as cat
 from codigos.analise.complementares import analisar_elo as elo
 from codigos.analise.complementares import analisar_forca_bradley_terry as bt
 from codigos.humano import questionarios
@@ -262,6 +263,40 @@ def rating_elo():
     salvar(fig, "elo_ranking.png")
 
 
+def categorias(tabela, rotulo_y, casas, topo, nome):
+    quebras = {**cat.QUEBRAS, "Desenvolvimento": "Desenvol-\nvimento"}
+    d = pd.read_csv(cat.SAIDA / tabela).set_index(["lado", "categoria"])
+    fig = plt.figure(figsize=(LARGURA, 5.0))
+    grade = fig.add_gridspec(2, 6, hspace=0.42, wspace=0.35)
+    meia = 0.38
+    for (titulo, cats), celula in zip(cat.GRUPOS, [grade[0, :3], grade[0, 3:], grade[1, :4]]):
+        ax = fig.add_subplot(celula)
+        x = np.arange(len(cats))
+        for i, lado in enumerate(cat.LADOS):
+            s = d.loc[lado].loc[cats]
+            pos = x + (i - 0.5) * meia
+            ax.bar(pos, s["media"], meia, color=cat.CORES[lado], edgecolor="white", linewidth=0.6)
+            ax.vlines(pos, s["ic95_inferior"], s["ic95_superior"], color="#222222", linewidth=1)
+            for p, v, alto in zip(pos, s["media"], s["ic95_superior"]):
+                ax.text(p, alto + topo * 0.015, n(v, casas), ha="center", va="bottom", fontsize=7 if casas == 1 else 6.6)
+        ax.set_xticks(x, [quebras.get(c, c) for c in cats])
+        ax.set_xlim(-0.6, len(cats) - 0.4)
+        ax.set_ylim(0, topo)
+        ax.set_title(titulo)
+        ax.grid(axis="y", color=GRADE, lw=0.7)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
+        if ax.get_subplotspec().colspan.start == 0:
+            ax.set_ylabel(rotulo_y)
+        else:
+            ax.tick_params(axis="y", labelleft=False)
+    legenda = [Patch(color=cat.CORES[lado], label=lado) for lado in cat.LADOS]
+    legenda.append(Line2D([], [], color="#222222", lw=1, label="IC de 95%"))
+    canto = fig.add_subplot(grade[1, 4:])
+    canto.axis("off")
+    canto.legend(handles=legenda, loc="center")
+    salvar(fig, nome)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     estilo()
@@ -269,6 +304,8 @@ def main():
     conselho()
     print("participantes no questionário:", questionario())
     rating_elo()
+    categorias("categorias_resumo.csv", "% dos lances", 1, 50, "categorias_jogadas.png")
+    categorias("entropia_por_categoria.csv", "contribuição para a entropia", 3, 0.2, "entropia_categorias.png")
     print("figuras salvas em", SAIDA)
 
 

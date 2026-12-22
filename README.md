@@ -342,7 +342,8 @@ um sai também na versão `_apresentacao`, sem a linha de descrição no topo.
   Perda de material, com uma barra para cada LLM e para cada algoritmo. A barra é
   a média contra os seis adversários, e a linha vai do menor ao maior valor.
 
-As Figuras 3 a 6 da monografia reduzida (`llms_desfecho`, `conselho`, `humanos_questionario` e
+As figuras da monografia reduzida (`llms_desfecho`, `categorias_jogadas`,
+`entropia_categorias`, `conselho`, `humanos_questionario` e
 `elo_ranking`, em `img/resultados/`) são geradas à parte, no tamanho de impressão, por
 `python codigos/analise/figuras_monografia.py`, depois das etapas de análise.
 
